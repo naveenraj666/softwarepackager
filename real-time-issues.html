@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Real-time packaging issues and fixes | Software Packager</title>
+<meta name="claude:search" content="A list of real application packaging problems, each with the symptom, the cause and the fix. Covers MSI 1603 and 1618, installs that fail only from Intune or as SYSTEM, NSIS and Squirrel installers, registry redirection, FTDI drivers blocked by Memory Integrity, exe4j Java launchers and Session 0. A troubleshooting knowledge base.">
+<meta name="description" content="Real packaging failures with cause and fix: installs that fail only from Intune, 1603, 1618, 0xe0434352 under SYSTEM, double WOW6432Node, HVCI-blocked drivers and Session 0.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/real-time-issues.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Real-time application packaging issues and fixes">
+<meta property="og:description" content="Real packaging failures with cause and fix: installs that fail only from Intune, 1603, 1618, 0xe0434352 under SYSTEM, double WOW6432Node, HVCI-blocked drivers and Session 0.">
+<meta property="og:url" content="https://softwarepackager.com/real-time-issues.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html" aria-current="page">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a></nav>
+</header>
+<div class="title w"><h1>Real-time issues</h1><p>Problems packagers meet at work, with the cause and the fix. Open one to read it. Cases marked "Checks to try" have more than one possible cause, so they list the checks in order.</p></div>
+<main class="w">
+<nav class="toc" aria-label="On this page"><a href="#general">The common ones</a><a href="#system">Only fails as SYSTEM</a><a href="#registry">Registry</a><a href="#drivers">Drivers</a></nav>
+
+<h2 class="sec" id="general">The common ones</h2>
+<details id="intune-only" open><summary><h3>It installs by hand but fails from Intune</h3></summary><div class="fix"><div><p><b>Cause</b>Intune normally runs the install as SYSTEM, not as you. SYSTEM has a different profile, no mapped drives and no visible desktop.</p></div><div><p><b>Fix</b>Open a SYSTEM prompt on your test machine with PsExec: <code>psexec -i -s cmd.exe</code>. Run your exact install command there. Look for user profile paths, network drives and hidden prompts. <a href="class-09-testing-in-system-context.html">Class 9</a> covers this in full.</p></div></div></details>
+<details id="err-1603"><summary><h3>Install fails with 1603</h3></summary><div class="fix"><div><p><b>Cause</b>1603 is a general MSI failure. The real reason is earlier in the log.</p></div><div><p><b>Fix</b>Run it again with <code>/l*v "C:\Windows\Temp\app.log"</code>, then search the log for <code>Return value 3</code>. The lines just above it usually name the action that failed. <a href="class-06-reading-msi-logs.html">Class 6</a> shows how to read the log.</p></div></div></details>
+<details id="err-1618"><summary><h3>Install fails with 1618</h3></summary><div class="fix"><div><p><b>Cause</b>Another Windows Installer job is already running, so yours cannot start.</p></div><div><p><b>Fix</b>Wait and try again. In Intune, keep 1618 set to Retry in the return codes. In a script, wait for the other install to finish before you start.</p></div></div></details>
+<details id="exit-zero"><summary><h3>Exit code 0, but nothing is installed</h3></summary><div class="fix"><div><p><b>Cause</b>The EXE starts a second process and closes straight away, so your script thinks the install is done. Some setups also install only when started from their own folder.</p></div><div><p><b>Fix</b>Watch the child processes in Task Manager or Process Monitor. Make your script wait for the real installer, then check that the app exists before you return success. In PSADT 4.1, <code>Start-ADTProcess</code> has <code>-WaitForChildProcesses</code> for this, and <code>-WorkingDirectory</code> to start the setup from its own folder.</p></div></div></details>
+
+<h2 class="sec" id="system" style="margin-top:72px">Only fails as SYSTEM</h2>
+<details id="squirrel-system"><summary><h3>App crashes with 0xe0434352 after a SYSTEM install</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>A setup installs to <code>%LocalAppData%</code> and starts the app at the end. From Intune it crashes. Event Viewer shows Application Error 1000 with exception code <code>0xe0434352</code> in KERNELBASE.dll, next to a .NET Runtime event 1026.</p>
+<p><b>Cause</b><code>0xe0434352</code> only says a .NET program crashed. Event 1026 names the real error, here a <code>System.UnauthorizedAccessException</code> when the app writes a file at first start. The installer is a per-user type, often Squirrel (an <code>Update.exe</code> next to <code>app-1.2.3</code> folders). Run as SYSTEM, it installs into the SYSTEM profile and starts the app there, where it can't write what it expects. Even if it didn't crash, no user would ever see the app.</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>Read .NET Runtime event 1026 first. It names the exception and the method that failed.</li>
+<li>Ask the vendor for a machine-wide installer. Many Squirrel-based apps ship one as an MSI that installs to Program Files and sets the app up for each user at sign-in.</li>
+<li>If there is only the per-user setup, deploy it in the user's context: in Intune, set Install behavior to User. Squirrel setups take <code>--silent</code>.</li>
+<li>Don't fight it with SYSTEM. A per-user app installed as SYSTEM is in the wrong place, even when it doesn't crash.</li></ol></div></div></details>
+
+<details id="nsis-systemprofile"><summary><h3>NSIS setup fails as SYSTEM: "Windows cannot access the specified device, path, or file"<span class="tag">Checks to try</span></h3></summary><div class="fix"><div>
+<p><b>Symptom</b>The setup works by hand. As SYSTEM it stops with that message, naming a Start Menu path under <code>C:\Windows\System32\config\systemprofile</code> (or <code>SysWOW64\config\systemprofile</code>). Under Intune nobody sees the message, so the install hangs until it times out.</p>
+<p><b>Cause</b>The message comes from Windows when a program asks it to open a path that isn't there. The setup is working in the current user's Start Menu, and as SYSTEM that is the SYSTEM profile. A 32-bit setup is also redirected to the <code>SysWOW64</code> copy of that profile, which often lacks those folders. A launch-after-install or open-folder step at the end is the usual trigger.</p></div><div>
+<p><b>Checks, in order</b></p>
+<ol><li>Run the setup from <code>psexec -i -s</code> so you can see the message and the exact path.</li>
+<li>Look for the vendor's own all-users or no-shortcut option. NSIS has no standard one, so it must come from the vendor's documentation or <code>setup.exe /?</code>.</li>
+<li>Create the missing Start Menu folder in both systemprofile copies before you run the setup, then test again.</li>
+<li>If the step that fails is at the very end, check whether the app was already installed before it. If so, end the setup's process tree once the files are in place and make your own shortcuts with <code>New-ADTShortcut</code>.</li>
+<li>If none of these help, extract the setup with 7-Zip and install the files yourself in PSADT, or repackage it. Both work every time, but you then own the install logic and must repeat it for each version.</li></ol>
+<p class="note">In the case behind this entry, the vendor's all-users switches and a wait-then-end-the-process workaround did not help, so try steps 3 and 5 first.</p></div></div></details>
+
+<details id="exe4j-jvm"><summary><h3>Java app built with exe4j can't find a JVM when deployed by Intune<span class="tag">Checks to try</span></h3></summary><div class="fix"><div>
+<p><b>Symptom</b>The app starts fine from the extracted package folder. After an Intune install, its launcher says no Java Virtual Machine could be found, or it closes at once.</p>
+<p><b>Cause</b>An exe4j launcher looks for Java only where its build told it to: a folder next to the EXE (often a bundled <code>jre</code>), an environment variable such as <code>JAVA_HOME</code>, or the registry entries that Oracle's own Java installers write. If all of those fail, it tries <code>EXE4J_JAVA_HOME</code>. A runtime from another vendor, a variable set by your own install that the running process hasn't picked up yet, or a bundled <code>jre</code> folder missing from the installed copy all lead to the same error.</p></div><div>
+<p><b>Checks, in order</b></p>
+<ol><li>Compare the installed folder with the extracted one. A bundled <code>jre</code> folder must sit where the launcher expects it, next to the EXE.</li>
+<li>Turn on the launcher's log. Start it with <code>/create-i4j-log</code>, or set <code>EXE4J_LOG=yes</code> and look in <code>%TEMP%</code> for the newest file starting with <code>i4j_nlog_</code>. It shows every place the launcher looked.</li>
+<li>If the app relies on an installed Java, check that the variable it reads is set at machine level and that the test runs in a new process, or after a restart.</li>
+<li>As a last step, set <code>EXE4J_JAVA_HOME</code> at machine level to the Java folder you deploy.</li></ol></div></div></details>
+
+<details id="session0-rundll"><summary><h3>A RunDLL step fails when the setup runs from Intune (Session 0)<span class="tag">Checks to try</span></h3></summary><div class="fix"><div>
+<p><b>Symptom</b>An installer, often a camera or device kit, shows a RunDLL error for one of its DLLs, but only when run by Intune or another deployment tool. By hand it works.</p>
+<p><b>Cause</b>Services, and installs run by them, live in Session 0, which has no desktop a user can see. Some setups call a DLL with <code>rundll32</code> to open a device wizard or another window. In Session 0 that window has nowhere to go, so the call fails. Running <code>regsvr32</code> on the DLL won't help if it isn't a COM DLL; an exit code of 4 from <code>regsvr32</code> tells you it has no registration entry point.</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>Find what the RunDLL step does. Extract the setup with 7-Zip (many are NSIS) and look for driver <code>.inf</code> files and the scripts that call <code>rundll32</code>.</li>
+<li>If the step installs drivers, add them yourself with <code>pnputil /add-driver ... /install</code> before the setup runs. The setup's own driver step then has nothing left to do, or can be switched off with one of its options.</li>
+<li>Install any missing Visual C++ runtimes the DLL needs. A DLL that can't load its runtime fails in the same place.</li>
+<li>Tools such as ServiceUI can push a window to the user's desktop, but they need a signed-in user and break unattended installs. Use them only as a last resort.</li></ol></div></div></details>
+
+<h2 class="sec" id="registry" style="margin-top:72px">Registry</h2>
+<details id="wow6432node"><summary><h3>Registry keys land in WOW6432Node</h3></summary><div class="fix"><div><p><b>Cause</b>A 32-bit process wrote the keys, so 64-bit Windows redirected them.</p></div><div><p><b>Fix</b>Start 64-bit PowerShell from the 32-bit process: <code>%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe</code>. In your detection rule, check the same registry view that you wrote to. In PSADT v4, <code>Set-ADTRegistryKey</code> has <code>-Wow6432Node</code> when you want the 32-bit view on purpose.</p></div></div></details>
+<details id="double-wow6432node"><summary><h3>Keys land in WOW6432Node\WOW6432Node after a .reg import</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>A .reg file holds keys under <code>HKLM\SOFTWARE\WOW6432Node\Vendor</code>. After the install, the keys are under <code>HKLM\SOFTWARE\WOW6432Node\WOW6432Node\Vendor</code> and the app can't find its settings.</p>
+<p><b>Cause</b>The .reg file was exported on 64-bit Windows, so its paths already include <code>WOW6432Node</code>. It was then imported by a 32-bit process, such as a 32-bit PowerShell or <code>reg.exe</code>, whose writes Windows redirects into the 32-bit view a second time.</p></div><div>
+<p><b>Fix</b> Use one of these, not both:</p>
+<ul><li>Keep the paths as they are and import with the 64-bit view, which writes them exactly as written:</li></ul>
+<div class="code"><pre><code>reg.exe import &quot;app.reg&quot; /reg:64</code></pre></div>
+<ul><li>Or take <code>WOW6432Node\</code> out of the paths in the .reg file and import with the 32-bit view, so Windows redirects them once:</li></ul>
+<div class="code"><pre><code>reg.exe import &quot;app_fixed.reg&quot; /reg:32</code></pre></div>
+<p>A third option is to put the values in an MSI component, without <code>WOW6432Node</code> in the path; a 32-bit component is redirected correctly by Windows Installer. Afterwards, check the key in <code>regedit</code> at the exact path the app reads.</p></div></div></details>
+
+<h2 class="sec" id="drivers" style="margin-top:72px">Drivers</h2>
+<details id="driver-prompt"><summary><h3>A driver prompt blocks the silent install</h3></summary><div class="fix"><div><p><b>Cause</b>Windows is asking whether to trust the driver's publisher, and nobody can click the prompt.</p></div><div><p><b>Fix</b>If you trust the vendor, export the certificate from the signed .cat file. Add it to the machine's Trusted Publishers store with <code>certutil -addstore TrustedPublisher vendor.cer</code>, then run <code>pnputil /add-driver driver.inf /install</code>. <a href="class-10-drivers-and-certificates.html">Class 10</a> walks through it.</p></div></div></details>
+<details id="hvci-driver"><summary><h3>FTDI driver blocked: "A driver can't load on this device"</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>After an app that talks to a USB device is installed, Windows shows "A driver can't load on this device" (in German, "Ein Treiber kann auf diesem Gerät nicht geladen werden") for <code>ftdibus.sys</code>. The device doesn't work.</p>
+<p><b>Cause</b>Memory Integrity, also called HVCI and found under Core isolation in Windows Security, is on. It blocks drivers that aren't compatible with it. The app's setup carries an older FTDI driver that falls into that group.</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>Open Windows Security, then Device security, then Core isolation details. It lists the drivers that Memory Integrity blocked.</li>
+<li>Get a current driver package from FTDI or from the device maker, and test that it loads with Memory Integrity on.</li>
+<li>Skip the app setup's own driver step, if it has one, and add the new driver with <code>pnputil /add-driver ftdibus.inf /install</code>.</li>
+<li>Remove the old driver package from the driver store with <code>pnputil /enum-drivers</code> and <code>pnputil /delete-driver oemNN.inf</code>, so it doesn't come back.</li>
+<li>Don't turn off Memory Integrity as the fix. It protects the whole device, and your security team will rightly refuse.</li></ol></div></div></details>
+<p class="note" style="margin-top:40px">Have a case that isn't here? Most problems start with the same three questions: what does the log say, does it fail by hand as SYSTEM, and what changed since the last version that worked.</p>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

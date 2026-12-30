@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://softwarepackager.com/about.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/class-01-what-is-application-packaging.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/class-02-msi-exe-and-msix.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/class-03-silent-installs.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/class-04-set-up-your-test-lab.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/class-05-msi-properties-and-transforms.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/class-06-reading-msi-logs.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/class-07-psadt-v4-basics.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/class-08-registry-shortcuts-and-files.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/class-09-testing-in-system-context.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/class-10-drivers-and-certificates.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/class-11-upgrades-and-uninstalls.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/class-12-msix-packaging.html</loc><lastmod>2026-12-30</lastmod><priority>0.7</priority></url>
+  <url><loc>https://softwarepackager.com/classes.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/</loc><lastmod>2026-12-30</lastmod><priority>1.0</priority></url>
+  <url><loc>https://softwarepackager.com/intune.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/psadt-v4-snippets.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/real-time-issues.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/silent-switches.html</loc><lastmod>2026-12-30</lastmod><priority>0.8</priority></url>
+</urlset>

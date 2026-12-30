@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PSADT v4 snippets ready to copy | Software Packager</title>
+<meta name="claude:search" content="A reference page of PSAppDeployToolkit (PSADT) version 4.1 code snippets with Copy buttons. Covers Start-ADTMsiProcess, Start-ADTProcess, Show-ADTInstallationWelcome, Set-ADTRegistryKey, Invoke-ADTAllUsersRegistryAction, New-ADTShortcut, Copy-ADTFile, Uninstall-ADTApplication, Write-ADTLogEntry and Intune detection scripts. A PSADT cheat sheet.">
+<meta name="description" content="Copy-ready PSAppDeployToolkit 4.1 snippets: MSI and EXE installs, closing apps, registry for all users, shortcuts, files, Active Setup, logging and Intune detection scripts.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/psadt-v4-snippets.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PSADT v4 snippets ready to copy">
+<meta property="og:description" content="Copy-ready PSAppDeployToolkit 4.1 snippets: MSI and EXE installs, closing apps, registry for all users, shortcuts, files, Active Setup, logging and Intune detection scripts.">
+<meta property="og:url" content="https://softwarepackager.com/psadt-v4-snippets.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html" aria-current="page">PSADT v4</a><a href="silent-switches.html">Silent switches</a></nav>
+</header>
+<div class="title w"><h1>PSADT v4 snippets</h1><p>Working PSAppDeployToolkit 4.1 code for the jobs you do in every package. Copy, change the names, test.</p></div>
+<main class="w">
+<nav class="toc stick" aria-label="On this page"><a href="#run">Run installers</a><a href="#close">Close apps</a><a href="#remove">Remove old versions</a><a href="#registry">Registry</a><a href="#shortcuts">Shortcuts</a><a href="#files">Files</a><a href="#activesetup">Active Setup</a><a href="#log">Logging</a><a href="#detect">Detection scripts</a><a href="#cmd">Command lines</a></nav>
+<div class="prose">
+<p>Every snippet goes inside <code>Invoke-AppDeployToolkit.ps1</code>, in the phase named above it. Put your installers in <code>Files</code> and refer to them by file name alone. New to the toolkit? Start with <a href="class-07-psadt-v4-basics.html">Class 7: PSADT v4 basics</a>.</p>
+
+<h2 id="run">Run installers</h2>
+<div class="code"><span class="lbl">Install an MSI with a transform (Install phase)</span><pre><code>Start-ADTMsiProcess -Action &#x27;Install&#x27; -FilePath &#x27;app.msi&#x27; -Transforms &#x27;app.mst&#x27;</code></pre></div>
+<div class="code"><span class="lbl">Add MSI properties to the default silent switches</span><pre><code>Start-ADTMsiProcess -Action &#x27;Install&#x27; -FilePath &#x27;app.msi&#x27; -AdditionalArgumentList &#x27;ALLUSERS=1&#x27;, &#x27;AUTOUPDATE=0&#x27;</code></pre></div>
+<div class="code"><span class="lbl">Uninstall an MSI by product code (Uninstall phase)</span><pre><code>Start-ADTMsiProcess -Action &#x27;Uninstall&#x27; -ProductCode &#x27;{00000000-0000-0000-0000-000000000000}&#x27;</code></pre></div>
+<div class="code"><span class="lbl">Apply an MSP patch</span><pre><code>Start-ADTMsiProcess -Action &#x27;Patch&#x27; -FilePath &#x27;app_update.msp&#x27;</code></pre></div>
+<div class="code"><span class="lbl">Run an EXE installer</span><pre><code>Start-ADTProcess -FilePath &#x27;setup.exe&#x27; -ArgumentList &#x27;/S&#x27;</code></pre></div>
+<div class="code"><span class="lbl">EXE that hands over to a child process and closes early</span><pre><code>Start-ADTProcess -FilePath &#x27;setup.exe&#x27; -ArgumentList &#x27;/VERYSILENT /NORESTART&#x27; -WaitForChildProcesses</code></pre></div>
+<div class="code"><span class="lbl">Treat extra exit codes as success, and keep the result</span><pre><code>$result = Start-ADTProcess -FilePath &#x27;setup.exe&#x27; -ArgumentList &#x27;/quiet&#x27; -SuccessExitCodes 0, 1 -PassThru
+Write-ADTLogEntry -Message &quot;Setup returned $($result.ExitCode)&quot;</code></pre></div>
+<div class="code"><span class="lbl">Run a file from SupportFiles</span><pre><code>Start-ADTProcess -FilePath &quot;$($adtSession.DirSupportFiles)\configure.exe&quot; -ArgumentList &#x27;/silent&#x27;</code></pre></div>
+
+<h2 id="close">Close running apps</h2>
+<p>The template's Pre-Install phase calls the welcome prompt with the processes in <code>$adtSession.AppProcessesToClose</code>, so for most packages you only fill in that list:</p>
+<div class="code"><span class="lbl">In the $adtSession block</span><pre><code>AppProcessesToClose = @(&#x27;excel&#x27;, @{ Name = &#x27;winword&#x27;; Description = &#x27;Microsoft Word&#x27; })</code></pre></div>
+<div class="code"><span class="lbl">Or call it yourself: close Word and Excel, allow 3 deferrals, then close them after a 10-minute countdown</span><pre><code>Show-ADTInstallationWelcome -CloseProcesses @{ Name = &#x27;winword&#x27;; Description = &#x27;Microsoft Word&#x27; }, @{ Name = &#x27;excel&#x27;; Description = &#x27;Microsoft Excel&#x27; } -AllowDefer -DeferTimes 3 -CloseProcessesCountdown 600</code></pre></div>
+<div class="code"><span class="lbl">Stop users from starting the app again until the install ends</span><pre><code>Show-ADTInstallationWelcome -CloseProcesses @{ Name = &#x27;app&#x27; } -BlockExecution -PersistPrompt</code></pre></div>
+<div class="code"><span class="lbl">Close the processes without asking (silent installs)</span><pre><code>Show-ADTInstallationWelcome -CloseProcesses @{ Name = &#x27;app&#x27; } -Silent</code></pre></div>
+
+<h2 id="remove">Remove old versions</h2>
+<div class="code"><span class="lbl">See what would match before you remove anything</span><pre><code>Get-ADTApplication -Name &#x27;Vendor App&#x27; | Select-Object DisplayName, DisplayVersion, ProductCode, UninstallString</code></pre></div>
+<div class="code"><span class="lbl">Remove every MSI version from one publisher (Pre-Install phase)</span><pre><code>Uninstall-ADTApplication -Name &#x27;Vendor App&#x27; -ApplicationType &#x27;MSI&#x27; -FilterScript { $_.Publisher -match &#x27;Vendor&#x27; }</code></pre></div>
+<div class="code"><span class="lbl">Remove an EXE-based app with its silent switch</span><pre><code>Uninstall-ADTApplication -Name &#x27;Vendor App&#x27; -NameMatch &#x27;Exact&#x27; -ApplicationType &#x27;EXE&#x27; -ArgumentList &#x27;/S&#x27;</code></pre></div>
+
+<h2 id="registry">Registry</h2>
+<div class="code"><span class="lbl">Set a machine value</span><pre><code>Set-ADTRegistryKey -LiteralPath &#x27;HKLM\SOFTWARE\Vendor\App&#x27; -Name &#x27;AutoUpdate&#x27; -Type &#x27;DWord&#x27; -Value 0</code></pre></div>
+<div class="code"><span class="lbl">Write to the 32-bit view on 64-bit Windows</span><pre><code>Set-ADTRegistryKey -LiteralPath &#x27;HKLM\SOFTWARE\Vendor\App&#x27; -Name &#x27;Server&#x27; -Type &#x27;String&#x27; -Value &#x27;lic01:27000&#x27; -Wow6432Node</code></pre></div>
+<div class="code"><span class="lbl">Set a value for every user profile, including the default profile</span><pre><code>Invoke-ADTAllUsersRegistryAction -ScriptBlock {
+    Set-ADTRegistryKey -LiteralPath &#x27;HKCU\Software\Vendor\App&#x27; -Name &#x27;ShowWelcome&#x27; -Type &#x27;DWord&#x27; -Value 0 -SID $_.SID
+}</code></pre></div>
+<div class="code"><span class="lbl">Remove a value, then a whole key (Uninstall phase)</span><pre><code>Remove-ADTRegistryKey -LiteralPath &#x27;HKLM\SOFTWARE\Vendor\App&#x27; -Name &#x27;AutoUpdate&#x27;
+Remove-ADTRegistryKey -LiteralPath &#x27;HKLM\SOFTWARE\Vendor\App&#x27; -Recurse</code></pre></div>
+<div class="code"><span class="lbl">Remove a user value from every profile</span><pre><code>Invoke-ADTAllUsersRegistryAction -ScriptBlock {
+    Remove-ADTRegistryKey -LiteralPath &#x27;HKCU\Software\Vendor\App&#x27; -Recurse -SID $_.SID
+}</code></pre></div>
+<div class="code"><span class="lbl">Import a .reg file with its paths exactly as written (64-bit view)</span><pre><code>Start-ADTProcess -FilePath &quot;$envWinDir\System32\reg.exe&quot; -ArgumentList &quot;import `&quot;$($adtSession.DirSupportFiles)\settings.reg`&quot; /reg:64&quot;</code></pre></div>
+<p>Importing a .reg file exported on 64-bit Windows from a 32-bit process can double the <code>WOW6432Node</code> part of its paths. See <a href="real-time-issues.html#double-wow6432node">this issue</a> before you import one.</p>
+
+<h2 id="shortcuts">Shortcuts</h2>
+<div class="code"><span class="lbl">Start menu shortcut for all users</span><pre><code>New-ADTShortcut -LiteralPath &quot;$envCommonStartMenuPrograms\App.lnk&quot; -TargetPath &quot;$envProgramFiles\Vendor\App\app.exe&quot; -IconLocation &quot;$envProgramFiles\Vendor\App\app.exe&quot; -Description &#x27;App&#x27;</code></pre></div>
+<div class="code"><span class="lbl">Shortcut with arguments and a working folder</span><pre><code>New-ADTShortcut -LiteralPath &quot;$envCommonStartMenuPrograms\Vendor\App Admin.lnk&quot; -TargetPath &quot;$envProgramFiles\Vendor\App\app.exe&quot; -Arguments &#x27;/admin&#x27; -WorkingDirectory &quot;$envProgramFiles\Vendor\App&quot;</code></pre></div>
+<div class="code"><span class="lbl">Remove the desktop shortcut the vendor&#x27;s setup made</span><pre><code>Remove-ADTFile -LiteralPath &quot;$envCommonDesktop\App.lnk&quot;</code></pre></div>
+
+<h2 id="files">Files and folders</h2>
+<div class="code"><span class="lbl">Copy a config file into the install folder</span><pre><code>Copy-ADTFile -Path &quot;$($adtSession.DirSupportFiles)\settings.xml&quot; -Destination &quot;$envProgramFiles\Vendor\App&quot;</code></pre></div>
+<div class="code"><span class="lbl">Copy a whole folder</span><pre><code>Copy-ADTFile -Path &quot;$($adtSession.DirSupportFiles)\Templates&quot; -Destination &quot;$envProgramData\Vendor\App\Templates&quot; -Recurse</code></pre></div>
+<div class="code"><span class="lbl">Delete leftovers on uninstall</span><pre><code>Remove-ADTFolder -LiteralPath &quot;$envProgramFiles\Vendor\App&quot;
+Remove-ADTFile -Path &quot;$envProgramData\Vendor\App\*.log&quot;</code></pre></div>
+
+<h2 id="activesetup">Active Setup (run once per user at sign-in)</h2>
+<div class="code"><span class="lbl">Create the entry (Post-Install phase)</span><pre><code>Set-ADTActiveSetup -StubExePath &quot;$envWinDir\regedit.exe&quot; -Arguments &quot;/S `&quot;$envProgramFiles\Vendor\App\user.reg`&quot;&quot; -Description &#x27;App user settings&#x27; -Key &#x27;Vendor_App_UserSettings&#x27;</code></pre></div>
+<div class="code"><span class="lbl">Remove it (Post-Uninstall phase)</span><pre><code>Set-ADTActiveSetup -Key &#x27;Vendor_App_UserSettings&#x27; -PurgeActiveSetupKey</code></pre></div>
+
+<h2 id="log">Logging</h2>
+<div class="code"><span class="lbl">Write your own lines to the toolkit log</span><pre><code>Write-ADTLogEntry -Message &#x27;Copied the licence file&#x27; -Severity &#x27;Info&#x27;
+Write-ADTLogEntry -Message &#x27;Licence server not reachable, using the offline licence&#x27; -Severity &#x27;Warning&#x27;</code></pre></div>
+<p>The toolkit log goes to <code>C:\Windows\Logs\Software</code> unless <code>Config\config.psd1</code> sets another folder. MSI logs from <code>Start-ADTMsiProcess</code> go to the same place.</p>
+
+<h2 id="detect">Intune detection scripts</h2>
+<p>Intune counts the app as installed when the script exits with 0 and writes something to standard output. Detection scripts are plain PowerShell, not PSADT, and run as SYSTEM.</p>
+<div class="code"><span class="lbl">Detect an installed version or newer from the Uninstall keys</span><pre><code>$name = &#x27;Vendor App&#x27;
+$minimum = [version]&#x27;2.4.0&#x27;
+$keys = &#x27;HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*&#x27;,
+        &#x27;HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*&#x27;
+$app = Get-ItemProperty $keys -ErrorAction SilentlyContinue |
+    Where-Object { $_.DisplayName -eq $name -and $_.DisplayVersion } |
+    Where-Object { [version]$_.DisplayVersion -ge $minimum } |
+    Select-Object -First 1
+if ($app) { Write-Output &quot;Found $($app.DisplayName) $($app.DisplayVersion)&quot;; exit 0 }
+exit 1</code></pre></div>
+<div class="code"><span class="lbl">Detect by file version</span><pre><code>$file = &#x27;C:\Program Files\Vendor\App\app.exe&#x27;
+if ((Test-Path $file) -and ([version](Get-Item $file).VersionInfo.FileVersion -ge [version]&#x27;2.4.0.0&#x27;)) {
+    Write-Output &#x27;Detected&#x27;
+    exit 0
+}
+exit 1</code></pre></div>
+<div class="code"><span class="lbl">Detect a registry value your package wrote</span><pre><code>$v = Get-ItemProperty -Path &#x27;HKLM:\SOFTWARE\Vendor\App&#x27; -Name &#x27;PackageVersion&#x27; -ErrorAction SilentlyContinue
+if ($v.PackageVersion -eq &#x27;2.4.0-01&#x27;) { Write-Output &#x27;Detected&#x27;; exit 0 }
+exit 1</code></pre></div>
+<p>Some version strings have letters or spaces that <code>[version]</code> can't read. Test the script as SYSTEM against an installed copy, and against a clean machine, where it must exit 1.</p>
+
+<h2 id="cmd">Command lines for Intune</h2>
+<div class="code"><span class="lbl">Install command</span><pre><code>Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode Silent</code></pre></div>
+<div class="code"><span class="lbl">Uninstall command</span><pre><code>Invoke-AppDeployToolkit.exe -DeploymentType Uninstall -DeployMode Silent</code></pre></div>
+<div class="code"><span class="lbl">Show the toolkit&#x27;s prompts to the signed-in user (4.1)</span><pre><code>Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode Interactive</code></pre></div>
+<p>Leave out <code>-DeployMode</code> and the toolkit decides on its own (Auto). Set Install behavior to System in Intune, and add 3010 as a soft reboot return code if your app can ask for a restart.</p>
+</div>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

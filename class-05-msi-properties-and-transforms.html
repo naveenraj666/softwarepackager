@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class 5: MSI properties and transforms | Software Packager</title>
+<meta name="claude:search" content="Lesson 5 of a free twelve-part application packaging course: MSI properties and transforms. Change how an MSI installs with public properties and an MST transform, without editing the vendor&#x27;s file. Ends with a small task for a test machine.">
+<meta name="description" content="Class 5: Change how an MSI installs with public properties and an MST transform, without editing the vendor&#x27;s file.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-05-msi-properties-and-transforms.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Class 5: MSI properties and transforms">
+<meta property="og:description" content="Class 5: Change how an MSI installs with public properties and an MST transform, without editing the vendor&#x27;s file.">
+<meta property="og:url" content="https://softwarepackager.com/class-05-msi-properties-and-transforms.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Class 5: MSI properties and transforms","description":"Change how an MSI installs with public properties and an MST transform, without editing the vendor's file.","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Software Packager","url":"https://softwarepackager.com/"}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Classes</a> · Working packager · Class 5 of 12</p><h1>MSI properties and transforms</h1><p>Change how an MSI installs with public properties and an MST transform, without editing the vendor&#x27;s file.</p><p class="meta">About 15 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>An MSI is a small database. Its settings live in tables, and its options are properties. You can change how it installs in two ways: set properties on the command line, or put your changes in a transform (MST) file. Either way, you never edit the vendor's MSI itself. An edited MSI is no longer the vendor's product, and support may refuse to help you.</p>
+
+<h2>Public properties</h2>
+<p>Properties written in capital letters, such as <code>INSTALLDIR</code> or <code>ALLUSERS</code>, are public. You can set them on the command line:</p>
+<div class="code"><pre><code>msiexec /i &quot;app.msi&quot; INSTALLDIR=&quot;C:\Program Files\App&quot; ALLUSERS=1 /qn /norestart</code></pre></div>
+<h3>Where to find the properties an MSI accepts</h3>
+<ul>
+<li><b>The vendor's deployment guide.</b> The best source, because it says what each one does.</li>
+<li><b>The Property table.</b> Open the MSI in Orca and look at the Property table.</li>
+<li><b>A verbose log.</b> Install it once by hand with <code>/l*v</code>, choosing the options you want. Near the end, the log lists every property as <code>Property(S): NAME = value</code>. Compare it with a log from a default install.</li>
+</ul>
+
+<h3>Properties you will use often</h3>
+<div class="tbl"><table>
+<tr><th>Property</th><th>Use</th></tr>
+<tr><td><code>ALLUSERS=1</code></td><td>Install per machine</td></tr>
+<tr><td><code>INSTALLDIR</code></td><td>The install folder. Some MSIs use another name, such as <code>APPDIR</code> or <code>TARGETDIR</code></td></tr>
+<tr><td><code>REBOOT=ReallySuppress</code></td><td>Stops the MSI from restarting the machine</td></tr>
+<tr><td><code>ARPSYSTEMCOMPONENT=1</code></td><td>Hides the app from Settings, then Apps. Use only when you have a reason</td></tr>
+<tr><td><code>TRANSFORMS=app.mst</code></td><td>Applies one or more transforms, separated by semicolons</td></tr>
+</table></div>
+
+<h2>Transforms</h2>
+<p>A transform records the differences between the vendor's MSI and the MSI you want. You keep the original file, add the .mst beside it, and apply it at install time. Transforms suit changes you cannot make with properties alone, such as removing a desktop shortcut, turning off a feature or adding a registry value.</p>
+<h3>Make a transform with Orca</h3>
+<ol>
+<li>Open the MSI in Orca.</li>
+<li>Choose <b>Transform</b>, then <b>New Transform</b>.</li>
+<li>Make your changes. Orca marks changed rows in green.</li>
+<li>Choose <b>Transform</b>, then <b>Generate Transform</b>, and save the .mst file.</li>
+<li>Close Orca without saving the MSI.</li>
+</ol>
+<div class="code"><pre><code>msiexec /i &quot;app.msi&quot; TRANSFORMS=&quot;app.mst&quot; /qn /norestart /l*v &quot;C:\Windows\Temp\app.log&quot;</code></pre></div>
+<p>In PSAppDeployToolkit v4 you pass the transform with <code>-Transforms</code>:</p>
+<div class="code"><pre><code>Start-ADTMsiProcess -Action &#x27;Install&#x27; -FilePath &#x27;app.msi&#x27; -Transforms &#x27;app.mst&#x27;</code></pre></div>
+
+<h2>Common changes in a transform</h2>
+<ul>
+<li><b>Turn off auto-update.</b> Set the vendor's update property, or add the registry value the vendor documents, in the Registry table.</li>
+<li><b>Remove a desktop shortcut.</b> Delete its row in the Shortcut table.</li>
+<li><b>Leave out a feature.</b> Set a feature's Level to 0 in the Feature table, or set <code>ADDLOCAL</code> to the features you want.</li>
+<li><b>Add a licence or a setting.</b> Set the property in the Property table.</li>
+</ul>
+
+<h2>Check your transform</h2>
+<p>Apply it on a clean machine, then confirm each change: the folder, the shortcuts, the registry values, and that the app starts. Read the log for <code>TRANSFORMS</code> to see that the MSI picked up your file.</p>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Download the 7-Zip MSI. Make a transform that installs it to <code>C:\Program Files\7-Zip Custom</code>. Install it with the transform, check the folder, then uninstall it by product code. Finally, find the product code in the Property table and in the Uninstall registry key, and check that they match.</p>
+</section>
+</article>
+<nav class="pn" aria-label="Classes"><a href="class-04-set-up-your-test-lab.html"><span>Previous</span><b>Class 4: Set up your test lab</b></a><a class="next" href="class-06-reading-msi-logs.html"><span>Next</span><b>Class 6: Reading MSI logs</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class 2: MSI, EXE and MSIX | Software Packager</title>
+<meta name="claude:search" content="Lesson 2 of a free twelve-part application packaging course: MSI, EXE and MSIX. How the installer types differ, how to tell them apart in a minute, and per-machine against per-user installs. Ends with a small task for a test machine.">
+<meta name="description" content="Class 2: How the installer types differ, how to tell them apart in a minute, and per-machine against per-user installs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-02-msi-exe-and-msix.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Class 2: MSI, EXE and MSIX">
+<meta property="og:description" content="Class 2: How the installer types differ, how to tell them apart in a minute, and per-machine against per-user installs.">
+<meta property="og:url" content="https://softwarepackager.com/class-02-msi-exe-and-msix.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Class 2: MSI, EXE and MSIX","description":"How the installer types differ, how to tell them apart in a minute, and per-machine against per-user installs.","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Software Packager","url":"https://softwarepackager.com/"}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Classes</a> · Beginner · Class 2 of 12</p><h1>MSI, EXE and MSIX</h1><p>How the installer types differ, how to tell them apart in a minute, and per-machine against per-user installs.</p><p class="meta">About 12 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>Before you search for switches, find out what kind of installer you have. The installer type decides the switches, the log options and how you uninstall it. Most of the time you can tell in under a minute.</p>
+
+<h2>The main types</h2>
+<div class="tbl"><table>
+<tr><th>Type</th><th>How to spot it</th><th>Silent install</th></tr>
+<tr><td>MSI</td><td>The file ends in .msi</td><td><code>msiexec /i app.msi /qn</code></td></tr>
+<tr><td>InstallShield with MSI</td><td>setup.exe mentions InstallShield, and an MSI appears in %TEMP% while it runs</td><td><code>setup.exe /s /v"/qn"</code></td></tr>
+<tr><td>InstallScript</td><td>InstallShield, but no MSI is extracted</td><td>Record a setup.iss answer file</td></tr>
+<tr><td>Inno Setup</td><td>The setup window looks like a classic wizard, and the install folder has unins000.exe</td><td><code>/VERYSILENT</code></td></tr>
+<tr><td>NSIS</td><td>Nullsoft in the file details, and uninstall.exe in the install folder</td><td><code>/S</code></td></tr>
+<tr><td>WiX bundle (Burn)</td><td><code>setup.exe /?</code> shows a help window with /quiet</td><td><code>/quiet /norestart</code></td></tr>
+<tr><td>Squirrel</td><td>The app installs to %LocalAppData% for one user and starts straight away</td><td>Per user only; see <a href="real-time-issues.html#squirrel-system">this issue</a></td></tr>
+<tr><td>MSIX</td><td>The file ends in .msix or .msixbundle</td><td><code>Add-AppxPackage</code></td></tr>
+</table></div>
+
+<h2>Four quick checks</h2>
+<ol>
+<li><b>File properties.</b> Right-click the file, open Properties, then Details. The description and copyright often name the installer tool.</li>
+<li><b>Open it with 7-Zip.</b> An NSIS installer shows a $PLUGINSDIR folder. Many setups show an MSI or CAB files inside.</li>
+<li><b>Ask it for help.</b> Run <code>setup.exe /?</code> from a command prompt. Many installers show their own switch list.</li>
+<li><b>Watch %TEMP%.</b> Start the setup and look in <code>%TEMP%</code> before you click anything. An extracted MSI there means you may be able to use it directly.</li>
+</ol>
+
+<h2>Per machine or per user</h2>
+<p>A per-machine install goes to Program Files and works for everyone on the device. A per-user install goes to the user's profile, usually <code>%LocalAppData%</code>, and works only for that person. Intune installs for a device as SYSTEM, so a per-user installer run that way installs for the SYSTEM account, where nobody will ever see it. If the vendor offers a machine-wide installer, use it.</p>
+
+<h2>MSIX in one paragraph</h2>
+<p>MSIX is Microsoft's modern package format. Each app runs in a light container, installs and removes cleanly, and must be signed with a certificate the device trusts. It does not suit everything: apps with drivers, some services, or deep shell integration often need the classic installer. <a href="class-12-msix-packaging.html">Class 12</a> covers it in detail.</p>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Download five free installers, for example 7-Zip (MSI and EXE), Notepad++, VLC and Git for Windows. Use the four quick checks to name each installer type, then look each one up on the <a href="silent-switches.html">silent switches page</a> to see whether you were right.</p>
+</section>
+</article>
+<nav class="pn" aria-label="Classes"><a href="class-01-what-is-application-packaging.html"><span>Previous</span><b>Class 1: What application packaging is</b></a><a class="next" href="class-03-silent-installs.html"><span>Next</span><b>Class 3: Silent installs</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

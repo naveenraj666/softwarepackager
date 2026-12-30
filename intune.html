@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intune Win32 app guide for packagers | Software Packager</title>
+<meta name="claude:search" content="Guides to Microsoft Intune Win32 app deployment for application packagers. Covers the Win32 Content Prep Tool and .intunewin files, install commands for PSADT, detection rules, return codes, error 0x87D1041C, dependencies and supersedence, remediation scripts and the Intune Management Extension logs such as AppWorkload.log.">
+<meta name="description" content="Deploy Win32 apps with Intune: build the .intunewin, write detection rules that work, fix 0x87D1041C, set up supersedence and remediations, and read the right IME log.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Microsoft Intune for application packagers">
+<meta property="og:description" content="Deploy Win32 apps with Intune: build the .intunewin, write detection rules that work, fix 0x87D1041C, set up supersedence and remediations, and read the right IME log.">
+<meta property="og:url" content="https://softwarepackager.com/intune.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a></nav>
+</header>
+<div class="title w"><h1>Microsoft Intune</h1><p>From your first Win32 app to reading the logs when it fails.</p></div>
+<main class="w">
+<nav class="toc stick" aria-label="On this page"><a href="#first-app">First Win32 app</a><a href="#detection">Detection rules</a><a href="#return-codes">Return codes</a><a href="#0x87d1041c">0x87D1041C</a><a href="#supersedence">Dependencies and supersedence</a><a href="#remediations">Remediations</a><a href="#logs">Logs</a></nav>
+<div class="prose">
+
+<h2 id="first-app">Deploy your first Win32 app</h2>
+<p>Intune deploys classic installers as Win32 apps. You wrap the package folder into one encrypted <code>.intunewin</code> file, upload it, and tell Intune how to install, uninstall and detect it.</p>
+<ol>
+<li><b>Build the .intunewin file</b> with the Microsoft Win32 Content Prep Tool. <code>-c</code> is the package folder, <code>-s</code> the file Intune will run, and <code>-o</code> the output folder:</li>
+</ol>
+<div class="code"><pre><code>IntuneWinAppUtil.exe -c &quot;C:\Packages\7-Zip_26.02_x64&quot; -s &quot;Invoke-AppDeployToolkit.exe&quot; -o &quot;C:\Output&quot; -q</code></pre></div>
+<ol start="2">
+<li><b>Create the app</b> in the Intune admin center under Apps, then Windows, then Add, and choose Windows app (Win32). Upload the file.</li>
+<li><b>Fill in the program commands.</b> For a PSADT package:</li>
+</ol>
+<div class="code"><span class="lbl">Install command</span><pre><code>Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode Silent</code></pre></div>
+<div class="code"><span class="lbl">Uninstall command</span><pre><code>Invoke-AppDeployToolkit.exe -DeploymentType Uninstall -DeployMode Silent</code></pre></div>
+<ol start="4">
+<li><b>Set Install behavior to System</b> for a per-machine app. Use User only for apps that must install per user.</li>
+<li><b>Set the requirements:</b> 64-bit or 32-bit, the minimum Windows version, and disk space if the app is large.</li>
+<li><b>Add a detection rule</b> (next section).</li>
+<li><b>Assign it to a small test group first</b>, as Required or Available. Watch one device before you widen it.</li>
+</ol>
+
+<h2 id="detection">Detection rules that work</h2>
+<p>The detection rule is how Intune decides whether the app is there, before and after the install. A wrong rule is the most common reason an install "fails" when it actually worked.</p>
+<div class="tbl"><table>
+<tr><th>Rule</th><th>Use it when</th><th>Watch out for</th></tr>
+<tr><td>MSI product code</td><td>The package installs one MSI</td><td>The code changes with each major version. Add the version check if several versions can exist</td></tr>
+<tr><td>File</td><td>The app has a main EXE with a reliable file version</td><td>Turn on "Associated with a 32-bit app on 64-bit clients" for 32-bit apps, or the rule looks in the wrong Program Files</td></tr>
+<tr><td>Registry</td><td>The Uninstall key or your own package key holds the version</td><td>The same 32-bit setting applies to the registry view</td></tr>
+<tr><td>Custom script</td><td>You need more than one check, or a version comparison the other rules can't do</td><td>The script must exit 0 and write to standard output when the app is found</td></tr>
+</table></div>
+<p>A reliable habit for PSADT packages: in Post-Install, write a value of your own, such as <code>HKLM\SOFTWARE\YourCompany\Packages\7-Zip</code> with the package version, remove it on uninstall, and detect on it. The <a href="psadt-v4-snippets.html#detect">snippets page</a> has ready detection scripts.</p>
+
+<h2 id="return-codes">Return codes</h2>
+<p>Each new Win32 app starts with these codes. Add any your installer uses:</p>
+<div class="tbl"><table>
+<tr><th>Code</th><th>Intune treats it as</th></tr>
+<tr><td>0</td><td>Success</td></tr>
+<tr><td>1707</td><td>Success</td></tr>
+<tr><td>3010</td><td>Soft reboot: success, a restart is needed</td></tr>
+<tr><td>1641</td><td>Hard reboot: the installer started a restart</td></tr>
+<tr><td>1618</td><td>Retry: another install was running</td></tr>
+</table></div>
+
+<h2 id="0x87d1041c">Fix error 0x87D1041C</h2>
+<p>This code means the install finished, but the detection rule then did not find the app. The install may have worked perfectly. Check these in order:</p>
+<ol>
+<li><b>32-bit or 64-bit.</b> A file or registry rule for a 32-bit app must have the 32-bit setting on, and a 64-bit app must have it off.</li>
+<li><b>The version.</b> The rule asks for a version the installer doesn't write, for example 26.02 when the file says 26.2.0.0.</li>
+<li><b>Per-user install.</b> The app installed as SYSTEM into the SYSTEM profile, while the rule looks in Program Files. See <a href="real-time-issues.html#squirrel-system">this issue</a>.</li>
+<li><b>A detection script</b> that exits 0 but writes nothing to standard output, or that reads <code>HKCU</code>.</li>
+<li><b>An early exit.</b> The setup returned before the real install finished, so detection ran too soon. See <a href="real-time-issues.html#exit-zero">Exit code 0, but nothing is installed</a>.</li>
+</ol>
+<p>Run the detection check yourself, as SYSTEM, on the device where it failed. <code>AppWorkload.log</code> shows the result of each detection rule.</p>
+
+<h2 id="supersedence">Dependencies and supersedence</h2>
+<p><b>Dependencies</b> make Intune install one app before another, for example a runtime before the app that needs it. Turn on automatic install for each dependency, or Intune only checks that it is there.</p>
+<p><b>Supersedence</b> replaces an old app with a new one. In the new app's Supersedence page, add the old app and choose whether Intune uninstalls it first:</p>
+<ul>
+<li><b>Uninstall previous version: Yes</b> suits installers that can't upgrade in place. The old app's uninstall command must work silently.</li>
+<li><b>No</b> suits MSI major upgrades and installers that update over the top.</li>
+</ul>
+<p>Assign the new app to the same groups as the old one, and test both paths on a device that has the old version first.</p>
+
+<h2 id="remediations">Remediation scripts</h2>
+<p>A remediation is a pair of PowerShell scripts that Intune runs on a schedule. The detection script checks for a problem and exits 1 if it finds one. Intune then runs the remediation script to fix it. It suits settings that drift, such as a service that users stop or a value an app resets.</p>
+<div class="code"><span class="lbl">Detection script: exit 1 means &quot;fix it&quot;</span><pre><code>$v = (Get-ItemProperty -Path &#x27;HKLM:\SOFTWARE\Vendor\App&#x27; -Name &#x27;AutoUpdate&#x27; -ErrorAction SilentlyContinue).AutoUpdate
+if ($v -eq 0) { Write-Output &#x27;Compliant&#x27;; exit 0 }
+Write-Output &quot;AutoUpdate is $v&quot;
+exit 1</code></pre></div>
+<div class="code"><span class="lbl">Remediation script</span><pre><code>New-Item -Path &#x27;HKLM:\SOFTWARE\Vendor\App&#x27; -Force | Out-Null
+Set-ItemProperty -Path &#x27;HKLM:\SOFTWARE\Vendor\App&#x27; -Name &#x27;AutoUpdate&#x27; -Value 0 -Type DWord
+Write-Output &#x27;AutoUpdate set to 0&#x27;</code></pre></div>
+<p>Remediations run as SYSTEM unless you choose the signed-in user, and have an option to run in 64-bit PowerShell. They need a licence such as Windows Enterprise E3 or E5. Their runs are logged in <code>HealthScripts.log</code>.</p>
+
+<h2 id="logs">Which log to open</h2>
+<div class="tbl"><table>
+<tr><th>Log</th><th>What it shows</th></tr>
+<tr><td><code>AppWorkload.log</code></td><td>Win32 app check-ins, downloads, installs, applicability and detection. Start here</td></tr>
+<tr><td><code>IntuneManagementExtension.log</code></td><td>Agent check-ins, policy requests and reporting</td></tr>
+<tr><td><code>AgentExecutor.log</code></td><td>PowerShell script runs</td></tr>
+<tr><td><code>HealthScripts.log</code></td><td>Remediation script runs</td></tr>
+</table></div>
+<p>All four are in <code>C:\ProgramData\Microsoft\IntuneManagementExtension\Logs</code>. The app's own install log is wherever your package writes it; for PSADT, <code>C:\Windows\Logs\Software</code>. While an install runs, Intune keeps the extracted package under <code>C:\Windows\IMECache</code>.</p>
+<p>To make a device check in sooner after a change, restart the Microsoft Intune Management Extension service, or choose Sync in the Company Portal.</p>
+</div>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

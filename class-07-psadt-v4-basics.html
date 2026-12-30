@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class 7: PSADT v4 basics | Software Packager</title>
+<meta name="claude:search" content="Lesson 7 of a free twelve-part application packaging course: PSADT v4 basics. Build your first PSAppDeployToolkit 4.1 package: template, folder layout, install, uninstall, deploy modes and logs. Ends with a small task for a test machine.">
+<meta name="description" content="Class 7: Build your first PSAppDeployToolkit 4.1 package: template, folder layout, install, uninstall, deploy modes and logs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-07-psadt-v4-basics.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Class 7: PSADT v4 basics">
+<meta property="og:description" content="Class 7: Build your first PSAppDeployToolkit 4.1 package: template, folder layout, install, uninstall, deploy modes and logs.">
+<meta property="og:url" content="https://softwarepackager.com/class-07-psadt-v4-basics.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Class 7: PSADT v4 basics","description":"Build your first PSAppDeployToolkit 4.1 package: template, folder layout, install, uninstall, deploy modes and logs.","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Software Packager","url":"https://softwarepackager.com/"}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Classes</a> · Working packager · Class 7 of 12</p><h1>PSADT v4 basics</h1><p>Build your first PSAppDeployToolkit 4.1 package: template, folder layout, install, uninstall, deploy modes and logs.</p><p class="meta">About 25 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>PSAppDeployToolkit, PSADT for short, is a free, open-source PowerShell framework that wraps your installer in a standard script. It gives you logging, prompts to close running apps, deferrals, and ready-made functions for registry, files, shortcuts and MSI work. Version 4 is a full rewrite as a PowerShell module, and every function name now starts with <code>ADT</code>. This class uses version 4.1.</p>
+
+<h2>Get the template</h2>
+<p>Install the module from the PowerShell Gallery on your packaging machine, then create a template folder:</p>
+<div class="code"><pre><code>Install-Module -Name PSAppDeployToolkit -Scope CurrentUser
+New-ADTTemplate -Destination &#x27;C:\Packages&#x27; -Name &#x27;7-Zip_26.02_x64&#x27;</code></pre></div>
+<p>You can also download the template zip from the project's releases on GitHub.</p>
+
+<h2>The folder layout</h2>
+<div class="tbl"><table>
+<tr><th>Item</th><th>What it is for</th></tr>
+<tr><td><code>Invoke-AppDeployToolkit.exe</code></td><td>The launcher. This is what Intune runs</td></tr>
+<tr><td><code>Invoke-AppDeployToolkit.ps1</code></td><td>Your deployment script. Almost all your work happens here</td></tr>
+<tr><td><code>Files</code></td><td>Put the vendor's installer, MSI and MST here</td></tr>
+<tr><td><code>SupportFiles</code></td><td>Extra files such as config files, licence files and registry exports</td></tr>
+<tr><td><code>Assets</code></td><td>The icon and banner shown in prompts</td></tr>
+<tr><td><code>Config</code></td><td><code>config.psd1</code>, the toolkit settings, such as the log folder</td></tr>
+<tr><td><code>Strings</code></td><td>The text shown in prompts, in each language</td></tr>
+<tr><td><code>PSAppDeployToolkit</code></td><td>The module itself. Don't change it</td></tr>
+<tr><td><code>PSAppDeployToolkit.Extensions</code></td><td>Your own shared functions, if you write any</td></tr>
+</table></div>
+
+<h2>Fill in the app details</h2>
+<p>Near the top of <code>Invoke-AppDeployToolkit.ps1</code> is the <code>$adtSession</code> block. These values name the log file and the prompts:</p>
+<div class="code"><pre><code>$adtSession = @{
+    AppVendor = &#x27;Igor Pavlov&#x27;
+    AppName = &#x27;7-Zip&#x27;
+    AppVersion = &#x27;26.02&#x27;
+    AppArch = &#x27;x64&#x27;
+    AppLang = &#x27;EN&#x27;
+    AppRevision = &#x27;01&#x27;
+    AppSuccessExitCodes = @(0)
+    AppRebootExitCodes = @(1641, 3010)
+    AppProcessesToClose = @(@{ Name = &#x27;7zFM&#x27;; Description = &#x27;7-Zip File Manager&#x27; })
+    AppScriptVersion = &#x27;1.0.0&#x27;
+    AppScriptDate = &#x27;2026-12-30&#x27;
+    AppScriptAuthor = &#x27;Your name&#x27;
+    # ... leave the remaining template lines as they are
+}</code></pre></div>
+<p><code>AppProcessesToClose</code> lists the programs the user must close before the install. The template passes it to the welcome prompt for you.</p>
+
+<h2>The three deployment functions</h2>
+<p>Lower in the script are <code>Install-ADTDeployment</code>, <code>Uninstall-ADTDeployment</code> and <code>Repair-ADTDeployment</code>. Each has three phases: <b>Pre</b> (close apps, remove old versions), the main phase (run the installer), and <b>Post</b> (settings, shortcuts, clean-up). Put your commands under the matching comment.</p>
+<h3>Install an MSI</h3>
+<p>Put the MSI in <code>Files</code> and use a bare file name:</p>
+<div class="code"><pre><code>## &lt;Perform Installation tasks here&gt;
+Start-ADTMsiProcess -Action &#x27;Install&#x27; -FilePath &#x27;7z2602-x64.msi&#x27;</code></pre></div>
+<p>Start-ADTMsiProcess adds the silent switches and writes an MSI log for you. There is also a zero-config option: leave <code>AppName</code> empty and put exactly one MSI in <code>Files</code>, and the template installs it using the MSI's own name and version.</p>
+<h3>Install an EXE</h3>
+<div class="code"><pre><code>Start-ADTProcess -FilePath &#x27;npp.8.9.7.Installer.x64.exe&#x27; -ArgumentList &#x27;/S&#x27;</code></pre></div>
+<h3>Uninstall</h3>
+<div class="code"><pre><code>## &lt;Perform Uninstallation tasks here&gt;
+Uninstall-ADTApplication -Name &#x27;7-Zip&#x27; -ApplicationType &#x27;MSI&#x27;</code></pre></div>
+
+<h2>Run it</h2>
+<p>From an elevated prompt in the package folder:</p>
+<div class="code"><pre><code>Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode Silent
+Invoke-AppDeployToolkit.exe -DeploymentType Uninstall -DeployMode Silent</code></pre></div>
+<div class="tbl"><table>
+<tr><th>DeployMode</th><th>Behaviour</th></tr>
+<tr><td><code>Interactive</code></td><td>Shows the welcome prompt, progress and messages</td></tr>
+<tr><td><code>NonInteractive</code></td><td>No prompts that need an answer, but progress can show</td></tr>
+<tr><td><code>Silent</code></td><td>Nothing is shown at all</td></tr>
+<tr><td><code>Auto</code></td><td>The toolkit decides from whether a user is signed in and whether apps need closing</td></tr>
+</table></div>
+<p>In version 4.1 the toolkit's own prompts can reach the signed-in user even when the script runs as SYSTEM from Intune, so you no longer need ServiceUI for them. A vendor installer's own windows still do not show to the user.</p>
+
+<h2>Read the log</h2>
+<p>The toolkit writes its log to <code>C:\Windows\Logs\Software</code> unless your <code>config.psd1</code> sets another folder. The name is built from the <code>$adtSession</code> values, so each app has its own file. Open it in a CMTrace-style viewer, and add your own lines with:</p>
+<div class="code"><pre><code>Write-ADTLogEntry -Message &#x27;Copied the licence file&#x27; -Severity &#x27;Info&#x27;</code></pre></div>
+
+<h2>Exit codes from the toolkit</h2>
+<div class="tbl"><table>
+<tr><th>Code</th><th>Meaning</th></tr>
+<tr><td>0</td><td>Success</td></tr>
+<tr><td>3010</td><td>Success, a restart is needed</td></tr>
+<tr><td>60001</td><td>An error in <code>Invoke-AppDeployToolkit.ps1</code>. Check the log for the line that failed</td></tr>
+<tr><td>60008</td><td>The module could not be imported, or the session could not open</td></tr>
+<tr><td>60000 to 68999</td><td>Reserved for the toolkit</td></tr>
+<tr><td>69000 to 69999</td><td>Free for your own exit codes in the deployment script</td></tr>
+</table></div>
+
+<h2>Common v3 habits to drop</h2>
+<ul>
+<li><code>Execute-MSI</code> is now <code>Start-ADTMsiProcess</code>, and <code>Execute-Process</code> is <code>Start-ADTProcess</code>.</li>
+<li><code>Write-Log</code> is now <code>Write-ADTLogEntry</code>.</li>
+<li>Paths to your files come from <code>$adtSession.DirFiles</code> and <code>$adtSession.DirSupportFiles</code>.</li>
+<li>Many parameters are renamed, for example <code>-Key</code> is now <code>-LiteralPath</code> in the registry functions. The <a href="psadt-v4-snippets.html">PSADT v4 snippets page</a> has working examples.</li>
+</ul>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Package 7-Zip with PSADT 4.1:</p>
+<ol>
+<li>Create a template and fill in <code>$adtSession</code>.</li>
+<li>Install the MSI with <code>Start-ADTMsiProcess</code> and uninstall with <code>Uninstall-ADTApplication</code>.</li>
+<li>Run Install and Uninstall from a SYSTEM prompt in Silent mode.</li>
+<li>Run Install in Interactive mode with 7-Zip File Manager open, and check that the close-apps prompt appears.</li>
+<li>Open the log and find the line where the MSI finished.</li>
+</ol>
+</section>
+</article>
+<nav class="pn" aria-label="Classes"><a href="class-06-reading-msi-logs.html"><span>Previous</span><b>Class 6: Reading MSI logs</b></a><a class="next" href="class-08-registry-shortcuts-and-files.html"><span>Next</span><b>Class 8: Registry, shortcuts and files</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

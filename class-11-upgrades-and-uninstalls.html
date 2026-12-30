@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class 11: Upgrades and uninstalls | Software Packager</title>
+<meta name="claude:search" content="Lesson 11 of a free twelve-part application packaging course: Upgrades and uninstalls. How MSI upgrades work, removing old versions with PSADT v4, leftovers and Intune supersedence. Ends with a small task for a test machine.">
+<meta name="description" content="Class 11: How MSI upgrades work, removing old versions with PSADT v4, leftovers and Intune supersedence.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-11-upgrades-and-uninstalls.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Class 11: Upgrades and uninstalls">
+<meta property="og:description" content="Class 11: How MSI upgrades work, removing old versions with PSADT v4, leftovers and Intune supersedence.">
+<meta property="og:url" content="https://softwarepackager.com/class-11-upgrades-and-uninstalls.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Class 11: Upgrades and uninstalls","description":"How MSI upgrades work, removing old versions with PSADT v4, leftovers and Intune supersedence.","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Software Packager","url":"https://softwarepackager.com/"}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Classes</a> · Advanced · Class 11 of 12</p><h1>Upgrades and uninstalls</h1><p>How MSI upgrades work, removing old versions with PSADT v4, leftovers and Intune supersedence.</p><p class="meta">About 15 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>Installing an app is half the job. The other half is replacing it with the next version and, one day, removing it without leaving anything behind. Most of the trouble comes from old versions that are still there, in a slightly different form on every machine.</p>
+
+<h2>How MSI upgrades work</h2>
+<p>Every MSI has three codes. Knowing which one changed tells you how it will upgrade.</p>
+<div class="tbl"><table>
+<tr><th>Code</th><th>What it identifies</th></tr>
+<tr><td>UpgradeCode</td><td>The product family. It stays the same across versions</td></tr>
+<tr><td>ProductCode</td><td>One version of the product. It changes for a major upgrade</td></tr>
+<tr><td>PackageCode</td><td>This exact MSI file. It changes every build</td></tr>
+</table></div>
+<p>In a <b>major upgrade</b>, the new MSI has a new ProductCode, the same UpgradeCode and an Upgrade table that finds the old version and removes it. You install the new MSI and the old one goes away by itself. Most vendors ship major upgrades.</p>
+<p>If the vendor didn't set up the Upgrade table, both versions end up installed side by side. If the ProductCode stayed the same but the file changed, the install fails with 1638. In both cases, remove the old version yourself first.</p>
+
+<h2>Remove old versions before the install</h2>
+<p>PSADT v4 can find installed apps by name, publisher or version and remove them in the Pre-Install phase:</p>
+<div class="code"><pre><code>Uninstall-ADTApplication -Name &#x27;Vendor App&#x27; -ApplicationType &#x27;MSI&#x27; -FilterScript { $_.Publisher -match &#x27;Vendor&#x27; }</code></pre></div>
+<p>For EXE-based apps, pass the uninstaller's silent switch:</p>
+<div class="code"><pre><code>Uninstall-ADTApplication -Name &#x27;Vendor App&#x27; -ApplicationType &#x27;EXE&#x27; -ArgumentList &#x27;/S&#x27;</code></pre></div>
+<p>Check what would match before you remove anything:</p>
+<div class="code"><pre><code>Get-ADTApplication -Name &#x27;Vendor App&#x27; | Select-Object DisplayName, DisplayVersion, ProductCode, UninstallString</code></pre></div>
+<div class="warn"><b>Match narrowly</b>A name search finds every app that contains the text. "Java" matches more than you think. Add the publisher, an exact name with <code>-NameMatch 'Exact'</code>, or a version filter.</div>
+
+<h2>Leftovers</h2>
+<p>Many uninstallers leave folders, registry keys and user data on purpose. Decide per app what to remove: your own additions always, the vendor's program folder usually, and the user's own data only when the business agrees.</p>
+<div class="code"><pre><code>Remove-ADTFolder -LiteralPath &quot;$envProgramFiles\Vendor\App&quot;
+Remove-ADTRegistryKey -LiteralPath &#x27;HKLM\SOFTWARE\Vendor\App&#x27; -Recurse</code></pre></div>
+
+<h2>Upgrades in Intune</h2>
+<p>Intune has supersedence for Win32 apps. You link the new app to the old one and choose whether Intune uninstalls the old app first or simply installs the new one over it. With a major-upgrade MSI, installing over the top is usually enough. With other installers, let Intune or your script remove the old version first. The <a href="intune.html#supersedence">Intune page</a> has more on this.</p>
+
+<h2>Test the upgrade path</h2>
+<ol>
+<li>Install the old version and take a snapshot.</li>
+<li>Run the new package, then check the version, the shortcuts, and that only one entry appears in Settings, then Apps.</li>
+<li>Check that the user's settings survived, if they should.</li>
+<li>Uninstall the new version and check that nothing of either version is left.</li>
+</ol>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Install an older 7-Zip MSI on your test machine. Build a PSADT package for the current version that removes any older 7-Zip MSI in Pre-Install, then installs the new one. Run it, check that only one 7-Zip entry is left, then uninstall and check that the program folder is gone.</p>
+</section>
+</article>
+<nav class="pn" aria-label="Classes"><a href="class-10-drivers-and-certificates.html"><span>Previous</span><b>Class 10: Drivers and certificates</b></a><a class="next" href="class-12-msix-packaging.html"><span>Next</span><b>Class 12: MSIX packaging</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

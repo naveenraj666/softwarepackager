@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Class 8: Registry, shortcuts and files | Software Packager</title>
+<meta name="claude:search" content="Lesson 8 of a free twelve-part application packaging course: Registry, shortcuts and files. Write machine and per-user settings in the right place, with PSADT v4 examples for registry, Active Setup, shortcuts and files. Ends with a small task for a test machine.">
+<meta name="description" content="Class 8: Write machine and per-user settings in the right place, with PSADT v4 examples for registry, Active Setup, shortcuts and files.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-08-registry-shortcuts-and-files.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Class 8: Registry, shortcuts and files">
+<meta property="og:description" content="Class 8: Write machine and per-user settings in the right place, with PSADT v4 examples for registry, Active Setup, shortcuts and files.">
+<meta property="og:url" content="https://softwarepackager.com/class-08-registry-shortcuts-and-files.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Class 8: Registry, shortcuts and files","description":"Write machine and per-user settings in the right place, with PSADT v4 examples for registry, Active Setup, shortcuts and files.","inLanguage":"en","isPartOf":{"@type":"WebSite","name":"Software Packager","url":"https://softwarepackager.com/"}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Classes</a> · Working packager · Class 8 of 12</p><h1>Registry, shortcuts and files</h1><p>Write machine and per-user settings in the right place, with PSADT v4 examples for registry, Active Setup, shortcuts and files.</p><p class="meta">About 18 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>Most packaging work after the install command is about three things: registry values, shortcuts and files. The hard part is not writing them, it is writing them in the right place. Machine settings go to <code>HKLM</code> and <code>Program Files</code>, once. User settings go to each user's profile, and Intune installs as SYSTEM, which is not a user.</p>
+
+<h2>Machine or user?</h2>
+<div class="tbl"><table>
+<tr><th>Setting</th><th>Where it goes</th><th>How to write it</th></tr>
+<tr><td>Licence server, feature switches for everyone</td><td><code>HKLM\SOFTWARE\Vendor\App</code></td><td>Directly, during the install</td></tr>
+<tr><td>Start menu shortcut for everyone</td><td><code>C:\ProgramData\Microsoft\Windows\Start Menu\Programs</code></td><td>Directly, during the install</td></tr>
+<tr><td>A user preference, such as turning off a first-run screen</td><td><code>HKCU\Software\Vendor\App</code></td><td>For every profile, or at each user's next sign-in</td></tr>
+<tr><td>A file in the user's AppData</td><td><code>%AppData%</code> or <code>%LocalAppData%</code></td><td>Copy to every profile, or at sign-in</td></tr>
+</table></div>
+<div class="warn"><b>HKCU under SYSTEM is the wrong place</b>If your script writes to <code>HKCU</code> while running as SYSTEM, the value lands in the SYSTEM account's own hive (<code>HKEY_USERS\S-1-5-18</code>), and no real user ever sees it.</div>
+
+<h2>Machine registry values</h2>
+<div class="code"><pre><code>Set-ADTRegistryKey -LiteralPath &#x27;HKLM\SOFTWARE\Vendor\App&#x27; -Name &#x27;AutoUpdate&#x27; -Type &#x27;DWord&#x27; -Value 0</code></pre></div>
+<p>On 64-bit Windows, 32-bit apps read from <code>HKLM\SOFTWARE\WOW6432Node</code>. Add <code>-Wow6432Node</code> to write to the 32-bit view:</p>
+<div class="code"><pre><code>Set-ADTRegistryKey -LiteralPath &#x27;HKLM\SOFTWARE\Vendor\App&#x27; -Name &#x27;Server&#x27; -Type &#x27;String&#x27; -Value &#x27;lic01:27000&#x27; -Wow6432Node</code></pre></div>
+
+<h2>User registry values for every profile</h2>
+<p>PSADT can load each user's hive and run your commands against it. The default user profile is included, so new users get the setting too:</p>
+<div class="code"><pre><code>Invoke-ADTAllUsersRegistryAction -ScriptBlock {
+    Set-ADTRegistryKey -LiteralPath &#x27;HKCU\Software\Vendor\App&#x27; -Name &#x27;ShowWelcome&#x27; -Type &#x27;DWord&#x27; -Value 0 -SID $_.SID
+}</code></pre></div>
+
+<h2>Settings applied at sign-in with Active Setup</h2>
+<p>Active Setup runs a command once for each user at their next sign-in. It suits settings that the app itself creates on first start, or anything that needs the user's own session:</p>
+<div class="code"><pre><code>Set-ADTActiveSetup -StubExePath &quot;$envWinDir\regedit.exe&quot; -Arguments &quot;/S `&quot;$envProgramFiles\Vendor\App\user.reg`&quot;&quot; -Description &#x27;App user settings&#x27; -Key &#x27;Vendor_App_UserSettings&#x27;</code></pre></div>
+<p>Remove it again on uninstall:</p>
+<div class="code"><pre><code>Set-ADTActiveSetup -Key &#x27;Vendor_App_UserSettings&#x27; -PurgeActiveSetupKey</code></pre></div>
+
+<h2>Shortcuts</h2>
+<div class="code"><pre><code>New-ADTShortcut -LiteralPath &quot;$envCommonStartMenuPrograms\App.lnk&quot; -TargetPath &quot;$envProgramFiles\Vendor\App\app.exe&quot; -IconLocation &quot;$envProgramFiles\Vendor\App\app.exe&quot; -Description &#x27;App&#x27;</code></pre></div>
+<p>Most companies want no desktop shortcuts. If the vendor's setup makes one, remove it after the install:</p>
+<div class="code"><pre><code>Remove-ADTFile -LiteralPath &quot;$envCommonDesktop\App.lnk&quot;</code></pre></div>
+
+<h2>Files and folders</h2>
+<div class="code"><pre><code>Copy-ADTFile -Path &quot;$($adtSession.DirSupportFiles)\settings.xml&quot; -Destination &quot;$envProgramFiles\Vendor\App&quot;
+Remove-ADTFolder -LiteralPath &quot;$envProgramFiles\Vendor\App\Updater&quot;</code></pre></div>
+<p>Give users write access only where the app really needs it, and only to that folder. Never open up all of <code>Program Files</code>.</p>
+
+<h2>Clean up on uninstall</h2>
+<p>Everything your package adds, it should remove: your registry values, your shortcuts, Active Setup entries and copied files. Write the uninstall steps at the same time as the install steps, so none are forgotten.</p>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Extend your 7-Zip package: add a Start menu shortcut with your own name, set one HKLM value, and set one HKCU value for every user with <code>Invoke-ADTAllUsersRegistryAction</code>. Create a second local user on the test machine before you run it. Sign in as that user and check the value. Then uninstall and check that everything you added is gone.</p>
+</section>
+</article>
+<nav class="pn" aria-label="Classes"><a href="class-07-psadt-v4-basics.html"><span>Previous</span><b>Class 7: PSADT v4 basics</b></a><a class="next" href="class-09-testing-in-system-context.html"><span>Next</span><b>Class 9: Testing in SYSTEM context</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>
