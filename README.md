@@ -1,5 +1,7 @@
 # Software Packager
 
+**Open the website: https://naveenraj666.github.io/softwarepackager/**
+
 Static website for softwarepackager.com: silent install switches for 10,000+ apps, PSADT v4 snippets, twelve application packaging classes, real packaging issues and Intune guides.
 
 Plain HTML, CSS and JavaScript with no build step, so GitHub Pages can serve it as it is.
