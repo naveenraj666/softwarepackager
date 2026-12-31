@@ -29,13 +29,13 @@ footer p{max-width:70ch}footer a{color:var(--ink)}
 #intro p{font-size:18px;max-width:32ch;padding-bottom:.5em}
 #parts li{position:absolute;left:0;top:0;opacity:0;visibility:hidden;will-change:transform}
 #parts li::before{content:"";position:absolute;right:100%;top:0;width:var(--l,0);height:1px;margin-right:16px;background:var(--ink)}
-#parts a{display:block;text-decoration:none;transform:translateY(-.62em);font-size:clamp(23px,3.1vw,44px)}
-#parts h2{font-size:1em}#parts p{font-size:16px;color:var(--soft);margin-top:6px;max-width:none}
+#parts a{display:block;text-decoration:none;transform:translateY(-.62em);font-size:clamp(23px,min(3.1vw,4.4vh),44px)}
+#parts h2{font-size:1em}#parts p{font-size:16px;color:var(--soft);margin-top:4px;line-height:1.4;max-width:none}
 #parts a:hover h2{color:var(--blue)}
 .end{min-height:70vh;display:flex;flex-direction:column;justify-content:center;gap:32px;padding-block:80px}
 .end h2{font-size:clamp(34px,5.4vw,76px);max-width:14em}
 .end a{align-self:flex-start;font-size:20px;font-weight:600;min-height:44px;color:var(--blue);text-underline-offset:7px;text-decoration-thickness:1.5px}
-@media(max-width:700px){#intro{inset:108px 0 auto;padding-bottom:0}#intro h1{font-size:clamp(44px,13.4vw,64px)}#parts p{display:none}#parts li::before{margin-right:8px}#parts h2{max-width:5.4em}}
+@media(max-width:700px){#intro{inset:150px 0 auto;padding-bottom:0}#intro h1{font-size:clamp(44px,13.4vw,64px)}#parts p{display:none}#parts li::before{margin-right:8px}#parts h2{max-width:5.4em}}
 .still #unpack{height:auto}.still #stage{position:relative;height:auto;min-height:0;padding:120px 0 40px}.still #intro{position:static}
 .still #parts{padding:48px max(20px,4vw) 0}.still #parts li{position:static;opacity:1;visibility:visible;transform:none!important;border-top:1px solid var(--line);padding:26px 0}.still #parts li::before{display:none}.still #parts a{transform:none}.still #parts p{display:block}
 
@@ -129,3 +129,47 @@ html{scroll-padding-top:24px}
 h2.sec{font-size:clamp(28px,3.4vw,40px);margin:0 0 24px}
 @media(max-width:640px){nav{flex-wrap:wrap;justify-content:flex-start;gap:0 18px}.toc{gap:4px 16px}}
 .still #stage canvas{display:none}
+
+/* plain main page: the menu scrolls with the page, so it never covers the text */
+.still .home header{position:relative}.still #stage{padding-top:clamp(20px,5vw,64px)}.still #parts h2{max-width:none}
+
+/* interview questions */
+.qf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 20px;align-items:end;margin-bottom:20px}
+.qf label{display:block;font-weight:600;margin-bottom:8px}
+.qf input{width:100%;font:17px "Host Grotesk",sans-serif;color:inherit;background:#fff;border:1px solid #85878f;border-radius:4px;height:50px;padding:0 16px}
+.sets{display:flex;flex-wrap:wrap;gap:10px 36px;margin-bottom:44px}.sets div{display:flex;flex-wrap:wrap;gap:8px}
+#count{color:var(--soft);margin-bottom:20px}
+.qs{margin-bottom:64px}.qs h2{padding-bottom:22px}
+.qs summary h3{font-size:clamp(19px,2vw,24px);max-width:36em}
+.qs summary{padding:20px 0;display:grid;grid-template-columns:minmax(0,1fr) 6.5em 24px}.qs summary span{color:var(--soft);font-size:15px}
+.qs details p{padding:0 0 28px;max-width:68ch}
+.qs details[hidden],.qs[hidden]{display:none}
+@media(max-width:640px){.qf{grid-template-columns:minmax(0,1fr)}.qf button{justify-self:start}.qs summary{grid-template-columns:minmax(0,1fr) 24px}.qs summary span{grid-row:2}.qs summary::after{grid-row:1;grid-column:2}}
+.qs .more-link{margin-top:-14px}.qs .more-link a{color:var(--blue);text-underline-offset:3px}
+/* course diagrams */
+.fig{margin:36px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 22px 16px}
+.fig svg{width:100%;height:auto;display:block;overflow:visible}
+.fig figcaption{font-size:15px;color:var(--soft);margin-top:12px;max-width:none}
+.fig .bx{fill:#fff;stroke:#0f1014;stroke-width:1.5}
+.fig .bk{fill:#0f1014}
+.fig .bb{fill:#1d2bd8}
+.fig .bl{fill:#dfe3ff;stroke:#1d2bd8;stroke-width:1.5}
+.fig .bg{fill:#eceef1;stroke:#cfd1d4;stroke-width:1}
+.fig .bw{fill:#fff4d6;stroke:#b98a00;stroke-width:1.5}
+.fig text{font-family:"Host Grotesk",system-ui,sans-serif;font-size:15px;fill:#0f1014}
+.fig .tw{fill:#fff}.fig .tb{fill:#1d2bd8}.fig .ts{font-size:12.5px;fill:#5b5d66}.fig .th{font-weight:600}
+.fig .mono{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.fig .ln{stroke:#0f1014;stroke-width:1.5;fill:none}.fig .lb{stroke:#1d2bd8;stroke-width:2;fill:none}.fig .ld{stroke:#5b5d66;stroke-width:1.5;fill:none;stroke-dasharray:5 4}
+.course-parts{display:grid;gap:56px}
+.course-parts h2{font-size:28px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.course-parts ol{counter-reset:none}
+.course-parts li{padding:18px 0;border-bottom:1px solid var(--line)}
+.course-parts li a{text-decoration:none;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:4px 12px}
+.course-parts li a i{font-style:normal;font-weight:600;font-size:22px;color:var(--blue);grid-row:span 2}
+.course-parts li a b{font-weight:600;font-size:19px}.course-parts li a span{color:var(--soft);font-size:16px}
+.course-parts li a:hover b{color:var(--blue)}
+.mods{font-size:14px;color:var(--soft);margin-top:6px}
+.quiz details{border:1px solid var(--line);border-radius:10px;padding:0 16px;background:#fff;margin-top:10px}
+.quiz summary{padding:14px 0;font-weight:500}
+.quiz summary::after{font-size:24px}
+.quiz details>p{padding-bottom:14px}

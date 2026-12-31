@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson 7: The MSI tables in detail | Software Packager</title>
+<meta name="claude:search" content="Lesson 7 of 23 in a free application packaging course, Part 2: Inside Windows Installer. The MSI tables in detail. Every table a packager works with, column by column, with example rows: FeatureComponents, Directory, File, Shortcut, Registry, Media, Property, Upgrade, the service, INI, ODBC and COM tables. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield and PSADT v4.">
+<meta name="description" content="Every table a packager works with, column by column, with example rows: FeatureComponents, Directory, File, Shortcut, Registry, Media, Property, Upgrade, the service, INI, ODBC and COM tables.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-07-msi-tables-in-detail.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lesson 7: The MSI tables in detail">
+<meta property="og:description" content="Every table a packager works with, column by column, with example rows: FeatureComponents, Directory, File, Shortcut, Registry, Media, Property, Upgrade, the service, INI, ODBC and COM tables.">
+<meta property="og:url" content="https://softwarepackager.com/class-07-msi-tables-in-detail.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lesson 7: The MSI tables in detail", "description": "Every table a packager works with, column by column, with example rows: FeatureComponents, Directory, File, Shortcut, Registry, Media, Property, Upgrade, the service, INI, ODBC and COM tables.", "inLanguage": "en", "isPartOf": {"@type": "Course", "name": "Application packaging course", "provider": {"@type": "Organization", "name": "Software Packager", "url": "https://softwarepackager.com/"}}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 2: Inside Windows Installer · Lesson 7 of 23</p><h1>The MSI tables in detail</h1><p>Every table a packager works with, column by column, with example rows: FeatureComponents, Directory, File, Shortcut, Registry, Media, Property, Upgrade, the service, INI, ODBC and COM tables.</p><p class="meta">About 40 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>Lesson 6 explained what features and components are. This lesson opens the tables that describe everything else. You will rarely type into these tables by hand; InstallShield Editor's views fill them for you. But when a package misbehaves, the answer is almost always in one of these rows, so you need to be able to read them.</p>
+<figure class="fig"><svg viewBox="0 0 760 370" role="img" aria-label="How the main tables link to each other"><defs><marker id="m15a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m15b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="20" width="200" height="56" rx="8"/><text x="120.0" y="53.0" text-anchor="middle" class="th">Feature</text><rect class="bx" x="280" y="20" width="200" height="56" rx="8"/><text x="380.0" y="53.0" text-anchor="middle" class="th">FeatureComponents</text><rect class="bx" x="540" y="20" width="200" height="56" rx="8"/><text x="640.0" y="53.0" text-anchor="middle" class="th">Shortcut</text><rect class="bx" x="20" y="150" width="200" height="56" rx="8"/><text x="120.0" y="183.0" text-anchor="middle" class="th">File</text><rect class="bb" x="280" y="150" width="200" height="56" rx="8"/><text x="380.0" y="183.0" text-anchor="middle" class="tw th">Component</text><rect class="bx" x="540" y="150" width="200" height="56" rx="8"/><text x="640.0" y="183.0" text-anchor="middle" class="th">Registry</text><rect class="bx" x="20" y="280" width="200" height="56" rx="8"/><text x="120.0" y="313.0" text-anchor="middle" class="th">Media</text><rect class="bl" x="280" y="280" width="200" height="56" rx="8"/><text x="380.0" y="313.0" text-anchor="middle" class="th">Directory</text><rect class="bg" x="540" y="280" width="200" height="56" rx="8"/><text x="640.0" y="313.0" text-anchor="middle" class="th">Property</text><path class="ln" d="M220,48 L280,48" marker-end="url(#m15a)"/><path class="ln" d="M380,76 L380,150" marker-end="url(#m15a)"/><path class="ln" d="M220,178 L280,178" marker-end="url(#m15a)"/><path class="ln" d="M540,178 L480,178" marker-end="url(#m15a)"/><path class="ln" d="M600,76 L460,150" marker-end="url(#m15a)"/><path class="ln" d="M380,206 L380,280" marker-end="url(#m15a)"/><path class="ln" d="M120,206 L120,280" marker-end="url(#m15a)"/><text x="390" y="120" text-anchor="start" class="ts">Component_</text><text x="390" y="250" text-anchor="start" class="ts">Directory_</text><text x="130" y="250" text-anchor="start" class="ts">Sequence</text><text x="250" y="200" text-anchor="middle" class="ts">Component_</text><text x="510" y="200" text-anchor="middle" class="ts">Component_</text><text x="640" y="356" text-anchor="middle" class="ts">stands alone: name and value pairs</text></svg><figcaption>The tables you will open most, and the columns that link them. Every resource row points to a Component; components point to a Directory.</figcaption></figure>
+<p class="note">Column names ending in an underscore, such as <code>Component_</code>, are foreign keys: they hold the primary key of a row in another table.</p>
+
+<h2 id="featurecomponents">FeatureComponents</h2>
+<p>This table links features to components. Each row is one pair. It has only two columns, and together they form the primary key:</p>
+<ul>
+<li><code>Feature_</code>: a feature from the Feature table.</li>
+<li><code>Component_</code>: a component from the Component table.</li>
+</ul>
+<p>A component that belongs to three features has three rows here. A component with no row here is never installed, which is a common cause of a file that "isn't in the package" even though it is in the File table.</p>
+
+<h2 id="directory">Directory</h2>
+<p>The Directory table describes every folder the product uses, both where files come from (the source) and where they go (the target).</p>
+<figure class="fig"><svg viewBox="0 0 760 320" role="img" aria-label="How the Directory table builds a folder tree"><defs><marker id="m16a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m16b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bk" x="20" y="20" width="170" height="46" rx="8"/><text x="105.0" y="38.5" text-anchor="middle" class="tw th">TARGETDIR</text><text x="105.0" y="57.5" text-anchor="middle" class="tw">root: SourceDir</text><rect class="bl" x="80" y="100" width="220" height="46" rx="8"/><text x="190.0" y="118.5" text-anchor="middle" class="th">ProgramFiles64Folder</text><text x="190.0" y="137.5" text-anchor="middle" class="ts">standard folder</text><rect class="bx" x="140" y="180" width="190" height="46" rx="8"/><text x="235.0" y="198.5" text-anchor="middle" class="th">VENDORDIR</text><text x="235.0" y="217.5" text-anchor="middle" class="ts">DefaultDir: Northwind</text><rect class="bb" x="200" y="260" width="220" height="46" rx="8"/><text x="310.0" y="278.5" text-anchor="middle" class="tw th">INSTALLDIR</text><text x="310.0" y="297.5" text-anchor="middle" class="tw">DefaultDir: Writer</text><path class="ln" d="M60,66 L60,123 L80,123" marker-end="url(#m16a)"/><path class="ln" d="M120,146 L120,203 L140,203" marker-end="url(#m16a)"/><path class="ln" d="M180,226 L180,283 L200,283" marker-end="url(#m16a)"/><rect class="bg" x="460" y="130" width="280" height="80" rx="8"/><text x="472" y="165.5" text-anchor="start" class="th">Result on the device</text><text x="472" y="184.5" text-anchor="start" class="ts">C:\Program Files\Northwind\Writer\</text><path class="lb" d="M420,283 L600,210" marker-end="url(#m16b)"/></svg><figcaption>Each Directory row names its parent. Windows Installer walks up the chain to build the full path at install time.</figcaption></figure>
+<div class="tbl"><table>
+<tr><th>Column</th><th>Meaning</th></tr>
+<tr><td><code>Directory</code></td><td>The folder's key. It is also a property, so <code>[INSTALLDIR]</code> gives the full path at install time</td></tr>
+<tr><td><code>Directory_Parent</code></td><td>The parent folder, a key in this same table. Empty only for the root, <code>TARGETDIR</code></td></tr>
+<tr><td><code>DefaultDir</code></td><td>The folder's name. It can hold a short and long name as <code>SHORT~1|Long name</code>, and a separate source name after a colon. A full stop means "the same folder as the parent"</td></tr>
+</table></div>
+<h3>Standard folder properties</h3>
+<p>Windows Installer fills these in for the device it runs on, so a package never hard-codes C:\:</p>
+<div class="tbl"><table>
+<tr><th>Property</th><th>Usually</th></tr>
+<tr><td><code>ProgramFiles64Folder</code></td><td>C:\Program Files\</td></tr>
+<tr><td><code>ProgramFilesFolder</code></td><td>C:\Program Files (x86)\</td></tr>
+<tr><td><code>CommonAppDataFolder</code></td><td>C:\ProgramData\</td></tr>
+<tr><td><code>ProgramMenuFolder</code></td><td>The Start menu Programs folder</td></tr>
+<tr><td><code>DesktopFolder</code></td><td>The desktop</td></tr>
+<tr><td><code>AppDataFolder</code>, <code>LocalAppDataFolder</code></td><td>The user's Roaming and Local AppData</td></tr>
+<tr><td><code>WindowsFolder</code>, <code>System64Folder</code>, <code>SystemFolder</code></td><td>C:\Windows\, System32, SysWOW64</td></tr>
+</table></div>
+<p>For a per-machine install (<code>ALLUSERS=1</code>), ProgramMenuFolder and DesktopFolder point to the shared folders for all users. For a per-user install, they point to the user's own.</p>
+
+<h2 id="file">File</h2>
+<p>One row for every file the package installs.</p>
+<div class="tbl"><table>
+<tr><th>Column</th><th>Meaning</th></tr>
+<tr><td><code>File</code></td><td>The file's key, unique in the package. Primary key</td></tr>
+<tr><td><code>Component_</code></td><td>The component it belongs to; the component's Directory_ decides where it goes</td></tr>
+<tr><td><code>FileName</code></td><td>The name on disk, as <code>SHORT~1.EXT|long name.ext</code></td></tr>
+<tr><td><code>FileSize</code></td><td>Size in bytes, used for disk space checks</td></tr>
+<tr><td><code>Version</code></td><td>The file version for versioned files; empty for others. It may also hold another file's key, making this a companion file that follows that file's version</td></tr>
+<tr><td><code>Language</code></td><td>Language IDs of the file, such as 1033; empty for neutral files</td></tr>
+<tr><td><code>Attributes</code></td><td>Bit flags, added together: 1 read-only, 2 hidden, 4 system, 512 vital (the install fails if this file can't be installed), 8192 not compressed, 16384 compressed</td></tr>
+<tr><td><code>Sequence</code></td><td>The file's position in the CAB file; it links to the Media table</td></tr>
+</table></div>
+<h3>File versioning rules in short</h3>
+<p>When a file is already on the device, Windows Installer decides whether to replace it: a higher version wins; a versioned file beats an unversioned one; for two unversioned files, the existing one stays if it was changed after it was installed. This protects users' edited data files.</p>
+
+<h2 id="shortcut">Shortcut</h2>
+<div class="tbl"><table>
+<tr><th>Column</th><th>Meaning</th></tr>
+<tr><td><code>Shortcut</code></td><td>The shortcut's key. Primary key</td></tr>
+<tr><td><code>Directory_</code></td><td>Where the shortcut goes, such as ProgramMenuFolder</td></tr>
+<tr><td><code>Name</code></td><td>The name the user sees, as <code>SHORT|Long name</code></td></tr>
+<tr><td><code>Component_</code></td><td>The component that installs it</td></tr>
+<tr><td><code>Target</code></td><td>Either a <b>feature name</b>, which makes an advertised shortcut that can trigger self-healing (Lesson 20), or a formatted path such as <code>[#writer.exe]</code> or <code>[INSTALLDIR]writer.exe</code> for a normal shortcut</td></tr>
+<tr><td><code>Arguments</code></td><td>Command-line arguments</td></tr>
+<tr><td><code>Description</code></td><td>The tooltip</td></tr>
+<tr><td><code>Hotkey</code></td><td>A keyboard shortcut, as a number; usually empty</td></tr>
+<tr><td><code>Icon_</code>, <code>IconIndex</code></td><td>The icon, from the Icon table, and which icon in that file</td></tr>
+<tr><td><code>ShowCmd</code></td><td>1 normal window, 3 maximised, 7 minimised</td></tr>
+<tr><td><code>WkDir</code></td><td>The working folder, as a Directory key</td></tr>
+</table></div>
+
+<h2 id="registry">Registry</h2>
+<div class="tbl"><table>
+<tr><th>Column</th><th>Meaning</th></tr>
+<tr><td><code>Registry</code></td><td>The row's key. Primary key</td></tr>
+<tr><td><code>Root</code></td><td>-1 depends on the install type (HKLM for per-machine, HKCU for per-user), 0 HKCR, 1 HKCU, 2 HKLM, 3 HKU</td></tr>
+<tr><td><code>Key</code></td><td>The key path under the root, such as <code>SOFTWARE\Northwind\Writer</code>. It can contain properties, like <code>[ProductName]</code></td></tr>
+<tr><td><code>Name</code></td><td>The value name. Empty means the key's default value</td></tr>
+<tr><td><code>Value</code></td><td>The data; its prefix sets the type (see below)</td></tr>
+<tr><td><code>Component_</code></td><td>The component that installs it</td></tr>
+</table></div>
+<h3>Special names and value prefixes</h3>
+<div class="tbl"><table>
+<tr><th>Entry</th><th>Effect</th></tr>
+<tr><td>Name <code>+</code> with an empty Value</td><td>Create the key on install, without any value</td></tr>
+<tr><td>Name <code>-</code> with an empty Value</td><td>Delete the key and everything under it on uninstall</td></tr>
+<tr><td>Name <code>*</code> with an empty Value</td><td>Create the key on install, and delete it on uninstall</td></tr>
+<tr><td><code>#123</code></td><td>The number 123 as REG_DWORD</td></tr>
+<tr><td><code>#x0A0B</code></td><td>Binary data as REG_BINARY</td></tr>
+<tr><td><code>#%%%ProgramData%%\App</code></td><td>REG_EXPAND_SZ, a string with environment variables</td></tr>
+<tr><td><code>one[~]two[~]three</code></td><td>REG_MULTI_SZ, a list of strings</td></tr>
+<tr><td><code>##text</code></td><td>A plain string that starts with one #</td></tr>
+<tr><td>Anything else</td><td>A plain string, REG_SZ</td></tr>
+</table></div>
+<p>In the Value column, <code>[%NAME]</code> means the environment variable NAME at install time. Variables written with a <code>%</code> prefix in a formatted field are read from the system when the package runs; they are never stored in the Property table.</p>
+<figure class="fig"><svg viewBox="0 0 760 560" role="img" aria-label="Example rows for the Directory, File, Shortcut and Registry tables"><defs><marker id="m17a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m17b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bk" x="10" y="0" width="109" height="24" rx="6"/><text x="22" y="17" text-anchor="start" class="tw th" style="font-size:13px">Directory</text><rect class="bb" x="10" y="30" width="180" height="26"/><text x="18" y="47" text-anchor="start" class="tw th" style="font-size:12.5px">Directory</text><rect class="bl" x="190" y="30" width="200" height="26"/><text x="198" y="47" text-anchor="start" class="th" style="font-size:12.5px">Directory_Parent</text><rect class="bg" x="390" y="30" width="200" height="26"/><text x="398" y="47" text-anchor="start" class="th" style="font-size:12.5px">DefaultDir</text><rect class="bx" x="10" y="56" width="180" height="26" style="stroke-width:1"/><text x="18" y="73" text-anchor="start" class="mono" style="font-size:12px">TARGETDIR</text><rect class="bx" x="190" y="56" width="200" height="26" style="stroke-width:1"/><text x="198" y="73" text-anchor="start" class="mono" style="font-size:12px"></text><rect class="bx" x="390" y="56" width="200" height="26" style="stroke-width:1"/><text x="398" y="73" text-anchor="start" class="mono" style="font-size:12px">SourceDir</text><rect class="bx" x="10" y="82" width="180" height="26" style="stroke-width:1"/><text x="18" y="99" text-anchor="start" class="mono" style="font-size:12px">VENDORDIR</text><rect class="bx" x="190" y="82" width="200" height="26" style="stroke-width:1"/><text x="198" y="99" text-anchor="start" class="mono" style="font-size:12px">ProgramFiles64Folder</text><rect class="bx" x="390" y="82" width="200" height="26" style="stroke-width:1"/><text x="398" y="99" text-anchor="start" class="mono" style="font-size:12px">Northwind</text><rect class="bx" x="10" y="108" width="180" height="26" style="stroke-width:1"/><text x="18" y="125" text-anchor="start" class="mono" style="font-size:12px">INSTALLDIR</text><rect class="bx" x="190" y="108" width="200" height="26" style="stroke-width:1"/><text x="198" y="125" text-anchor="start" class="mono" style="font-size:12px">VENDORDIR</text><rect class="bx" x="390" y="108" width="200" height="26" style="stroke-width:1"/><text x="398" y="125" text-anchor="start" class="mono" style="font-size:12px">Writer</text><rect class="bk" x="10" y="154" width="64" height="24" rx="6"/><text x="22" y="171" text-anchor="start" class="tw th" style="font-size:13px">File</text><rect class="bb" x="10" y="184" width="90" height="26"/><text x="18" y="201" text-anchor="start" class="tw th" style="font-size:12.5px">File</text><rect class="bl" x="100" y="184" width="100" height="26"/><text x="108" y="201" text-anchor="start" class="th" style="font-size:12.5px">Component_</text><rect class="bg" x="200" y="184" width="170" height="26"/><text x="208" y="201" text-anchor="start" class="th" style="font-size:12.5px">FileName</text><rect class="bg" x="370" y="184" width="80" height="26"/><text x="378" y="201" text-anchor="start" class="th" style="font-size:12.5px">FileSize</text><rect class="bg" x="450" y="184" width="90" height="26"/><text x="458" y="201" text-anchor="start" class="th" style="font-size:12.5px">Version</text><rect class="bg" x="540" y="184" width="80" height="26"/><text x="548" y="201" text-anchor="start" class="th" style="font-size:12.5px">Language</text><rect class="bg" x="620" y="184" width="90" height="26"/><text x="628" y="201" text-anchor="start" class="th" style="font-size:12.5px">Attributes</text><rect class="bg" x="710" y="184" width="50" height="26"/><text x="718" y="201" text-anchor="start" class="th" style="font-size:12.5px">Seq</text><rect class="bx" x="10" y="210" width="90" height="26" style="stroke-width:1"/><text x="18" y="227" text-anchor="start" class="mono" style="font-size:12px">writer.exe</text><rect class="bx" x="100" y="210" width="100" height="26" style="stroke-width:1"/><text x="108" y="227" text-anchor="start" class="mono" style="font-size:12px">MainExe</text><rect class="bx" x="200" y="210" width="170" height="26" style="stroke-width:1"/><text x="208" y="227" text-anchor="start" class="mono" style="font-size:12px">WRITER~1.EXE|writer.exe</text><rect class="bx" x="370" y="210" width="80" height="26" style="stroke-width:1"/><text x="378" y="227" text-anchor="start" class="mono" style="font-size:12px">5242880</text><rect class="bx" x="450" y="210" width="90" height="26" style="stroke-width:1"/><text x="458" y="227" text-anchor="start" class="mono" style="font-size:12px">26.1.0.0</text><rect class="bx" x="540" y="210" width="80" height="26" style="stroke-width:1"/><text x="548" y="227" text-anchor="start" class="mono" style="font-size:12px">1033</text><rect class="bx" x="620" y="210" width="90" height="26" style="stroke-width:1"/><text x="628" y="227" text-anchor="start" class="mono" style="font-size:12px">512</text><rect class="bx" x="710" y="210" width="50" height="26" style="stroke-width:1"/><text x="718" y="227" text-anchor="start" class="mono" style="font-size:12px">1</text><rect class="bx" x="10" y="236" width="90" height="26" style="stroke-width:1"/><text x="18" y="253" text-anchor="start" class="mono" style="font-size:12px">writer.chm</text><rect class="bx" x="100" y="236" width="100" height="26" style="stroke-width:1"/><text x="108" y="253" text-anchor="start" class="mono" style="font-size:12px">MainExe</text><rect class="bx" x="200" y="236" width="170" height="26" style="stroke-width:1"/><text x="208" y="253" text-anchor="start" class="mono" style="font-size:12px">writer.chm</text><rect class="bx" x="370" y="236" width="80" height="26" style="stroke-width:1"/><text x="378" y="253" text-anchor="start" class="mono" style="font-size:12px">804112</text><rect class="bx" x="450" y="236" width="90" height="26" style="stroke-width:1"/><text x="458" y="253" text-anchor="start" class="mono" style="font-size:12px"></text><rect class="bx" x="540" y="236" width="80" height="26" style="stroke-width:1"/><text x="548" y="253" text-anchor="start" class="mono" style="font-size:12px"></text><rect class="bx" x="620" y="236" width="90" height="26" style="stroke-width:1"/><text x="628" y="253" text-anchor="start" class="mono" style="font-size:12px">512</text><rect class="bx" x="710" y="236" width="50" height="26" style="stroke-width:1"/><text x="718" y="253" text-anchor="start" class="mono" style="font-size:12px">2</text><rect class="bk" x="10" y="282" width="100" height="24" rx="6"/><text x="22" y="299" text-anchor="start" class="tw th" style="font-size:13px">Shortcut</text><rect class="bb" x="10" y="312" width="110" height="26"/><text x="18" y="329" text-anchor="start" class="tw th" style="font-size:12.5px">Shortcut</text><rect class="bl" x="120" y="312" width="170" height="26"/><text x="128" y="329" text-anchor="start" class="th" style="font-size:12.5px">Directory_</text><rect class="bg" x="290" y="312" width="160" height="26"/><text x="298" y="329" text-anchor="start" class="th" style="font-size:12.5px">Name</text><rect class="bl" x="450" y="312" width="100" height="26"/><text x="458" y="329" text-anchor="start" class="th" style="font-size:12.5px">Component_</text><rect class="bg" x="550" y="312" width="110" height="26"/><text x="558" y="329" text-anchor="start" class="th" style="font-size:12.5px">Target</text><rect class="bg" x="660" y="312" width="100" height="26"/><text x="668" y="329" text-anchor="start" class="th" style="font-size:12.5px">WkDir</text><rect class="bx" x="10" y="338" width="110" height="26" style="stroke-width:1"/><text x="18" y="355" text-anchor="start" class="mono" style="font-size:12px">WriterLnk</text><rect class="bx" x="120" y="338" width="170" height="26" style="stroke-width:1"/><text x="128" y="355" text-anchor="start" class="mono" style="font-size:12px">ProgramMenuFolder</text><rect class="bx" x="290" y="338" width="160" height="26" style="stroke-width:1"/><text x="298" y="355" text-anchor="start" class="mono" style="font-size:12px">Writer</text><rect class="bx" x="450" y="338" width="100" height="26" style="stroke-width:1"/><text x="458" y="355" text-anchor="start" class="mono" style="font-size:12px">MainExe</text><rect class="bx" x="550" y="338" width="110" height="26" style="stroke-width:1"/><text x="558" y="355" text-anchor="start" class="mono" style="font-size:12px">Writer</text><rect class="bx" x="660" y="338" width="100" height="26" style="stroke-width:1"/><text x="668" y="355" text-anchor="start" class="mono" style="font-size:12px">INSTALLDIR</text><rect class="bk" x="10" y="384" width="100" height="24" rx="6"/><text x="22" y="401" text-anchor="start" class="tw th" style="font-size:13px">Registry</text><rect class="bb" x="10" y="414" width="100" height="26"/><text x="18" y="431" text-anchor="start" class="tw th" style="font-size:12.5px">Registry</text><rect class="bg" x="110" y="414" width="50" height="26"/><text x="118" y="431" text-anchor="start" class="th" style="font-size:12.5px">Root</text><rect class="bg" x="160" y="414" width="270" height="26"/><text x="168" y="431" text-anchor="start" class="th" style="font-size:12.5px">Key</text><rect class="bg" x="430" y="414" width="110" height="26"/><text x="438" y="431" text-anchor="start" class="th" style="font-size:12.5px">Name</text><rect class="bg" x="540" y="414" width="90" height="26"/><text x="548" y="431" text-anchor="start" class="th" style="font-size:12.5px">Value</text><rect class="bl" x="630" y="414" width="110" height="26"/><text x="638" y="431" text-anchor="start" class="th" style="font-size:12.5px">Component_</text><rect class="bx" x="10" y="440" width="100" height="26" style="stroke-width:1"/><text x="18" y="457" text-anchor="start" class="mono" style="font-size:12px">RegUpd</text><rect class="bx" x="110" y="440" width="50" height="26" style="stroke-width:1"/><text x="118" y="457" text-anchor="start" class="mono" style="font-size:12px">2</text><rect class="bx" x="160" y="440" width="270" height="26" style="stroke-width:1"/><text x="168" y="457" text-anchor="start" class="mono" style="font-size:12px">SOFTWARE\Northwind\Writer</text><rect class="bx" x="430" y="440" width="110" height="26" style="stroke-width:1"/><text x="438" y="457" text-anchor="start" class="mono" style="font-size:12px">AutoUpdate</text><rect class="bx" x="540" y="440" width="90" height="26" style="stroke-width:1"/><text x="548" y="457" text-anchor="start" class="mono" style="font-size:12px">#0</text><rect class="bx" x="630" y="440" width="110" height="26" style="stroke-width:1"/><text x="638" y="457" text-anchor="start" class="mono" style="font-size:12px">MainExe</text><rect class="bx" x="10" y="466" width="100" height="26" style="stroke-width:1"/><text x="18" y="483" text-anchor="start" class="mono" style="font-size:12px">RegPrefs</text><rect class="bx" x="110" y="466" width="50" height="26" style="stroke-width:1"/><text x="118" y="483" text-anchor="start" class="mono" style="font-size:12px">1</text><rect class="bx" x="160" y="466" width="270" height="26" style="stroke-width:1"/><text x="168" y="483" text-anchor="start" class="mono" style="font-size:12px">Software\Northwind\Writer</text><rect class="bx" x="430" y="466" width="110" height="26" style="stroke-width:1"/><text x="438" y="483" text-anchor="start" class="mono" style="font-size:12px">ShowTips</text><rect class="bx" x="540" y="466" width="90" height="26" style="stroke-width:1"/><text x="548" y="483" text-anchor="start" class="mono" style="font-size:12px">#0</text><rect class="bx" x="630" y="466" width="110" height="26" style="stroke-width:1"/><text x="638" y="483" text-anchor="start" class="mono" style="font-size:12px">UserPrefs</text></svg><figcaption>Example rows written for this course. Root 2 is HKLM and Root 1 is HKCU; #0 stores the number 0 as a DWORD.</figcaption></figure>
+
+<h2 id="media">Media</h2>
+<p>The Media table says where the files are stored: which CAB file, and which files are in it.</p>
+<div class="tbl"><table>
+<tr><th>Column</th><th>Meaning</th></tr>
+<tr><td><code>DiskId</code></td><td>Number of the disk or CAB. Primary key</td></tr>
+<tr><td><code>LastSequence</code></td><td>The Sequence number of the last file in this CAB</td></tr>
+<tr><td><code>DiskPrompt</code></td><td>Text asking for the disk, a relic of floppy-disk days; usually empty</td></tr>
+<tr><td><code>Cabinet</code></td><td>The CAB file name. A leading <code>#</code> means the CAB is embedded inside the MSI. Empty means the files sit uncompressed beside the MSI</td></tr>
+<tr><td><code>VolumeLabel</code>, <code>Source</code></td><td>Disk label and source for patches; usually empty</td></tr>
+</table></div>
+<p>For deployment with Intune, one embedded CAB is the simplest: the MSI is then a single file.</p>
+
+<h2 id="property">Property</h2>
+<p>Two columns, <code>Property</code> (the name, primary key) and <code>Value</code>. It stores the default values of the package's properties: ProductCode, ProductVersion, ALLUSERS, INSTALLLEVEL and any the vendor defines. Lesson 8 covers properties in full.</p>
+
+<h2 id="upgrade">Upgrade</h2>
+<figure class="fig"><svg viewBox="0 0 760 230" role="img" aria-label="How a major upgrade finds the old version"><defs><marker id="m18a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m18b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="20" y="30" width="220" height="90" rx="8"/><text x="130.0" y="61.0" text-anchor="middle" class="tw th">New MSI 2.0</text><text x="130.0" y="80.0" text-anchor="middle" class="tw">UpgradeCode {U1…}</text><text x="130.0" y="99.0" text-anchor="middle" class="tw">new ProductCode</text><rect class="bl" x="290" y="30" width="200" height="90" rx="8"/><text x="390.0" y="61.0" text-anchor="middle" class="th">Upgrade table</text><text x="390.0" y="80.0" text-anchor="middle" class="ts">UpgradeCode {U1…}</text><text x="390.0" y="99.0" text-anchor="middle" class="ts">VersionMax 2.0, not inclusive</text><rect class="bw" x="540" y="30" width="200" height="90" rx="8"/><text x="640.0" y="61.0" text-anchor="middle" class="th">Installed 1.5</text><text x="640.0" y="80.0" text-anchor="middle" class="ts">UpgradeCode {U1…}</text><text x="640.0" y="99.0" text-anchor="middle" class="ts">found: put in OLDPRODUCTS</text><path class="ln" d="M240,75 L290,75" marker-end="url(#m18a)"/><path class="ln" d="M490,75 L540,75" marker-end="url(#m18a)"/><rect class="bk" x="160" y="160" width="440" height="52" rx="8"/><text x="380.0" y="191.0" text-anchor="middle" class="tw th">RemoveExistingProducts removes 1.5, then 2.0 installs</text></svg><figcaption>The Upgrade table lists the UpgradeCode and version range to look for. Matching products are removed by the RemoveExistingProducts action.</figcaption></figure>
+<div class="tbl"><table>
+<tr><th>Column</th><th>Meaning</th></tr>
+<tr><td><code>UpgradeCode</code></td><td>The product family to look for</td></tr>
+<tr><td><code>VersionMin</code>, <code>VersionMax</code></td><td>The version range that matches</td></tr>
+<tr><td><code>Language</code></td><td>Languages that match; empty for all</td></tr>
+<tr><td><code>Attributes</code></td><td>Flags: whether the range ends are included, detect only (don't remove), and so on</td></tr>
+<tr><td><code>Remove</code></td><td>Which features to remove; empty means all</td></tr>
+<tr><td><code>ActionProperty</code></td><td>A public property that receives the ProductCodes found, such as <code>OLDPRODUCTS</code></td></tr>
+</table></div>
+<p>Lesson 22 covers small, minor and major upgrades and where RemoveExistingProducts sits in the sequence.</p>
+
+<h2 id="services">ServiceInstall and ServiceControl</h2>
+<p><b>ServiceInstall</b> creates a service: its Name, DisplayName, ServiceType (16 for a service in its own process), StartType (2 automatic, 3 manual, 4 disabled), ErrorControl, Dependencies, the account in StartName, Arguments, Description, and the Component_ whose key path file is the service's program.</p>
+<p><b>ServiceControl</b> starts, stops and deletes services during install and uninstall. Its Event column is a set of flags: 1 start on install, 2 stop on install, 8 delete on install, 16 start on uninstall, 32 stop on uninstall, 128 delete on uninstall. A service the package owns usually has Event 161: start on install, then stop and delete on uninstall. Wait set to 1 makes Windows Installer wait for the service to reach that state.</p>
+<div class="code"><pre><code>ServiceInstall   NWUpdate | Northwind Update | 16 | 2 | 1 | ... | LocalSystem | ... | UpdateSvc
+ServiceControl   NWUpdate | Event 161 | Wait 1 | UpdateSvc</code></pre></div>
+
+<h2 id="inifile">IniFile</h2>
+<p>Writes lines into INI files without replacing the whole file. Columns: IniFile (key), FileName, DirProperty (the folder, as a Directory key), Section, Key, Value, Action (0 add or replace the line, 1 add the line only if it isn't there, 3 add the value to a comma-separated list), and Component_. A matching RemoveIniFile table deletes lines.</p>
+
+<h2 id="odbc">ODBC tables</h2>
+<div class="tbl"><table>
+<tr><th>Table</th><th>What it installs</th></tr>
+<tr><td><code>ODBCDriver</code></td><td>An ODBC driver: its description and the driver and setup files</td></tr>
+<tr><td><code>ODBCDataSource</code></td><td>A DSN: its name, the driver it uses, and Registration (0 for a system DSN, 1 for a user DSN)</td></tr>
+<tr><td><code>ODBCAttribute</code></td><td>Settings for a driver</td></tr>
+<tr><td><code>ODBCSourceAttribute</code></td><td>Settings for a DSN, such as Server and Database</td></tr>
+<tr><td><code>ODBCTranslator</code></td><td>A translator, rarely used</td></tr>
+</table></div>
+<p>A component can use an ODBC data source as its key path (Attributes 32). Lesson 17 packages a DSN step by step.</p>
+
+<h2 id="com">COM tables</h2>
+<p>COM is how many older Windows components register themselves so other programs can find them. Instead of running <code>regsvr32</code>, a good MSI describes the registration in tables, so Windows Installer can repair and remove it:</p>
+<div class="tbl"><table>
+<tr><th>Table</th><th>Describes</th></tr>
+<tr><td><code>Class</code></td><td>COM classes by CLSID, and the server file that provides them</td></tr>
+<tr><td><code>ProgId</code></td><td>Readable names for classes, such as <code>Northwind.Document.1</code></td></tr>
+<tr><td><code>TypeLib</code></td><td>Type libraries</td></tr>
+<tr><td><code>AppId</code></td><td>Settings for out-of-process and DCOM servers</td></tr>
+<tr><td><code>Extension</code></td><td>File extensions the product opens</td></tr>
+<tr><td><code>Verb</code></td><td>Actions on those files, such as Open and Print</td></tr>
+<tr><td><code>MIME</code></td><td>Content types linked to extensions</td></tr>
+</table></div>
+<p>Rows in these tables are <b>advertised</b>: the registration is written even when the feature isn't installed yet, and using it installs the feature on demand. Repackaging tools move COM registry keys from the Registry table into these tables for you. The SelfReg table, which calls a DLL's own registration code, should be avoided, because Windows Installer can't roll it back or repair it.</p>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Open any vendor MSI in InstallShield Editor's Direct Editor or in Orca. For one file, follow the links by hand: from the File row to its Component, from the Component to its Directory, and up the Directory_Parent chain to TARGETDIR. Write down the full path you worked out, install the MSI, and check you were right. Then find one Registry row and say, from its Root and Value, which hive and value type it creates.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>A Registry row has Root 2, Key SOFTWARE\Northwind and Value #1. What does it create?</summary><p>A REG_DWORD value of 1 under HKLM\SOFTWARE\Northwind (in WOW6432Node if the component is 32-bit).</p></details><details><summary>A shortcut’s Target column holds a feature name. What kind of shortcut is that?</summary><p>An advertised shortcut. Starting it makes Windows Installer check the feature’s components and repair or install them if needed.</p></details><details><summary>What does a # at the start of the Cabinet column in the Media table mean?</summary><p>The CAB file is embedded inside the MSI, so the MSI is a single file.</p></details><details><summary>Why should COM registration go in the Class and ProgId tables instead of SelfReg?</summary><p>Windows Installer can roll back, repair and remove table entries. SelfReg runs the file’s own registration code, which it can’t undo or repair.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="class-06-products-features-and-components.html"><span>Previous</span><b>Lesson 6: Products, features and components</b></a><a class="next" href="class-08-properties-language-codes-and-msiexec.html"><span>Next</span><b>Lesson 8: Properties, language codes and msiexec</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

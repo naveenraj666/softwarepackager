@@ -19,7 +19,7 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html" aria-current="page">Silent switches</a></nav>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html" aria-current="page">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
 </header>
 <div class="title w"><h1>Silent switches</h1><p>Search an app by name, or pick its installer type below. Change the file names to match yours.</p></div>
 <main class="w">
@@ -37,8 +37,8 @@
 <h2>Before you trust a switch</h2>
 <ul>
 <li>Switches change between versions. Run the command on a clean test machine and check that the app installed, not only that the exit code was 0.</li>
-<li>Test as SYSTEM, the way Intune runs it: <code>psexec -i -s cmd.exe</code>. <a href="class-09-testing-in-system-context.html">Class 9</a> shows how.</li>
-<li>Don't know the installer type? <a href="class-02-msi-exe-and-msix.html">Class 2</a> shows how to tell them apart in a minute.</li>
+<li>Test as SYSTEM, the way Intune runs it: <code>psexec -i -s cmd.exe</code>. <a href="class-19-testing-as-system-and-as-a-user.html">Lesson 19</a> shows how.</li>
+<li>Don't know the installer type? <a href="class-03-installer-types-and-silent-installs.html">Lesson 3</a> shows how to tell them apart in a minute.</li>
 </ul>
 <p class="note">App data comes from the winget-pkgs community repository (MIT licence) and the Chocolatey community packages (Apache 2.0 licence), cleaned up for packagers. "Two sources agree" means both catalogs give the same switch.</p>
 </div>

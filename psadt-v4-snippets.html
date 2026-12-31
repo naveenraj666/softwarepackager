@@ -19,13 +19,13 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html" aria-current="page">PSADT v4</a><a href="silent-switches.html">Silent switches</a></nav>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html" aria-current="page">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
 </header>
 <div class="title w"><h1>PSADT v4 snippets</h1><p>Working PSAppDeployToolkit 4.1 code for the jobs you do in every package. Copy, change the names, test.</p></div>
 <main class="w">
 <nav class="toc stick" aria-label="On this page"><a href="#run">Run installers</a><a href="#close">Close apps</a><a href="#remove">Remove old versions</a><a href="#registry">Registry</a><a href="#shortcuts">Shortcuts</a><a href="#files">Files</a><a href="#activesetup">Active Setup</a><a href="#log">Logging</a><a href="#detect">Detection scripts</a><a href="#cmd">Command lines</a></nav>
 <div class="prose">
-<p>Every snippet goes inside <code>Invoke-AppDeployToolkit.ps1</code>, in the phase named above it. Put your installers in <code>Files</code> and refer to them by file name alone. New to the toolkit? Start with <a href="class-07-psadt-v4-basics.html">Class 7: PSADT v4 basics</a>.</p>
+<p>Every snippet goes inside <code>Invoke-AppDeployToolkit.ps1</code>, in the phase named above it. Put your installers in <code>Files</code> and refer to them by file name alone. New to the toolkit? Start with <a href="class-18-psadt-v4-basics.html">Lesson 18: PSADT v4 basics</a>.</p>
 
 <h2 id="run">Run installers</h2>
 <div class="code"><span class="lbl">Install an MSI with a transform (Install phase)</span><pre><code>Start-ADTMsiProcess -Action &#x27;Install&#x27; -FilePath &#x27;app.msi&#x27; -Transforms &#x27;app.mst&#x27;</code></pre></div>

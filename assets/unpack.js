@@ -7,7 +7,7 @@ const root=document.documentElement,stage=document.getElementById('stage'),unpac
  intro=document.getElementById('intro'),labels=[...document.querySelectorAll('#parts li')];
 const BLUE='#1d2bd8',INK='#14151a';
 // Top plate first, in the same order as the links in index.html
-const PLATES=[{word:'MSI',plate:'#ffffff',text:INK},{word:'1603',plate:BLUE,text:'#ffffff'},{word:'.intunewin',plate:'#c3c9ff',text:INK},{word:'/qn',plate:INK,text:'#ffffff'}];
+const PLATES=[{word:'MSI',plate:'#ffffff',text:INK},{word:'1603',plate:BLUE,text:'#ffffff'},{word:'.intunewin',plate:'#c3c9ff',text:INK},{word:'/qn',plate:INK,text:'#ffffff'},{word:'Q&A',plate:'#ffffff',text:BLUE}];
 const still=()=>root.classList.add('still');
 const small=matchMedia('(max-width:700px)').matches;
 
@@ -84,10 +84,10 @@ async function start(){
  const goal=()=>T.MathUtils.clamp(-unpack.getBoundingClientRect().top/(unpack.offsetHeight-h),0,1);
 
  function draw(){
-  const gap=phone?1.3:.86,out=ease(p,.2,.82),base=H+(phone?.62:.42);
+  const gap=phone?1.06:.7,out=ease(p,.2,.82),base=H+(phone?.62:.42);
   lid.position.y=H+.1+.16*ease(p,-.12,0)+(phone?17:9)*Math.pow(ease(p,.04,.75),1.6);
   lid.rotation.z=-.05*ease(p,-.12,0)-.35*ease(p,.1,.6);
-  plates.forEach((g,i)=>{const n=3-i,t=ease(p,.16+i*.05,.62+i*.07);g.position.y=mix(.19+n*.2,base+n*gap,t);g.position.x=g.pull*.5;g.t=t});
+  plates.forEach((g,i)=>{const n=PLATES.length-1-i,t=ease(p,.16+i*.05,.62+i*.07);g.position.y=mix(.15+n*.19,base+n*gap,t);g.position.x=g.pull*.5;g.t=t});
   pack.rotation.y=mix(-.98,-.52,out)+px*.09;
   const near=ease(p,.06,.6),a=w/h,high=mix(.36,.46,out)+py*.05,need=phone?5.5:0;
   const dist=mix(Math.max(9.2,phone?4.3/(a*.4617):0),Math.max(14.2,need/(a*.4617)),near);

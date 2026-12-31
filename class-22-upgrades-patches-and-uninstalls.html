@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson 22: Upgrades, patches and uninstalls | Software Packager</title>
+<meta name="claude:search" content="Lesson 22 of 23 in a free application packaging course, Part 4: Deploy, maintain and fix. Upgrades, patches and uninstalls. The three kinds of MSI update, how major upgrades find and remove old versions, patches (MSP), removing older versions in PSADT, leftovers, and upgrades in Intune. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield and PSADT v4.">
+<meta name="description" content="The three kinds of MSI update, how major upgrades find and remove old versions, patches (MSP), removing older versions in PSADT, leftovers, and upgrades in Intune.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-22-upgrades-patches-and-uninstalls.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lesson 22: Upgrades, patches and uninstalls">
+<meta property="og:description" content="The three kinds of MSI update, how major upgrades find and remove old versions, patches (MSP), removing older versions in PSADT, leftovers, and upgrades in Intune.">
+<meta property="og:url" content="https://softwarepackager.com/class-22-upgrades-patches-and-uninstalls.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lesson 22: Upgrades, patches and uninstalls", "description": "The three kinds of MSI update, how major upgrades find and remove old versions, patches (MSP), removing older versions in PSADT, leftovers, and upgrades in Intune.", "inLanguage": "en", "isPartOf": {"@type": "Course", "name": "Application packaging course", "provider": {"@type": "Organization", "name": "Software Packager", "url": "https://softwarepackager.com/"}}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 4: Deploy, maintain and fix · Lesson 22 of 23</p><h1>Upgrades, patches and uninstalls</h1><p>The three kinds of MSI update, how major upgrades find and remove old versions, patches (MSP), removing older versions in PSADT, leftovers, and upgrades in Intune.</p><p class="meta">About 28 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>Installing an app is half the job. The other half is replacing it with the next version and, one day, removing it without leaving anything behind. Most of the trouble comes from old versions that are still there, in a slightly different form on every machine.</p>
+
+<h2>How MSI upgrades work</h2>
+<p>Every MSI has three codes. Knowing which one changed tells you how it will upgrade.</p>
+<div class="tbl"><table>
+<tr><th>Code</th><th>What it identifies</th></tr>
+<tr><td>UpgradeCode</td><td>The product family. It stays the same across versions</td></tr>
+<tr><td>ProductCode</td><td>One version of the product. It changes for a major upgrade</td></tr>
+<tr><td>PackageCode</td><td>This exact MSI file. It changes every build</td></tr>
+</table></div>
+<p>In a <b>major upgrade</b>, the new MSI has a new ProductCode, the same UpgradeCode and an Upgrade table that finds the old version and removes it. You install the new MSI and the old one goes away by itself. Most vendors ship major upgrades.</p>
+<p>If the vendor didn't set up the Upgrade table, both versions end up installed side by side. If the ProductCode stayed the same but the file changed, the install fails with 1638. In both cases, remove the old version yourself first.</p>
+
+<h2 id="update-types">Small updates, minor upgrades and major upgrades</h2>
+<figure class="fig"><svg viewBox="0 0 760 260" role="img" aria-label="Which codes change for each kind of update"><defs><marker id="m51a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m51b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="190" y="20" width="132" height="40" rx="8"/><text x="256.0" y="45.0" text-anchor="middle" class="tw th" style="font-size:13px">PackageCode</text><rect class="bb" x="330" y="20" width="132" height="40" rx="8"/><text x="396.0" y="45.0" text-anchor="middle" class="tw th" style="font-size:13px">ProductVersion</text><rect class="bb" x="470" y="20" width="132" height="40" rx="8"/><text x="536.0" y="45.0" text-anchor="middle" class="tw th" style="font-size:13px">ProductCode</text><rect class="bb" x="610" y="20" width="142" height="40" rx="8"/><text x="681.0" y="45.0" text-anchor="middle" class="tw th" style="font-size:13px">Delivered as</text><rect class="bl" x="20" y="72" width="162" height="48" rx="8"/><text x="101.0" y="101.0" text-anchor="middle" class="th" style="font-size:13px">Small update</text><rect class="bg" x="190" y="72" width="132" height="48" rx="8"/><text x="256.0" y="101.0" text-anchor="middle" class="th" style="font-size:13px">new</text><rect class="bx" x="330" y="72" width="132" height="48" rx="8"/><text x="396.0" y="101.0" text-anchor="middle" class="th" style="font-size:13px">same</text><rect class="bx" x="470" y="72" width="132" height="48" rx="8"/><text x="536.0" y="101.0" text-anchor="middle" class="th" style="font-size:13px">same</text><rect class="bx" x="610" y="72" width="142" height="48" rx="8"/><text x="681.0" y="101.0" text-anchor="middle" class="th" style="font-size:13px">MSP or reinstall</text><rect class="bl" x="20" y="130" width="162" height="48" rx="8"/><text x="101.0" y="159.0" text-anchor="middle" class="th" style="font-size:13px">Minor upgrade</text><rect class="bg" x="190" y="130" width="132" height="48" rx="8"/><text x="256.0" y="159.0" text-anchor="middle" class="th" style="font-size:13px">new</text><rect class="bg" x="330" y="130" width="132" height="48" rx="8"/><text x="396.0" y="159.0" text-anchor="middle" class="th" style="font-size:13px">new</text><rect class="bx" x="470" y="130" width="132" height="48" rx="8"/><text x="536.0" y="159.0" text-anchor="middle" class="th" style="font-size:13px">same</text><rect class="bx" x="610" y="130" width="142" height="48" rx="8"/><text x="681.0" y="159.0" text-anchor="middle" class="th" style="font-size:13px">MSP or /fvomus</text><rect class="bl" x="20" y="188" width="162" height="48" rx="8"/><text x="101.0" y="217.0" text-anchor="middle" class="th" style="font-size:13px">Major upgrade</text><rect class="bg" x="190" y="188" width="132" height="48" rx="8"/><text x="256.0" y="217.0" text-anchor="middle" class="th" style="font-size:13px">new</text><rect class="bg" x="330" y="188" width="132" height="48" rx="8"/><text x="396.0" y="217.0" text-anchor="middle" class="th" style="font-size:13px">new</text><rect class="bg" x="470" y="188" width="132" height="48" rx="8"/><text x="536.0" y="217.0" text-anchor="middle" class="th" style="font-size:13px">new</text><rect class="bx" x="610" y="188" width="142" height="48" rx="8"/><text x="681.0" y="217.0" text-anchor="middle" class="th" style="font-size:13px">new MSI</text></svg><figcaption>Only a major upgrade changes the ProductCode. The UpgradeCode stays the same in all three, so the Upgrade table can find the family.</figcaption></figure>
+<ul>
+<li><b>Small update:</b> a few files change; the version shown to users doesn't. Rare in practice.</li>
+<li><b>Minor upgrade:</b> the version changes but the ProductCode stays. It can't add or remove components or change the feature tree, and must be applied with <code>msiexec /fvomus app.msi REINSTALL=ALL REINSTALLMODE=vomus</code> or as a patch.</li>
+<li><b>Major upgrade:</b> a new ProductCode. The new MSI finds and removes the old one. This is what most vendors ship and what you should build.</li>
+</ul>
+<h2 id="patches">Patches (MSP files)</h2>
+<figure class="fig"><svg viewBox="0 0 760 230" role="img" aria-label="A patch carries only what changed"><defs><marker id="m52a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m52b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="200" height="90" rx="8"/><text x="120.0" y="80.5" text-anchor="middle" class="th">app 1.0 MSI</text><text x="120.0" y="99.5" text-anchor="middle" class="ts">installed</text><rect class="bb" x="280" y="40" width="200" height="90" rx="8"/><text x="380.0" y="71.0" text-anchor="middle" class="tw th">patch.msp</text><text x="380.0" y="90.0" text-anchor="middle" class="tw">a transform plus</text><text x="380.0" y="109.0" text-anchor="middle" class="tw">the changed files</text><rect class="bk" x="540" y="40" width="200" height="90" rx="8"/><text x="640.0" y="80.5" text-anchor="middle" class="tw th">app 1.1</text><text x="640.0" y="99.5" text-anchor="middle" class="tw">on the device</text><path class="ln" d="M220,85 L280,85" marker-end="url(#m52a)"/><path class="ln" d="M480,85 L540,85" marker-end="url(#m52a)"/><text x="380" y="180" text-anchor="middle" class="ts">msiexec /p patch.msp /qn applies it. Patches stack, and uninstalling one rolls back to the version before.</text></svg><figcaption>A patch is small to deliver but needs the exact base version on the device. In company deployment a major upgrade is usually simpler.</figcaption></figure>
+<p>A patch file (.msp) contains transforms that change the installed product's tables, plus only the changed files. It is built by comparing the old and new MSIs, in InstallShield Editor's Patch Design view.</p>
+<div class="code"><pre><code>msiexec /p &quot;C:\Pkg\app_1.1.msp&quot; /qn /l*v &quot;C:\Windows\Temp\patch.log&quot;
+msiexec /a &quot;C:\Admin\app.msi&quot; /p &quot;C:\Pkg\app_1.1.msp&quot;</code></pre></div>
+<p>The second line applies the patch to an administrative image, so future installs from it are already patched. In PSADT v4, use <code>Start-ADTMspProcess -FilePath 'app_1.1.msp'</code>.</p>
+<p>When the vendor ships both an MSP and a full MSI, the full MSI is usually easier to deploy with Intune: its detection rule and supersedence are simpler, and it works on devices that don't have the exact base version.</p>
+<h2>Remove old versions before the install</h2>
+<p>PSADT v4 can find installed apps by name, publisher or version and remove them in the Pre-Install phase:</p>
+<div class="code"><pre><code>Uninstall-ADTApplication -Name &#x27;Vendor App&#x27; -ApplicationType &#x27;MSI&#x27; -FilterScript { $_.Publisher -match &#x27;Vendor&#x27; }</code></pre></div>
+<p>For EXE-based apps, pass the uninstaller's silent switch:</p>
+<div class="code"><pre><code>Uninstall-ADTApplication -Name &#x27;Vendor App&#x27; -ApplicationType &#x27;EXE&#x27; -ArgumentList &#x27;/S&#x27;</code></pre></div>
+<p>Check what would match before you remove anything:</p>
+<div class="code"><pre><code>Get-ADTApplication -Name &#x27;Vendor App&#x27; | Select-Object DisplayName, DisplayVersion, ProductCode, UninstallString</code></pre></div>
+<div class="warn"><b>Match narrowly</b>A name search finds every app that contains the text. "Java" matches more than you think. Add the publisher, an exact name with <code>-NameMatch 'Exact'</code>, or a version filter.</div>
+
+<h2>Leftovers</h2>
+<p>Many uninstallers leave folders, registry keys and user data on purpose. Decide per app what to remove: your own additions always, the vendor's program folder usually, and the user's own data only when the business agrees.</p>
+<div class="code"><pre><code>Remove-ADTFolder -LiteralPath &quot;$envProgramFiles\Vendor\App&quot;
+Remove-ADTRegistryKey -LiteralPath &#x27;HKLM\SOFTWARE\Vendor\App&#x27; -Recurse</code></pre></div>
+
+<h2>Upgrades in Intune</h2>
+<p>Intune has supersedence for Win32 apps. You link the new app to the old one and choose whether Intune uninstalls the old app first or simply installs the new one over it. With a major-upgrade MSI, installing over the top is usually enough. With other installers, let Intune or your script remove the old version first. The <a href="intune.html#supersedence">Intune page</a> has more on this.</p>
+
+<h2>Test the upgrade path</h2>
+<ol>
+<li>Install the old version and take a snapshot.</li>
+<li>Run the new package, then check the version, the shortcuts, and that only one entry appears in Settings, then Apps.</li>
+<li>Check that the user's settings survived, if they should.</li>
+<li>Uninstall the new version and check that nothing of either version is left.</li>
+</ol>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Install an older 7-Zip MSI on your test machine. Build a PSADT package for the current version that removes any older 7-Zip MSI in Pre-Install, then installs the new one. Run it, check that only one 7-Zip entry is left, then uninstall and check that the program folder is gone.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>Which code changes in a major upgrade but not in a minor one?</summary><p>The ProductCode.</p></details><details><summary>What two things does a patch file carry?</summary><p>Transforms that change the installed product’s tables, and only the files that changed.</p></details><details><summary>Why is a full MSI often easier than a patch in Intune?</summary><p>A patch needs the exact base version on the device; a full MSI with a major upgrade works from any older version and has a simple detection rule.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="class-21-drivers-and-certificates.html"><span>Previous</span><b>Lesson 21: Drivers and certificates</b></a><a class="next" href="class-23-msix-packaging.html"><span>Next</span><b>Lesson 23: MSIX packaging</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

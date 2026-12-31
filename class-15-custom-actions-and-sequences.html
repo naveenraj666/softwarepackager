@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson 15: Custom actions and sequences | Software Packager</title>
+<meta name="claude:search" content="Lesson 15 of 23 in a free application packaging course, Part 3: Building packages. Custom actions and sequences. How Windows Installer runs an install step by step, what a custom action is, the types you will meet, immediate against deferred execution, running in SYSTEM context, rollback, and the conditions that decide when an action runs. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield and PSADT v4.">
+<meta name="description" content="How Windows Installer runs an install step by step, what a custom action is, the types you will meet, immediate against deferred execution, running in SYSTEM context, rollback, and the conditions that decide when an action runs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-15-custom-actions-and-sequences.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lesson 15: Custom actions and sequences">
+<meta property="og:description" content="How Windows Installer runs an install step by step, what a custom action is, the types you will meet, immediate against deferred execution, running in SYSTEM context, rollback, and the conditions that decide when an action runs.">
+<meta property="og:url" content="https://softwarepackager.com/class-15-custom-actions-and-sequences.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lesson 15: Custom actions and sequences", "description": "How Windows Installer runs an install step by step, what a custom action is, the types you will meet, immediate against deferred execution, running in SYSTEM context, rollback, and the conditions that decide when an action runs.", "inLanguage": "en", "isPartOf": {"@type": "Course", "name": "Application packaging course", "provider": {"@type": "Organization", "name": "Software Packager", "url": "https://softwarepackager.com/"}}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 3: Building packages · Lesson 15 of 23</p><h1>Custom actions and sequences</h1><p>How Windows Installer runs an install step by step, what a custom action is, the types you will meet, immediate against deferred execution, running in SYSTEM context, rollback, and the conditions that decide when an action runs.</p><p class="meta">About 35 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>Most of an MSI's work is done by <b>standard actions</b>: built-in steps such as InstallFiles and WriteRegistryValues that read the tables. When the tables can't do something, a vendor or packager adds a <b>custom action</b>: a program, script or DLL that the MSI runs at a chosen point. Custom actions cause more failed installs than anything else, so knowing how they run is essential.</p>
+<h2>Sequences</h2>
+<p>A sequence table lists actions with a number; Windows Installer runs them in number order, skipping any whose condition is false. There are five:</p>
+<div class="tbl"><table>
+<tr><th>Table</th><th>Used for</th></tr>
+<tr><td><code>InstallUISequence</code></td><td>The dialogs and searches before the install, on the user's side. Skipped with <code>/qn</code></td></tr>
+<tr><td><code>InstallExecuteSequence</code></td><td>The install itself. Always runs</td></tr>
+<tr><td><code>AdminUISequence</code>, <code>AdminExecuteSequence</code></td><td>An administrative install, <code>msiexec /a</code></td></tr>
+<tr><td><code>AdvtExecuteSequence</code></td><td>Advertising, <code>msiexec /j</code></td></tr>
+</table></div>
+<div class="warn"><b>Silent installs skip the UI sequence</b>An action placed only in InstallUISequence never runs with <code>/qn</code>. If it sets a property the install needs, the silent install behaves differently from a manual one. Check both tables.</div>
+<figure class="fig"><svg viewBox="0 0 760 360" role="img" aria-label="The two phases of the execute sequence"><defs><marker id="m36a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m36b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><text x="20" y="24" text-anchor="start" class="th">Before InstallInitialize: Windows Installer plans the install</text><rect class="bl" x="20" y="40" width="136" height="44" rx="8"/><text x="88.0" y="67.0" text-anchor="middle" class="th" style="font-size:12.5px">CostInitialize</text><rect class="bl" x="168" y="40" width="136" height="44" rx="8"/><text x="236.0" y="67.0" text-anchor="middle" class="th" style="font-size:12.5px">FileCost</text><rect class="bl" x="316" y="40" width="136" height="44" rx="8"/><text x="384.0" y="67.0" text-anchor="middle" class="th" style="font-size:12.5px">CostFinalize</text><rect class="bl" x="464" y="40" width="136" height="44" rx="8"/><text x="532.0" y="67.0" text-anchor="middle" class="th" style="font-size:12.5px">InstallValidate</text><rect class="bl" x="612" y="40" width="136" height="44" rx="8"/><text x="680.0" y="67.0" text-anchor="middle" class="th" style="font-size:12.5px">InstallInitialize</text><text x="20" y="124" text-anchor="start" class="th tb">InstallInitialize to InstallFinalize: actions build the script, which then runs</text><rect class="bb" x="20" y="140" width="136" height="44" rx="8"/><text x="88.0" y="167.0" text-anchor="middle" class="tw th" style="font-size:12.5px">RemoveFiles</text><rect class="bb" x="168" y="140" width="136" height="44" rx="8"/><text x="236.0" y="167.0" text-anchor="middle" class="tw th" style="font-size:12.5px">InstallFiles</text><rect class="bb" x="316" y="140" width="136" height="44" rx="8"/><text x="384.0" y="167.0" text-anchor="middle" class="tw th" style="font-size:12.5px">WriteRegistryValues</text><rect class="bb" x="464" y="140" width="136" height="44" rx="8"/><text x="532.0" y="167.0" text-anchor="middle" class="tw th" style="font-size:12.5px">RegisterProduct</text><rect class="bk" x="612" y="140" width="136" height="44" rx="8"/><text x="680.0" y="167.0" text-anchor="middle" class="tw th" style="font-size:12.5px">InstallFinalize</text><rect class="bw" x="320" y="200" width="300" height="44" rx="8"/><text x="470" y="227" text-anchor="middle" class="th">your deferred custom action</text><path class="lb" d="M470,200 L470,186" marker-end="url(#m36b)"/><rect class="bl" x="20" y="270" width="350" height="70" rx="8"/><text x="195.0" y="291.0" text-anchor="middle" class="th" style="font-size:13.5px">Immediate custom action</text><text x="195.0" y="310.0" text-anchor="middle" class="ts" style="font-size:13.5px">runs as the user, can read and set properties,</text><text x="195.0" y="329.0" text-anchor="middle" class="ts" style="font-size:13.5px">must not change the machine</text><rect class="bb" x="390" y="270" width="350" height="70" rx="8"/><text x="565.0" y="291.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Deferred custom action</text><text x="565.0" y="310.0" text-anchor="middle" class="tw" style="font-size:13.5px">runs from the script, can run as SYSTEM,</text><text x="565.0" y="329.0" text-anchor="middle" class="tw" style="font-size:13.5px">reads only CustomActionData</text></svg><figcaption>Actions before InstallInitialize only plan the install. The machine changes only when the script runs, which is where deferred custom actions belong.</figcaption></figure>
+<h3>Important standard actions, in order</h3>
+<div class="tbl"><table>
+<tr><th>Action</th><th>What it does</th></tr>
+<tr><td>AppSearch</td><td>Runs the System Search, setting properties</td></tr>
+<tr><td>LaunchConditions</td><td>Stops the install if a launch condition is false</td></tr>
+<tr><td>FindRelatedProducts</td><td>Finds older versions through the Upgrade table</td></tr>
+<tr><td>CostInitialize, FileCost, CostFinalize</td><td>Work out folders and disk space. Directory properties are final only after CostFinalize</td></tr>
+<tr><td>InstallValidate</td><td>Checks disk space and files in use</td></tr>
+<tr><td>InstallInitialize</td><td>Starts the script. Deferred actions go between this and InstallFinalize</td></tr>
+<tr><td>RemoveExistingProducts</td><td>Removes older versions in a major upgrade (Lesson 22)</td></tr>
+<tr><td>InstallFiles, WriteRegistryValues, CreateShortcuts, InstallServices</td><td>Change the machine</td></tr>
+<tr><td>RegisterProduct, PublishFeatures, PublishProduct</td><td>Register the product with Windows</td></tr>
+<tr><td>InstallFinalize</td><td>Runs the script, then commits or rolls back</td></tr>
+</table></div>
+
+<h2>What a custom action is</h2>
+<p>A custom action is a row in the CustomAction table, plus a row in a sequence table that says when it runs. The CustomAction table has four columns: <code>Action</code> (its name), <code>Type</code> (a number made of flags), <code>Source</code> and <code>Target</code> (whose meaning depends on the type).</p>
+<h3>The types you will meet</h3>
+<div class="tbl"><table>
+<tr><th>Base type</th><th>Runs</th><th>Source and Target</th></tr>
+<tr><td>1</td><td>A function in a DLL stored in the MSI</td><td>Binary table key; function name</td></tr>
+<tr><td>2</td><td>An EXE stored in the MSI</td><td>Binary table key; command line</td></tr>
+<tr><td>18</td><td>An EXE installed by the package</td><td>File table key; command line</td></tr>
+<tr><td>34</td><td>An EXE in a folder</td><td>Directory key (working folder); full command line</td></tr>
+<tr><td>50</td><td>An EXE whose path is in a property</td><td>Property name; command line</td></tr>
+<tr><td>5, 6</td><td>JScript or VBScript stored in the MSI</td><td>Binary table key; function name</td></tr>
+<tr><td>51</td><td>Sets a property</td><td>Property name; value</td></tr>
+<tr><td>35</td><td>Sets a folder</td><td>Directory key; path</td></tr>
+<tr><td>19</td><td>Shows an error and stops the install</td><td>empty; message</td></tr>
+</table></div>
+<p>In InstallShield Editor's Custom Actions and Sequences view you pick these from a wizard instead of typing numbers: "Launch an executable", "Call a function in a Windows Installer DLL", "Set a property", and so on.</p>
+<h2>Immediate execution</h2>
+<p>Immediate is the default. The action runs straight away when its turn comes, in the account of the user who started the install. It can read and set properties. It must not change the machine, because changes made in the immediate phase are not in the script and can't be rolled back. Use immediate actions for checks and for setting properties.</p>
+<h2>Deferred execution in system context</h2>
+<p>A deferred action (Type flag 1024) isn't run when its turn comes; it is written into the script and runs during InstallFinalize, after the standard actions before it have changed the machine. With the "no impersonate" flag (2048) it runs as LocalSystem with full rights; without it, it runs as the user. Any action that changes the machine belongs here, between InstallInitialize and InstallFinalize.</p>
+<figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="Building a custom action type number"><defs><marker id="m37a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m37b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="165" height="120" rx="8"/><text x="102.5" y="86.0" text-anchor="middle" class="th" style="font-size:15px">34</text><text x="102.5" y="105.0" text-anchor="middle" class="ts" style="font-size:15px">EXE in a folder</text><text x="102.5" y="124.0" text-anchor="middle" class="ts" style="font-size:15px">base type</text><rect class="bb" x="205" y="40" width="165" height="120" rx="8"/><text x="287.5" y="86.0" text-anchor="middle" class="tw th" style="font-size:15px">+ 1024</text><text x="287.5" y="105.0" text-anchor="middle" class="tw" style="font-size:15px">deferred</text><text x="287.5" y="124.0" text-anchor="middle" class="tw" style="font-size:15px">in-script</text><rect class="bb" x="390" y="40" width="165" height="120" rx="8"/><text x="472.5" y="86.0" text-anchor="middle" class="tw th" style="font-size:15px">+ 2048</text><text x="472.5" y="105.0" text-anchor="middle" class="tw" style="font-size:15px">no impersonate</text><text x="472.5" y="124.0" text-anchor="middle" class="tw" style="font-size:15px">runs as SYSTEM</text><rect class="bk" x="575" y="40" width="165" height="120" rx="8"/><text x="657.5" y="86.0" text-anchor="middle" class="tw th" style="font-size:15px">= 3106</text><text x="657.5" y="105.0" text-anchor="middle" class="tw" style="font-size:15px">the Type column</text><text x="657.5" y="124.0" text-anchor="middle" class="tw" style="font-size:15px">value</text><text x="380" y="200" text-anchor="middle" class="ts">Add 64 to ignore the exit code, 256 or 512 for a rollback or commit action (with 1024).</text></svg><figcaption>The Type column is a sum of flags. Read it by subtracting the large flags first.</figcaption></figure>
+<h3>Passing data to a deferred action</h3>
+<p>A deferred action can't read normal properties, because the script runs after the property values are gone. Instead, an immediate type 51 action sets a property with the <b>same name as the deferred action</b>, and the deferred action reads it as <code>CustomActionData</code>:</p>
+<div class="code"><pre><code>SetConfigData   Type 51   Source: ConfigureServer   Target: [INSTALLDIR];[SERVERNAME]
+ConfigureServer Type 3106 Source: INSTALLDIR        Target: &quot;[INSTALLDIR]config.exe&quot; /server [SERVERNAME]</code></pre></div>
+<p>Schedule SetConfigData before ConfigureServer, both after InstallInitialize.</p>
+<h2>Rollback and commit actions</h2>
+<figure class="fig"><svg viewBox="0 0 760 230" role="img" aria-label="What happens when a step fails"><defs><marker id="m38a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m38b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="20" y="40" width="180" height="70" rx="8"/><text x="110.0" y="70.5" text-anchor="middle" class="tw th">Script runs</text><text x="110.0" y="89.5" text-anchor="middle" class="tw">step 1, 2, 3 …</text><rect class="bw" x="240" y="40" width="180" height="70" rx="8"/><text x="330.0" y="70.5" text-anchor="middle" class="th">Step fails</text><text x="330.0" y="89.5" text-anchor="middle" class="ts">Return value 3</text><rect class="bk" x="460" y="40" width="280" height="70" rx="8"/><text x="600.0" y="70.5" text-anchor="middle" class="tw th">Rollback script runs</text><text x="600.0" y="89.5" text-anchor="middle" class="tw">undoes finished steps</text><path class="ln" d="M200,75 L240,75" marker-end="url(#m38a)"/><path class="ln" d="M420,75 L460,75" marker-end="url(#m38a)"/><rect class="bg" x="20" y="140" width="720" height="70" rx="8"/><text x="380.0" y="170.5" text-anchor="middle" class="th">Your own deferred action needs a rollback action before it,</text><text x="380.0" y="189.5" text-anchor="middle" class="ts">or its change stays after a failed install</text></svg><figcaption>Rollback undoes standard actions automatically. Your own deferred actions need their own rollback action.</figcaption></figure>
+<ul>
+<li>A <b>rollback</b> action (1024 + 256) runs only if the install fails, to undo your deferred action. Schedule it just before the action it undoes.</li>
+<li>A <b>commit</b> action (1024 + 512) runs only after a successful install, to clean up, for example deleting a backup.</li>
+</ul>
+<h2>Return codes and waiting</h2>
+<ul>
+<li>By default the MSI waits for the action and fails if it returns an error (synchronous, check exit code).</li>
+<li>Add 64 to ignore the exit code. Use this only when you know the program returns non-zero on success.</li>
+<li>Add 128 to run asynchronously, without waiting. Rarely a good idea in a package.</li>
+</ul>
+<h2>Conditions that decide when an action runs</h2>
+<div class="tbl"><table>
+<tr><th>Condition</th><th>True when</th></tr>
+<tr><td><code>NOT Installed</code></td><td>First install only</td></tr>
+<tr><td><code>Installed AND NOT REMOVE</code></td><td>Repair or modify</td></tr>
+<tr><td><code>REMOVE="ALL"</code></td><td>Full uninstall</td></tr>
+<tr><td><code>REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE</code></td><td>Uninstall, but not when a major upgrade removes the old version</td></tr>
+<tr><td><code>VersionNT64</code></td><td>64-bit Windows</td></tr>
+<tr><td><code>UILevel=5</code></td><td>Full UI; useful to skip something in silent installs</td></tr>
+</table></div>
+<h2>Packager's rules for custom actions</h2>
+<ol>
+<li>Prefer tables to custom actions: ServiceInstall instead of <code>sc create</code>, the Registry table instead of <code>reg add</code>, the Class table instead of SelfReg.</li>
+<li>Anything that changes the machine is deferred, runs as SYSTEM, and has a rollback action if it can't be undone automatically.</li>
+<li>Give every action a condition, so it runs only on install, only on uninstall, or both, as intended.</li>
+<li>When a vendor's custom action breaks a silent install, a transform can change its condition to <code>0</code> so it never runs, but document why.</li>
+<li>For work outside the MSI, such as closing apps or copying user files, a PSADT script around the MSI is often simpler than a custom action (Lesson 18).</li>
+</ol>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Open a vendor MSI and list its custom actions with their Type, Source, Target and sequence position. For each, decode the Type: base type, immediate or deferred, and whether it runs as SYSTEM. Then add your own deferred, no-impersonate type 34 action that writes a text file to <code>[CommonAppDataFolder]Northwind</code>, test it, and make a matching uninstall action with the condition <code>REMOVE="ALL"</code>.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>A custom action has Type 3106. What does it do?</summary><p>3106 is 34 + 1024 + 2048: it runs an EXE in a folder, deferred, as SYSTEM (no impersonation).</p></details><details><summary>Why can’t an immediate custom action safely change the machine?</summary><p>Its changes are not in the install script, so Windows Installer can’t roll them back if the install fails, and it runs with the user’s rights.</p></details><details><summary>How does a deferred custom action get the value of a property?</summary><p>An immediate type 51 action sets a property with the same name as the deferred action; the deferred action reads it as CustomActionData.</p></details><details><summary>Which condition runs an action only on a full uninstall, not during a major upgrade?</summary><p>REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="class-14-installshield-response-files.html"><span>Previous</span><b>Lesson 14: InstallShield response files (.iss)</b></a><a class="next" href="class-16-merge-modules-and-prerequisites.html"><span>Next</span><b>Lesson 16: Merge modules and prerequisites</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>
