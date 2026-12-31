@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lesson 10: Reading MSI logs | Software Packager</title>
+<title>Reading MSI logs (Lesson 10) | Software Packager</title>
 <meta name="claude:search" content="Lesson 10 of 33 in a free application packaging course, Part 2: Inside Windows Installer. Reading MSI logs. Find the one line in a verbose MSI log that explains why an install failed, and the lines that show what a successful install really did. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
-<meta name="description" content="Find the one line in a verbose MSI log that explains why an install failed, and the lines that show what a successful install really did.">
+<meta name="description" content="Read a verbose MSI log: find Return value 3, understand the actions around it, and fix the most common install errors such as 1603.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-10-reading-msi-logs.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Lesson 10: Reading MSI logs">
-<meta property="og:description" content="Find the one line in a verbose MSI log that explains why an install failed, and the lines that show what a successful install really did.">
+<meta property="og:description" content="Read a verbose MSI log: find Return value 3, understand the actions around it, and fix the most common install errors such as 1603.">
 <meta property="og:url" content="https://softwarepackager.com/class-10-reading-msi-logs.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,18 +19,18 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 2: Inside Windows Installer · Lesson 10 of 33</p><h1>Reading MSI logs</h1><p>Find the one line in a verbose MSI log that explains why an install failed, and the lines that show what a successful install really did.</p><p class="meta">About 15 minutes to read</p></div>
 <main class="w"><article class="prose">
 <p>When an MSI fails, the exit code rarely tells you why. The verbose log does. It looks long and noisy, but you only need a few lines, and they are always found the same way.</p>
 
 <figure class="fig"><svg viewBox="0 0 760 330" role="img" aria-label="The parts of a verbose MSI log"><defs><marker id="m25a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m25b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="10" width="170" height="44" rx="8"/><text x="105.0" y="37.0" text-anchor="middle" class="th" style="font-size:14px">Start</text><text x="205" y="38" text-anchor="start" class="">command line, user, version</text><rect class="bl" x="20" y="62" width="170" height="44" rx="8"/><text x="105.0" y="89.0" text-anchor="middle" class="th" style="font-size:14px">Client side</text><text x="205" y="90" text-anchor="start" class="">UI sequence: searches, dialogs</text><rect class="bb" x="20" y="114" width="170" height="44" rx="8"/><text x="105.0" y="141.0" text-anchor="middle" class="tw th" style="font-size:14px">Server side</text><text x="205" y="142" text-anchor="start" class="">execute sequence, script built</text><rect class="bb" x="20" y="166" width="170" height="44" rx="8"/><text x="105.0" y="193.0" text-anchor="middle" class="tw th" style="font-size:14px">Script execution</text><text x="205" y="194" text-anchor="start" class="">files, registry, services, actions</text><rect class="bl" x="20" y="218" width="170" height="44" rx="8"/><text x="105.0" y="245.0" text-anchor="middle" class="th" style="font-size:14px">Property dump</text><text x="205" y="246" text-anchor="start" class="">Property(S): NAME = value</text><rect class="bl" x="20" y="270" width="170" height="44" rx="8"/><text x="105.0" y="297.0" text-anchor="middle" class="th" style="font-size:14px">End</text><text x="205" y="298" text-anchor="start" class="">MainEngineThread is returning</text><rect class="bw" x="560" y="110" width="180" height="100" rx="8"/><text x="650.0" y="146.0" text-anchor="middle" class="th">Search for</text><text x="650.0" y="165.0" text-anchor="middle" class="ts">Return value 3</text><text x="650.0" y="184.0" text-anchor="middle" class="ts">in these parts</text><path class="lb" d="M560,160 L500,145" marker-end="url(#m25b)"/></svg><figcaption>A verbose log follows the install from start to finish. Failures nearly always show up in the server side or the script execution, as Return value 3.</figcaption></figure>
-<h2>Get a log</h2>
+<h2 id="get-a-log">Get a log</h2>
 <div class="code"><pre><code>msiexec /i &quot;app.msi&quot; /qn /l*v &quot;C:\Windows\Temp\app_install.log&quot;</code></pre></div>
 <p>If the install ran without a log, Windows may have written one to <code>%TEMP%</code> with a name like <code>MSI1a2b3.LOG</code>. For an install that ran as SYSTEM, that is <code>C:\Windows\Temp</code>. PSAppDeployToolkit writes its MSI logs to its own log folder, which is <code>C:\Windows\Logs\Software</code> unless your config changes it.</p>
 
-<h2>Find the failure</h2>
+<h2 id="find-the-failure">Find the failure</h2>
 <ol>
 <li>Open the log in a text editor and search for <code>Return value 3</code>.</li>
 <li>Read the lines just above it. They name the action that failed, often a custom action, and usually an error number.</li>
@@ -39,7 +39,7 @@
 </ol>
 <div class="warn"><b>Ignore the first errors you see</b>Many logs contain harmless "Return value 2" lines or warnings early on. Only <code>Return value 3</code> means an action failed.</div>
 
-<h2>Errors you will meet</h2>
+<h2 id="errors-you-will-meet">Errors you will meet</h2>
 <div class="tbl"><table>
 <tr><th>Log error</th><th>Usual cause</th></tr>
 <tr><td>1603 with a custom action just above</td><td>A vendor script or DLL inside the MSI failed. Its name tells you where to look, often a missing prerequisite</td></tr>
@@ -51,7 +51,7 @@
 <tr><td>1722</td><td>An EXE custom action returned an error</td></tr>
 </table></div>
 
-<h2>Useful log lines</h2>
+<h2 id="useful-log-lines">Useful log lines</h2>
 <ul>
 <li><code>Property(S): NAME = value</code> shows the final value of each property.</li>
 <li><code>Product: ... -- Installation completed successfully.</code> means it worked.</li>
@@ -59,7 +59,7 @@
 <li><code>Doing action:</code> lines show the order the actions ran in, so you can see how far the install got.</li>
 </ul>
 
-<h2>When the MSI log is not enough</h2>
+<h2 id="when-the-msi-log-is-not-enough">When the MSI log is not enough</h2>
 <p>If the failing action is a vendor EXE or script, run Process Monitor while you install. Filter on the process name and look for <code>ACCESS DENIED</code>, <code>NAME NOT FOUND</code> and <code>PATH NOT FOUND</code> just before the failure.</p>
 <section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
 <p>Make two installs fail on purpose, each with a verbose log:</p>

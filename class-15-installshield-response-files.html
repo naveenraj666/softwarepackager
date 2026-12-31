@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lesson 15: InstallShield response files (.iss) | Software Packager</title>
+<title>InstallShield response files (.iss) (Lesson 15)</title>
 <meta name="claude:search" content="Lesson 15 of 33 in a free application packaging course, Part 3: Building packages. InstallShield response files (.iss). Silent installs for InstallScript setups: record a response file, read it, play it back with a log, decode the result codes, and record an uninstall too. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
-<meta name="description" content="Silent installs for InstallScript setups: record a response file, read it, play it back with a log, decode the result codes, and record an uninstall too.">
+<meta name="description" content="Silent installs for InstallScript setups: record a setup.iss response file, play it back with a log, and decode ResultCode errors like -3.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-15-installshield-response-files.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Lesson 15: InstallShield response files (.iss)">
-<meta property="og:description" content="Silent installs for InstallScript setups: record a response file, read it, play it back with a log, decode the result codes, and record an uninstall too.">
+<meta property="og:description" content="Silent installs for InstallScript setups: record a setup.iss response file, play it back with a log, and decode ResultCode errors like -3.">
 <meta property="og:url" content="https://softwarepackager.com/class-15-installshield-response-files.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,18 +19,18 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 3: Building packages · Lesson 15 of 33</p><h1>InstallShield response files (.iss)</h1><p>Silent installs for InstallScript setups: record a response file, read it, play it back with a log, decode the result codes, and record an uninstall too.</p><p class="meta">About 20 minutes to read</p></div>
 <main class="w"><article class="prose">
 <p>InstallShield builds three kinds of setup. <b>Basic MSI</b> setups wrap an MSI and take <code>/s /v"/qn"</code> (Lesson 4). <b>InstallScript</b> setups don't use Windows Installer at all; they run InstallShield's own script engine. <b>InstallScript MSI</b> setups mix both. For InstallScript setups, silent installs work through a <b>response file</b>, a text file named setup.iss.</p>
-<h2>How to tell it's an InstallScript setup</h2>
+<h2 id="how-to-tell-it-s-an-installscript-setup">How to tell it's an InstallScript setup</h2>
 <ul>
 <li>File properties name InstallShield, but no MSI appears in %TEMP% while the setup runs.</li>
 <li>After installing, the Uninstall key's UninstallString points to <code>C:\Program Files (x86)\InstallShield Installation Information\{GUID}\setup.exe</code>.</li>
 <li><code>setup.exe /?</code> often lists <code>/r</code>, <code>/s</code>, <code>/f1</code> and <code>/f2</code>.</li>
 </ul>
-<h2>Record and play back</h2>
+<h2 id="record-and-play-back">Record and play back</h2>
 <figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="Record once, play back on every device"><defs><marker id="m36a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m36b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="30" width="320" height="90" rx="8"/><text x="180.0" y="61.0" text-anchor="middle" class="th" style="font-size:13.5px">Record (on a test machine)</text><text x="180.0" y="80.0" text-anchor="middle" class="ts" style="font-size:13.5px">setup.exe /r /f1&quot;C:\Pkg\setup.iss&quot;</text><text x="180.0" y="99.0" text-anchor="middle" class="ts" style="font-size:13.5px">click through every dialog</text><rect class="bb" x="420" y="30" width="320" height="90" rx="8"/><text x="580.0" y="61.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Play back (silent)</text><text x="580.0" y="80.0" text-anchor="middle" class="tw" style="font-size:13.5px">setup.exe /s /f1&quot;C:\Pkg\setup.iss&quot;</text><text x="580.0" y="99.0" text-anchor="middle" class="tw" style="font-size:13.5px">/f2&quot;C:\Windows\Temp\setup.log&quot;</text><path class="ln" d="M340,75 L420,75" marker-end="url(#m36a)"/><rect class="bw" x="220" y="160" width="320" height="60" rx="8"/><text x="380.0" y="185.5" text-anchor="middle" class="th">setup.iss</text><text x="380.0" y="204.5" text-anchor="middle" class="ts">your answers, dialog by dialog</text><path class="ld" d="M180,120 L300,160" marker-end="url(#m36a)"/><path class="ld" d="M460,160 L580,120" marker-end="url(#m36a)"/></svg><figcaption>A response file is a recording of your answers. Playback must see the same dialogs in the same order, so record on a machine like the targets.</figcaption></figure>
 <h3>Record the response file</h3>
 <div class="code"><pre><code>setup.exe /r /f1&quot;C:\Pkg\setup.iss&quot;</code></pre></div>
@@ -48,7 +48,7 @@
 </ul>
 <p>In PSADT v4, put setup.iss in the Files folder and use:</p>
 <div class="code"><pre><code>Start-ADTProcess -FilePath &#x27;setup.exe&#x27; -ArgumentList &quot;/s /f1`&quot;$($adtSession.DirFiles)\setup.iss`&quot; /f2`&quot;$envWinDir\Temp\northwind_install.log`&quot;&quot;</code></pre></div>
-<h2>Inside the response file</h2>
+<h2 id="inside-the-response-file">Inside the response file</h2>
 <figure class="fig"><svg viewBox="0 0 760 330" role="img" aria-label="What is inside a setup.iss file"><defs><marker id="m37a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m37b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><text x="30" y="26" text-anchor="start" class="mono th" style="font-size:13px">[InstallShield Silent]</text><text x="30" y="49" text-anchor="start" class="mono" style="font-size:13px">Version=v7.00</text><text x="30" y="72" text-anchor="start" class="mono" style="font-size:13px">File=Response File</text><text x="30" y="95" text-anchor="start" class="mono th" style="font-size:13px">[File Transfer]</text><text x="30" y="118" text-anchor="start" class="mono" style="font-size:13px">OverwrittenReadOnly=NoToAll</text><text x="30" y="141" text-anchor="start" class="mono th" style="font-size:13px">[{3F2A…}-DlgOrder]</text><text x="30" y="164" text-anchor="start" class="mono" style="font-size:13px">Dlg0={3F2A…}-SdWelcome-0</text><text x="30" y="187" text-anchor="start" class="mono" style="font-size:13px">Count=3</text><text x="30" y="210" text-anchor="start" class="mono" style="font-size:13px">Dlg1={3F2A…}-SdAskDestPath-0</text><text x="30" y="233" text-anchor="start" class="mono" style="font-size:13px">Dlg2={3F2A…}-SdFinish-0</text><text x="30" y="256" text-anchor="start" class="mono th" style="font-size:13px">[{3F2A…}-SdAskDestPath-0]</text><text x="30" y="279" text-anchor="start" class="mono" style="font-size:13px">szDir=C:\Program Files\Northwind\Legacy</text><text x="30" y="302" text-anchor="start" class="mono" style="font-size:13px">Result=1</text><rect class="bl" x="470" y="20" width="270" height="80" rx="8"/><text x="605.0" y="46.0" text-anchor="middle" class="th">Header</text><text x="605.0" y="65.0" text-anchor="middle" class="ts">tells setup this is</text><text x="605.0" y="84.0" text-anchor="middle" class="ts">a response file</text><rect class="bl" x="470" y="120" width="270" height="80" rx="8"/><text x="605.0" y="146.0" text-anchor="middle" class="th">Dialog order</text><text x="605.0" y="165.0" text-anchor="middle" class="ts">which dialogs appear,</text><text x="605.0" y="184.0" text-anchor="middle" class="ts">in which sequence</text><rect class="bb" x="470" y="220" width="270" height="90" rx="8"/><text x="605.0" y="251.0" text-anchor="middle" class="tw th">One section per dialog</text><text x="605.0" y="270.0" text-anchor="middle" class="tw">values entered and the</text><text x="605.0" y="289.0" text-anchor="middle" class="tw">button pressed (Result)</text></svg><figcaption>A shortened example. The GUID is the product’s; each dialog writes its own section with your entries and the button you pressed.</figcaption></figure>
 <p>You can edit the file in a text editor, for example to change <code>szDir</code> to another install folder. Keep the dialog order the same, or playback fails.</p>
 <h2 id="iss-log">Reading the log: ResultCode</h2>
@@ -69,12 +69,12 @@
 <tr><td>-12</td><td>Dialogs are out of order</td></tr>
 </table></div>
 <p>Error -3 is the one you will see most. It means the target machine showed a dialog the recording didn't have, for example because a prerequisite was missing or an older version was already installed. Record again on a machine that matches the targets.</p>
-<h2>Record an uninstall</h2>
+<h2 id="record-an-uninstall">Record an uninstall</h2>
 <p>InstallScript uninstalls need their own response file. Run the cached setup with <code>/r</code> and the uninstall option, answer the dialogs, and play it back with <code>/s</code>:</p>
 <div class="code"><pre><code>&quot;C:\Program Files (x86)\InstallShield Installation Information\{GUID}\setup.exe&quot; -runfromtemp -l0x0409 -removeonly /r /f1&quot;C:\Pkg\uninstall.iss&quot;
 &quot;C:\Program Files (x86)\InstallShield Installation Information\{GUID}\setup.exe&quot; -runfromtemp -l0x0409 -removeonly /s /f1&quot;C:\Pkg\uninstall.iss&quot; /f2&quot;C:\Windows\Temp\northwind_uninstall.log&quot;</code></pre></div>
 <p>Copy the exact command from the product's UninstallString and add the switches; options such as <code>-removeonly</code> vary between setups.</p>
-<h2>When a response file isn't enough</h2>
+<h2 id="when-a-response-file-isn-t-enough">When a response file isn't enough</h2>
 <p>If the setup still shows a window, uses a dialog that doesn't record, or fails with -3 on some machines, repackage it (Lesson 11). A repackaged MSI is often more reliable than an InstallScript playback.</p>
 <section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
 <p>Find a free app built with InstallScript (its UninstallString points to InstallShield Installation Information). Record an install response file, revert the machine, play it back as SYSTEM with a log, and check the ResultCode. Then record and play back an uninstall the same way.</p>

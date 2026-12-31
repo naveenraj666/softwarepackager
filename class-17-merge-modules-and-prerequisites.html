@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lesson 17: Merge modules and prerequisites | Software Packager</title>
+<title>Merge modules and prerequisites (Lesson 17) | Software Packager</title>
 <meta name="claude:search" content="Lesson 17 of 33 in a free application packaging course, Part 3: Building packages. Merge modules and prerequisites. Share components safely between products with merge modules, build your own, and use InstallShield’s Redistributable Downloader and Prerequisite Editor, with the Intune way of handling dependencies. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
-<meta name="description" content="Share components safely between products with merge modules, build your own, and use InstallShield’s Redistributable Downloader and Prerequisite Editor, with the Intune way of handling dependencies.">
+<meta name="description" content="Merge modules and prerequisites: what an MSM is, creating your own, the InstallShield Prerequisite Editor, and dependencies in Intune.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-17-merge-modules-and-prerequisites.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Lesson 17: Merge modules and prerequisites">
-<meta property="og:description" content="Share components safely between products with merge modules, build your own, and use InstallShield’s Redistributable Downloader and Prerequisite Editor, with the Intune way of handling dependencies.">
+<meta property="og:description" content="Merge modules and prerequisites: what an MSM is, creating your own, the InstallShield Prerequisite Editor, and dependencies in Intune.">
 <meta property="og:url" content="https://softwarepackager.com/class-17-merge-modules-and-prerequisites.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,12 +19,12 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 3: Building packages · Lesson 17 of 33</p><h1>Merge modules and prerequisites</h1><p>Share components safely between products with merge modules, build your own, and use InstallShield’s Redistributable Downloader and Prerequisite Editor, with the Intune way of handling dependencies.</p><p class="meta">About 22 minutes to read</p></div>
 <main class="w"><article class="prose">
 <p>Many apps need the same pieces: a runtime, a reporting engine, a database driver. If each product shipped its own copy in its own component, uninstalling one product could remove a file another still uses (Lesson 7). Merge modules and prerequisites are the two ways to share these pieces properly.</p>
-<h2>What a merge module is</h2>
+<h2 id="what-a-merge-module-is">What a merge module is</h2>
 <p>A merge module is a file with the extension <code>.msm</code>. Inside it is a small MSI-style database with components, files, registry values and other resources, but no features and no ProductCode. It can't be installed by itself. Instead, it is <b>merged</b> into an MSI when the MSI is built, and its components become part of that product.</p>
 <figure class="fig"><svg viewBox="0 0 760 280" role="img" aria-label="A merge module is merged into the MSI at build time"><defs><marker id="m41a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m41b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="30" width="230" height="110" rx="8"/><text x="135.0" y="71.0" text-anchor="middle" class="th">shared.msm</text><text x="135.0" y="90.0" text-anchor="middle" class="ts">components, files, registry</text><text x="135.0" y="109.0" text-anchor="middle" class="ts">ModuleSignature table</text><rect class="bx" x="20" y="160" width="230" height="80" rx="8"/><text x="135.0" y="195.5" text-anchor="middle" class="th">your project</text><text x="135.0" y="214.5" text-anchor="middle" class="ts">.ism or MSI</text><path class="ln" d="M250,85 L320,140" marker-end="url(#m41a)"/><path class="ln" d="M250,200 L320,160" marker-end="url(#m41a)"/><rect class="bk" x="320" y="110" width="140" height="80" rx="8"/><text x="390.0" y="155.0" text-anchor="middle" class="tw th">Build</text><path class="ln" d="M460,150 L520,150" marker-end="url(#m41a)"/><rect class="bb" x="520" y="60" width="220" height="180" rx="8"/><text x="630.0" y="107.5" text-anchor="middle" class="tw th">app.msi</text><text x="630.0" y="126.5" text-anchor="middle" class="tw">your tables plus the</text><text x="630.0" y="145.5" text-anchor="middle" class="tw">module’s rows, with the</text><text x="630.0" y="164.5" text-anchor="middle" class="tw">module GUID added to</text><text x="630.0" y="183.5" text-anchor="middle" class="tw">each key, such as</text><text x="630.0" y="202.5" text-anchor="middle" class="tw">File.4F7A2C10_…</text></svg><figcaption>Merge modules can’t be installed on their own. They exist so the same component, with the same ComponentId, reaches every product that needs it.</figcaption></figure>
 <h3>The tables that make a merge module</h3>
@@ -37,7 +37,7 @@
 <tr><td><code>ModuleConfiguration</code></td><td>Settings the packager may change at merge time, in a configurable merge module</td></tr>
 </table></div>
 <p>When merged, every key from the module gets the module's GUID added, such as <code>File.4F7A2C10_9B3E_4D1A_8C55_2E6B9A0F13D7</code>, so it never clashes with your own keys. In InstallShield Editor's Direct Editor you can recognise merged rows by this suffix.</p>
-<h2>Advantages of merge modules</h2>
+<h2 id="advantages-of-merge-modules">Advantages of merge modules</h2>
 <ul>
 <li><b>Shared components are counted.</b> Every product that merges the same module installs the same component IDs, so reference counting keeps the files until the last product is removed.</li>
 <li><b>The vendor owns the content.</b> The vendor of a shared library builds the module once with correct component rules, and every product uses it unchanged.</li>
@@ -48,14 +48,14 @@
 <li>Once merged, the module's content is fixed in that MSI. Updating it means rebuilding the MSI.</li>
 <li>For Visual C++ runtimes, Microsoft recommends deploying its own redistributable installer rather than its merge modules, so the runtime can be updated by Windows Update.</li>
 </ul>
-<h2>Adding a merge module to a package</h2>
+<h2 id="adding-a-merge-module-to-a-package">Adding a merge module to a package</h2>
 <ol>
 <li>In InstallShield Editor open <b>Application Data</b>, then <b>Redistributables</b>.</li>
 <li>Tick the module. If it isn't on your machine yet, right-click and download it (below).</li>
 <li>Choose the feature it belongs to, and for a configurable module set its options.</li>
 <li>Build. Check the log for merge errors, then the Direct Editor for the new rows.</li>
 </ol>
-<h2>Creating your own merge module</h2>
+<h2 id="creating-your-own-merge-module">Creating your own merge module</h2>
 <ol>
 <li>In InstallShield, create a new project of type <b>Merge Module</b>.</li>
 <li>Give it a name, version and a new module GUID in General Information.</li>

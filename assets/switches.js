@@ -81,6 +81,7 @@ function open(r) {
     (src && src.startsWith('choco:') ? `<dt>Chocolatey package</dt><dd><code>${esc(src.slice(6))}</code></dd>` : '') + '</dl>';
   if (src && !src.startsWith('choco:')) h += cmd('Or install it with winget', `winget install --id ${src} -e --silent`);
   h += `<p class="tip"><b>Tip:</b> rename setup.exe to the real file name, and test as SYSTEM before you package it.</p>`;
+  h += `<p class="suggest-cta"><a href="suggest.html?app=${encodeURIComponent(name)}&vendor=${encodeURIComponent(vendor)}&ver=${encodeURIComponent(ver || '')}">Wrong or missing switch? Suggest a correction</a></p>`;
   $('app').innerHTML = h; $('app').querySelector('h3').setAttribute('tabindex', '-1'); $('app').querySelector('h3').focus();
 }
 let timer;

@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lesson 19: Packaging common app types | Software Packager</title>
+<title>Packaging common app types (Lesson 19) | Software Packager</title>
 <meta name="claude:search" content="Lesson 19 of 33 in a free application packaging course, Part 3: Building packages. Packaging common app types. Ready approaches for the apps every company has: Java runtimes, browsers, Microsoft 365 Apps, the new Teams, Visual C++ and .NET runtimes, PDF readers, and per-user installers such as Squirrel. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
-<meta name="description" content="Ready approaches for the apps every company has: Java runtimes, browsers, Microsoft 365 Apps, the new Teams, Visual C++ and .NET runtimes, PDF readers, and per-user installers such as Squirrel.">
+<meta name="description" content="How to package Java, Chrome, Firefox, Microsoft 365 Apps, the new Teams, Visual C++ and .NET runtimes, and per-user installers.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-19-common-app-types.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Lesson 19: Packaging common app types">
-<meta property="og:description" content="Ready approaches for the apps every company has: Java runtimes, browsers, Microsoft 365 Apps, the new Teams, Visual C++ and .NET runtimes, PDF readers, and per-user installers such as Squirrel.">
+<meta property="og:description" content="How to package Java, Chrome, Firefox, Microsoft 365 Apps, the new Teams, Visual C++ and .NET runtimes, and per-user installers.">
 <meta property="og:url" content="https://softwarepackager.com/class-19-common-app-types.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,13 +19,13 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 3: Building packages · Lesson 19 of 33</p><h1>Packaging common app types</h1><p>Ready approaches for the apps every company has: Java runtimes, browsers, Microsoft 365 Apps, the new Teams, Visual C++ and .NET runtimes, PDF readers, and per-user installers such as Squirrel.</p><p class="meta">About 30 minutes to read</p></div>
 <main class="w"><article class="prose">
 <p>Some apps come up in every company. They have known pitfalls and known best approaches, so you don't need to work them out from scratch each time. Always check the vendor's current deployment guide, because details change with versions.</p>
 <figure class="fig"><svg viewBox="0 0 760 260" role="img" aria-label="First question for any well-known app"><defs><marker id="m46a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m46b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bk" x="20" y="30" width="220" height="90" rx="8"/><text x="130.0" y="70.5" text-anchor="middle" class="tw th">Is there an</text><text x="130.0" y="89.5" text-anchor="middle" class="tw">enterprise installer?</text><rect class="bb" x="300" y="10" width="440" height="60" rx="8"/><text x="520.0" y="35.5" text-anchor="middle" class="tw th" style="font-size:13.5px">Yes: use it, usually a machine-wide MSI</text><text x="520.0" y="54.5" text-anchor="middle" class="tw" style="font-size:13.5px">with documented properties</text><rect class="bl" x="300" y="90" width="440" height="60" rx="8"/><text x="520.0" y="115.5" text-anchor="middle" class="th" style="font-size:13.5px">No: per-user only? Look for a machine-wide</text><text x="520.0" y="134.5" text-anchor="middle" class="ts" style="font-size:13.5px">option, or package it per user with care</text><path class="ln" d="M240,60 L300,40" marker-end="url(#m46a)"/><path class="ln" d="M240,90 L300,120" marker-end="url(#m46a)"/><rect class="bg" x="20" y="170" width="720" height="60" rx="8"/><text x="380.0" y="205.0" text-anchor="middle" class="th" style="font-size:13.5px">Then: turn off auto-update or leave it on, on purpose, and manage settings by policy, not by repackaging</text></svg><figcaption>Big vendors publish enterprise installers and policy templates. Repackaging these apps is almost never the right choice.</figcaption></figure>
-<h2>Java runtimes</h2>
+<h2 id="java-runtimes">Java runtimes</h2>
 <ul>
 <li>Oracle Java SE needs a paid subscription for most business use, so many companies use a free OpenJDK build instead, such as Eclipse Temurin or the Microsoft Build of OpenJDK. Check with your licence team which one the app supports.</li>
 <li>Both come as MSIs with features for PATH, JAVA_HOME and .jar file association:</li>
@@ -35,22 +35,22 @@
 <li>Apps built with exe4j or Install4j often look for Java through a registry key or a bundled JRE. If an app can't find Java when deployed but works by hand, check which path and bitness it searches.</li>
 <li>Keep major versions side by side when different apps need them, such as 17 and 21, and deploy each as its own app.</li>
 </ul>
-<h2>Browsers</h2>
+<h2 id="browsers">Browsers</h2>
 <ul>
 <li><b>Microsoft Edge</b> is part of Windows 11. Don't package it; configure it with Intune settings or Group Policy, and let it update itself.</li>
 <li><b>Google Chrome</b>: use the Chrome Enterprise MSI (<code>/qn</code>). Configure it with Chrome policies under <code>HKLM\SOFTWARE\Policies\Google\Chrome</code> or its ADMX templates, and control updates with Google Update policies.</li>
 <li><b>Mozilla Firefox</b>: use the Firefox MSI. Configure it with a <code>policies.json</code> in the <code>distribution</code> folder next to firefox.exe, or with its ADMX templates.</li>
 <li>Browsers update often for security, so most companies leave their auto-update on and only control the channel.</li>
 </ul>
-<h2>Microsoft 365 Apps</h2>
+<h2 id="microsoft-365-apps">Microsoft 365 Apps</h2>
 <p>Use the Office Deployment Tool with a <code>configuration.xml</code> (Lesson 13). Choose the update channel, apps to exclude, languages, shared computer activation for virtual desktops, and <code>&lt;RemoveMSI /&gt;</code> to remove old MSI versions of Office. Intune also has a built-in Microsoft 365 Apps app type with the same choices.</p>
-<h2>The new Microsoft Teams</h2>
+<h2 id="the-new-microsoft-teams">The new Microsoft Teams</h2>
 <p>The new Teams is an MSIX app. To install it for every user of a device, provision it with Microsoft's Teams bootstrapper:</p>
 <div class="code"><pre><code>teamsbootstrapper.exe -p
 teamsbootstrapper.exe -p -o &quot;C:\Pkg\MSTeams-x64.msix&quot;
 teamsbootstrapper.exe -x</code></pre></div>
 <p>The first line downloads the latest Teams, the second uses a local MSIX file for devices without internet, and the third removes the provisioned package. Teams then updates itself.</p>
-<h2>Visual C++ and .NET runtimes</h2>
+<h2 id="visual-c-and-net-runtimes">Visual C++ and .NET runtimes</h2>
 <div class="code"><pre><code>vc_redist.x64.exe /install /quiet /norestart
 windowsdesktop-runtime-8.0-win-x64.exe /install /quiet /norestart</code></pre></div>
 <ul>
@@ -58,9 +58,9 @@ windowsdesktop-runtime-8.0-win-x64.exe /install /quiet /norestart</code></pre></
 <li>Install both x86 and x64 versions when apps of both bitnesses need them.</li>
 <li>Deploy runtimes as their own apps and make them Intune dependencies, rather than putting them inside every package (Lesson 17).</li>
 </ul>
-<h2>PDF readers</h2>
+<h2 id="pdf-readers">PDF readers</h2>
 <p>Adobe Acrobat Reader is customised with the Acrobat Customization Wizard, which makes a transform (Lesson 13), and configured with its policy settings, such as turning off the updater or the upsell. Other readers usually offer an MSI with properties.</p>
-<h2>Per-user installers (Squirrel and similar)</h2>
+<h2 id="per-user-installers-squirrel-and-similar">Per-user installers (Squirrel and similar)</h2>
 <p>Apps like Slack, Discord and many Electron apps use installers that install into <code>%LocalAppData%</code> for the current user only. Run as SYSTEM, they install into SYSTEM's own profile, where no user sees them, or they fail (Lesson 23).</p>
 <ul>
 <li>Look for the vendor's machine-wide installer first; many offer an MSI for this.</li>

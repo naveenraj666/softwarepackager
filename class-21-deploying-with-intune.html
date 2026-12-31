@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lesson 21: Deploying a package with Intune, start to finish | Software Packager</title>
+<title>Deploying a package with Intune, start to finish (Lesson 21)</title>
 <meta name="claude:search" content="Lesson 21 of 33 in a free application packaging course, Part 4: Deploy and test. Deploying a package with Intune, start to finish. Take a finished PSADT package all the way to devices: the .intunewin file, every setting of a Win32 app, detection and requirement rules, dependencies, supersedence, assignments, and how the agent installs it. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
-<meta name="description" content="Take a finished PSADT package all the way to devices: the .intunewin file, every setting of a Win32 app, detection and requirement rules, dependencies, supersedence, assignments, and how the agent installs it.">
+<meta name="description" content="Deploy a PSADT package with Intune step by step: .intunewin, install commands, detection and requirement rules, supersedence and logs.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-21-deploying-with-intune.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Lesson 21: Deploying a package with Intune, start to finish">
-<meta property="og:description" content="Take a finished PSADT package all the way to devices: the .intunewin file, every setting of a Win32 app, detection and requirement rules, dependencies, supersedence, assignments, and how the agent installs it.">
+<meta property="og:description" content="Deploy a PSADT package with Intune step by step: .intunewin, install commands, detection and requirement rules, supersedence and logs.">
 <meta property="og:url" content="https://softwarepackager.com/class-21-deploying-with-intune.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,13 +19,13 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 4: Deploy and test · Lesson 21 of 33</p><h1>Deploying a package with Intune, start to finish</h1><p>Take a finished PSADT package all the way to devices: the .intunewin file, every setting of a Win32 app, detection and requirement rules, dependencies, supersedence, assignments, and how the agent installs it.</p><p class="meta">About 35 minutes to read</p></div>
 <main class="w"><article class="prose">
 <p>This lesson follows one package, a PSADT v4 package for Northwind Writer, from your packaging machine to thousands of devices. The <a href="intune.html">Intune page</a> keeps the reference tables; here we go step by step.</p>
 <figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="From package folder to installed app"><defs><marker id="m49a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m49b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="136" height="120" rx="8"/><text x="88.0" y="86.0" text-anchor="middle" class="th" style="font-size:13px">Package</text><text x="88.0" y="105.0" text-anchor="middle" class="ts" style="font-size:13px">PSADT folder,</text><text x="88.0" y="124.0" text-anchor="middle" class="ts" style="font-size:13px">tested as SYSTEM</text><path class="ln" d="M156,100 L168,100" marker-end="url(#m49a)"/><rect class="bl" x="168" y="40" width="136" height="120" rx="8"/><text x="236.0" y="86.0" text-anchor="middle" class="th" style="font-size:13px">Wrap</text><text x="236.0" y="105.0" text-anchor="middle" class="ts" style="font-size:13px">IntuneWinAppUtil</text><text x="236.0" y="124.0" text-anchor="middle" class="ts" style="font-size:13px">makes .intunewin</text><path class="ln" d="M304,100 L316,100" marker-end="url(#m49a)"/><rect class="bb" x="316" y="40" width="136" height="120" rx="8"/><text x="384.0" y="86.0" text-anchor="middle" class="tw th" style="font-size:13px">Create app</text><text x="384.0" y="105.0" text-anchor="middle" class="tw" style="font-size:13px">commands, rules,</text><text x="384.0" y="124.0" text-anchor="middle" class="tw" style="font-size:13px">return codes</text><path class="ln" d="M452,100 L464,100" marker-end="url(#m49a)"/><rect class="bb" x="464" y="40" width="136" height="120" rx="8"/><text x="532.0" y="86.0" text-anchor="middle" class="tw th" style="font-size:13px">Assign</text><text x="532.0" y="105.0" text-anchor="middle" class="tw" style="font-size:13px">test group first,</text><text x="532.0" y="124.0" text-anchor="middle" class="tw" style="font-size:13px">then rings</text><path class="ln" d="M600,100 L612,100" marker-end="url(#m49a)"/><rect class="bk" x="612" y="40" width="136" height="120" rx="8"/><text x="680.0" y="86.0" text-anchor="middle" class="tw th" style="font-size:13px">Device</text><text x="680.0" y="105.0" text-anchor="middle" class="tw" style="font-size:13px">agent installs,</text><text x="680.0" y="124.0" text-anchor="middle" class="tw" style="font-size:13px">detects, reports</text><text x="380" y="205" text-anchor="middle" class="ts">Each step has its own place to check when something goes wrong: the package log, the Intune portal, the agent logs.</text></svg><figcaption>The whole path of a Win32 app. Test each step before you assign the app to real users.</figcaption></figure>
-<h2>1. Make the .intunewin file</h2>
+<h2 id="1-make-the-intunewin-file">1. Make the .intunewin file</h2>
 <p>Intune doesn't take a folder; it takes one encrypted file. Download the Microsoft Win32 Content Prep Tool and run it on the package folder:</p>
 <div class="code"><pre><code>IntuneWinAppUtil.exe -c &quot;C:\Packages\Northwind_Writer_2.1.0&quot; -s &quot;Invoke-AppDeployToolkit.exe&quot; -o &quot;C:\Output&quot; -q</code></pre></div>
 <ul>
@@ -33,7 +33,7 @@
 <li><code>-s</code> is the setup file that Intune shows; the command you type later can run anything in the folder.</li>
 <li>Keep the folder small: remove other languages and extra installers. The limit is 30 GB, but every device downloads the whole file.</li>
 </ul>
-<h2>2. Create the Win32 app</h2>
+<h2 id="2-create-the-win32-app">2. Create the Win32 app</h2>
 <p>In the Intune admin center go to <b>Apps &gt; Windows &gt; Create &gt; Windows app (Win32)</b> and upload the file.</p>
 <h3>App information</h3>
 <p>Name, publisher and version as users should see them in Company Portal. Add a logo and description for Available apps.</p>
@@ -71,16 +71,16 @@
 <tr><td>Uninstall</td><td>Removes the app with your uninstall command</td></tr>
 </table></div>
 <p>Assign to a small test group first, then to rings of real users. Use notification settings to hide or show toasts, and "Delivery Optimization priority" to download in the foreground for urgent apps.</p>
-<h2>3. What happens on the device</h2>
+<h2 id="3-what-happens-on-the-device">3. What happens on the device</h2>
 <figure class="fig"><svg viewBox="0 0 760 340" role="img" aria-label="What the agent does on the device"><defs><marker id="m50a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m50b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><circle cx="38" cy="40" r="16" class="bb"/><text x="38" y="46" text-anchor="middle" class="tw th">1</text><rect class="bl" x="70" y="20" width="250" height="40" rx="8"/><text x="195.0" y="45.0" text-anchor="middle" class="th" style="font-size:13.5px">Requirement rules</text><text x="340" y="46" text-anchor="start" class="ts">does the app apply here?</text><circle cx="38" cy="92" r="16" class="bb"/><text x="38" y="98" text-anchor="middle" class="tw th">2</text><rect class="bl" x="70" y="72" width="250" height="40" rx="8"/><text x="195.0" y="97.0" text-anchor="middle" class="th" style="font-size:13.5px">Detection</text><text x="340" y="98" text-anchor="start" class="ts">already installed? then stop</text><circle cx="38" cy="144" r="16" class="bb"/><text x="38" y="150" text-anchor="middle" class="tw th">3</text><rect class="bl" x="70" y="124" width="250" height="40" rx="8"/><text x="195.0" y="149.0" text-anchor="middle" class="th" style="font-size:13.5px">Dependencies</text><text x="340" y="150" text-anchor="start" class="ts">install those first</text><circle cx="38" cy="196" r="16" class="bb"/><text x="38" y="202" text-anchor="middle" class="tw th">4</text><rect class="bl" x="70" y="176" width="250" height="40" rx="8"/><text x="195.0" y="201.0" text-anchor="middle" class="th" style="font-size:13.5px">Download and install</text><text x="340" y="202" text-anchor="start" class="ts">run the install command as SYSTEM or user</text><circle cx="38" cy="248" r="16" class="bb"/><text x="38" y="254" text-anchor="middle" class="tw th">5</text><rect class="bl" x="70" y="228" width="250" height="40" rx="8"/><text x="195.0" y="253.0" text-anchor="middle" class="th" style="font-size:13.5px">Return code</text><text x="340" y="254" text-anchor="start" class="ts">success, retry, restart or failure</text><circle cx="38" cy="300" r="16" class="bb"/><text x="38" y="306" text-anchor="middle" class="tw th">6</text><rect class="bl" x="70" y="280" width="250" height="40" rx="8"/><text x="195.0" y="305.0" text-anchor="middle" class="th" style="font-size:13.5px">Detection again</text><text x="340" y="306" text-anchor="start" class="ts">installed now? report the result</text></svg><figcaption>The Intune Management Extension follows this order for every Win32 app. Detection runs before and after the install.</figcaption></figure>
 <p>The Intune Management Extension checks in about every hour. If a required install fails, it waits 24 hours before the next try (the Global Re-evaluation Schedule), unless the device restarts or you change the app's assignment.</p>
-<h2>4. Check the result</h2>
+<h2 id="4-check-the-result">4. Check the result</h2>
 <ul>
 <li>In Intune: the app's <b>Device install status</b> shows each device with its error code.</li>
 <li>On the device: <code>C:\ProgramData\Microsoft\IntuneManagementExtension\Logs\AppWorkload.log</code> for downloads, installs and detection, and the PSADT log in <code>C:\Windows\Logs\Software</code>.</li>
 <li>For a failure on a few devices, compare one good and one bad device (Lesson 23).</li>
 </ul>
-<h2>5. Update the app later</h2>
+<h2 id="5-update-the-app-later">5. Update the app later</h2>
 <p>Create a new Win32 app for the new version, with its own detection rule, and supersede the old one. Don't upload a new file into the existing app unless the detection rule changes with it, or devices with the old version will stay as they are (Lesson 28).</p>
 <section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
 <p>Wrap your 7-Zip PSADT package with IntuneWinAppUtil and create a Win32 app with a file detection rule on 7z.exe. Assign it as Required to a test group with one device. Follow AppWorkload.log during the install, then change the assignment to Uninstall and check that the app and its detection both go away.</p>

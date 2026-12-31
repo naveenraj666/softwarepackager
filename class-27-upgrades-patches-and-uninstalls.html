@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lesson 27: Upgrades, patches and uninstalls | Software Packager</title>
+<title>Upgrades, patches and uninstalls (Lesson 27) | Software Packager</title>
 <meta name="claude:search" content="Lesson 27 of 33 in a free application packaging course, Part 5: Maintain, secure and fix. Upgrades, patches and uninstalls. The three kinds of MSI update, how major upgrades find and remove old versions, patches (MSP), removing older versions in PSADT, leftovers, and upgrades in Intune. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
-<meta name="description" content="The three kinds of MSI update, how major upgrades find and remove old versions, patches (MSP), removing older versions in PSADT, leftovers, and upgrades in Intune.">
+<meta name="description" content="MSI small updates, minor and major upgrades, patches (MSP), removing old versions with PSADT, leftovers and upgrades in Intune.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-27-upgrades-patches-and-uninstalls.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Lesson 27: Upgrades, patches and uninstalls">
-<meta property="og:description" content="The three kinds of MSI update, how major upgrades find and remove old versions, patches (MSP), removing older versions in PSADT, leftovers, and upgrades in Intune.">
+<meta property="og:description" content="MSI small updates, minor and major upgrades, patches (MSP), removing old versions with PSADT, leftovers and upgrades in Intune.">
 <meta property="og:url" content="https://softwarepackager.com/class-27-upgrades-patches-and-uninstalls.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,13 +19,13 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 5: Maintain, secure and fix · Lesson 27 of 33</p><h1>Upgrades, patches and uninstalls</h1><p>The three kinds of MSI update, how major upgrades find and remove old versions, patches (MSP), removing older versions in PSADT, leftovers, and upgrades in Intune.</p><p class="meta">About 28 minutes to read</p></div>
 <main class="w"><article class="prose">
 <p>Installing an app is half the job. The other half is replacing it with the next version and, one day, removing it without leaving anything behind. Most of the trouble comes from old versions that are still there, in a slightly different form on every machine.</p>
 
-<h2>How MSI upgrades work</h2>
+<h2 id="how-msi-upgrades-work">How MSI upgrades work</h2>
 <p>Every MSI has three codes. Knowing which one changed tells you how it will upgrade.</p>
 <div class="tbl"><table>
 <tr><th>Code</th><th>What it identifies</th></tr>
@@ -50,7 +50,7 @@
 msiexec /a &quot;C:\Admin\app.msi&quot; /p &quot;C:\Pkg\app_1.1.msp&quot;</code></pre></div>
 <p>The second line applies the patch to an administrative image, so future installs from it are already patched. In PSADT v4, use <code>Start-ADTMspProcess -FilePath 'app_1.1.msp'</code>.</p>
 <p>When the vendor ships both an MSP and a full MSI, the full MSI is usually easier to deploy with Intune: its detection rule and supersedence are simpler, and it works on devices that don't have the exact base version.</p>
-<h2>Remove old versions before the install</h2>
+<h2 id="remove-old-versions-before-the-install">Remove old versions before the install</h2>
 <p>PSADT v4 can find installed apps by name, publisher or version and remove them in the Pre-Install phase:</p>
 <div class="code"><pre><code>Uninstall-ADTApplication -Name &#x27;Vendor App&#x27; -ApplicationType &#x27;MSI&#x27; -FilterScript { $_.Publisher -match &#x27;Vendor&#x27; }</code></pre></div>
 <p>For EXE-based apps, pass the uninstaller's silent switch:</p>
@@ -59,15 +59,15 @@ msiexec /a &quot;C:\Admin\app.msi&quot; /p &quot;C:\Pkg\app_1.1.msp&quot;</code>
 <div class="code"><pre><code>Get-ADTApplication -Name &#x27;Vendor App&#x27; | Select-Object DisplayName, DisplayVersion, ProductCode, UninstallString</code></pre></div>
 <div class="warn"><b>Match narrowly</b>A name search finds every app that contains the text. "Java" matches more than you think. Add the publisher, an exact name with <code>-NameMatch 'Exact'</code>, or a version filter.</div>
 
-<h2>Leftovers</h2>
+<h2 id="leftovers">Leftovers</h2>
 <p>Many uninstallers leave folders, registry keys and user data on purpose. Decide per app what to remove: your own additions always, the vendor's program folder usually, and the user's own data only when the business agrees.</p>
 <div class="code"><pre><code>Remove-ADTFolder -LiteralPath &quot;$envProgramFiles\Vendor\App&quot;
 Remove-ADTRegistryKey -LiteralPath &#x27;HKLM\SOFTWARE\Vendor\App&#x27; -Recurse</code></pre></div>
 
-<h2>Upgrades in Intune</h2>
+<h2 id="upgrades-in-intune">Upgrades in Intune</h2>
 <p>Intune has supersedence for Win32 apps. You link the new app to the old one and choose whether Intune uninstalls the old app first or simply installs the new one over it. With a major-upgrade MSI, installing over the top is usually enough. With other installers, let Intune or your script remove the old version first. The <a href="intune.html#supersedence">Intune page</a> has more on this.</p>
 
-<h2>Test the upgrade path</h2>
+<h2 id="test-the-upgrade-path">Test the upgrade path</h2>
 <ol>
 <li>Install the old version and take a snapshot.</li>
 <li>Run the new package, then check the version, the shortcuts, and that only one entry appears in Settings, then Apps.</li>

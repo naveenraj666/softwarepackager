@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lesson 31: Packaging for virtual desktops | Software Packager</title>
+<title>Packaging for virtual desktops (Lesson 31) | Software Packager</title>
 <meta name="claude:search" content="Lesson 31 of 33 in a free application packaging course, Part 6: Modern formats and the job. Packaging for virtual desktops. How packaging changes for Citrix, Remote Desktop Services and Azure Virtual Desktop: golden images, multi-session hosts, install mode, app layering, MSIX app attach, profile containers, and what to switch off. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
-<meta name="description" content="How packaging changes for Citrix, Remote Desktop Services and Azure Virtual Desktop: golden images, multi-session hosts, install mode, app layering, MSIX app attach, profile containers, and what to switch off.">
+<meta name="description" content="Package apps for Citrix, RDS and Azure Virtual Desktop: golden images, multi-session install mode, app attach and profile containers.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-31-packaging-for-virtual-desktops.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Lesson 31: Packaging for virtual desktops">
-<meta property="og:description" content="How packaging changes for Citrix, Remote Desktop Services and Azure Virtual Desktop: golden images, multi-session hosts, install mode, app layering, MSIX app attach, profile containers, and what to switch off.">
+<meta property="og:description" content="Package apps for Citrix, RDS and Azure Virtual Desktop: golden images, multi-session install mode, app attach and profile containers.">
 <meta property="og:url" content="https://softwarepackager.com/class-31-packaging-for-virtual-desktops.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,40 +19,40 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 6: Modern formats and the job · Lesson 31 of 33</p><h1>Packaging for virtual desktops</h1><p>How packaging changes for Citrix, Remote Desktop Services and Azure Virtual Desktop: golden images, multi-session hosts, install mode, app layering, MSIX app attach, profile containers, and what to switch off.</p><p class="meta">About 25 minutes to read</p></div>
 <main class="w"><article class="prose">
 <p>On a virtual desktop, many users share one machine, or every user gets a fresh copy of the same image each day. A package that works on a laptop can misbehave there, usually because of per-user installs, auto-updaters or machine-specific IDs.</p>
-<h2>Persistent and non-persistent desktops</h2>
+<h2 id="persistent-and-non-persistent-desktops">Persistent and non-persistent desktops</h2>
 <ul>
 <li><b>Persistent:</b> each user keeps their own desktop. Packaging is almost the same as for a laptop.</li>
 <li><b>Non-persistent:</b> every desktop is a fresh copy of a <b>golden image</b> (master image) and is reset at sign-out. Apps must be in the image or attached at sign-in.</li>
 <li><b>Multi-session:</b> one host runs many users at once, as on Remote Desktop Session Host, Citrix Virtual Apps, or Windows 11 Enterprise multi-session on Azure Virtual Desktop.</li>
 </ul>
 <figure class="fig"><svg viewBox="0 0 760 280" role="img" aria-label="Three ways to get an app onto a virtual desktop"><defs><marker id="m66a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m66b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="20" y="30" width="230" height="130" rx="8"/><text x="135.0" y="81.0" text-anchor="middle" class="tw th">In the golden image</text><text x="135.0" y="100.0" text-anchor="middle" class="tw">installed once,</text><text x="135.0" y="119.0" text-anchor="middle" class="tw">copied to every desktop</text><rect class="bl" x="265" y="30" width="230" height="130" rx="8"/><text x="380.0" y="81.0" text-anchor="middle" class="th">As a layer or</text><text x="380.0" y="100.0" text-anchor="middle" class="ts">app attach image</text><text x="380.0" y="119.0" text-anchor="middle" class="ts">mounted at sign-in</text><rect class="bl" x="510" y="30" width="230" height="130" rx="8"/><text x="625.0" y="81.0" text-anchor="middle" class="th">Deployed to the</text><text x="625.0" y="100.0" text-anchor="middle" class="ts">running desktop</text><text x="625.0" y="119.0" text-anchor="middle" class="ts">by Intune or MECM</text><rect class="bg" x="20" y="190" width="720" height="60" rx="8"/><text x="380.0" y="225.0" text-anchor="middle" class="th" style="font-size:13.5px">Non-persistent desktops reset at sign-out, so only the first two ways survive a restart</text></svg><figcaption>Most companies use the golden image for common apps and layers or app attach for apps a few groups need.</figcaption></figure>
-<h2>Installing on a multi-session host</h2>
+<h2 id="installing-on-a-multi-session-host">Installing on a multi-session host</h2>
 <p>On a Remote Desktop Session Host, switch to install mode before running a non-MSI installer, so Windows captures per-user settings for every user, then switch back:</p>
 <div class="code"><pre><code>change user /install
 setup.exe /S
 change user /execute</code></pre></div>
 <p>MSI installs switch modes by themselves. On Windows 11 Enterprise multi-session, install apps per machine and test with two users signed in at once.</p>
-<h2>Golden images</h2>
+<h2 id="golden-images">Golden images</h2>
 <ol>
 <li>Install the apps silently, with the same packages you use elsewhere.</li>
 <li>Turn off auto-updaters, scheduled update tasks and first-run wizards, because every reset would repeat them.</li>
 <li>Reset machine-specific IDs before sealing: many agents create a unique ID on first start and must be prepared for cloning, as their vendors describe.</li>
 <li>Seal the image and test a fresh desktop from it.</li>
 </ol>
-<h2>App layering and MSIX app attach</h2>
+<h2 id="app-layering-and-msix-app-attach">App layering and MSIX app attach</h2>
 <ul>
 <li><b>Citrix App Layering</b> builds each app as a separate layer that is combined with the operating system layer.</li>
 <li><b>MSIX app attach</b> on Azure Virtual Desktop stores MSIX packages in disk images (VHDX or CIM) and attaches them to the session host at sign-in, so the app appears without being installed (Lesson 29).</li>
 <li>App-V packages can be streamed in a similar way (Lesson 30).</li>
 </ul>
-<h2>Profiles</h2>
+<h2 id="profiles">Profiles</h2>
 <p>Non-persistent desktops keep user profiles in a container, most often FSLogix profile containers. Per-user installers that write hundreds of megabytes into <code>%LocalAppData%</code> make every profile larger and every sign-in slower, so prefer machine-wide installs.</p>
-<h2>A checklist for virtual desktops</h2>
+<h2 id="a-checklist-for-virtual-desktops">A checklist for virtual desktops</h2>
 <ul>
 <li>Per-machine install, no per-user installer.</li>
 <li>Auto-update off, and no update task left behind.</li>

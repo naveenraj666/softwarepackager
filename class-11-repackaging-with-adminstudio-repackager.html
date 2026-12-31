@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lesson 11: Repackaging with AdminStudio Repackager | Software Packager</title>
+<title>Repackaging with AdminStudio Repackager (Lesson 11)</title>
 <meta name="claude:search" content="Lesson 11 of 33 in a free application packaging course, Part 3: Building packages. Repackaging with AdminStudio Repackager. Capture a setup that can’t be made silent and turn it into a clean MSI: choosing the capture method, exclusions, the capture itself, cleaning the result and building the package. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
-<meta name="description" content="Capture a setup that can’t be made silent and turn it into a clean MSI: choosing the capture method, exclusions, the capture itself, cleaning the result and building the package.">
+<meta name="description" content="Repackage an EXE into an MSI with AdminStudio Repackager on Windows 11: capture methods, cleaning the capture, and testing the result.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-11-repackaging-with-adminstudio-repackager.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Lesson 11: Repackaging with AdminStudio Repackager">
-<meta property="og:description" content="Capture a setup that can’t be made silent and turn it into a clean MSI: choosing the capture method, exclusions, the capture itself, cleaning the result and building the package.">
+<meta property="og:description" content="Repackage an EXE into an MSI with AdminStudio Repackager on Windows 11: capture methods, cleaning the capture, and testing the result.">
 <meta property="og:url" content="https://softwarepackager.com/class-11-repackaging-with-adminstudio-repackager.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,26 +19,26 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 3: Building packages · Lesson 11 of 33</p><h1>Repackaging with AdminStudio Repackager</h1><p>Capture a setup that can’t be made silent and turn it into a clean MSI: choosing the capture method, exclusions, the capture itself, cleaning the result and building the package.</p><p class="meta">About 25 minutes to read</p></div>
 <main class="w"><article class="prose">
 <p>Repackaging is the answer when a vendor setup can't be made silent or reliable (Lesson 6). AdminStudio's Repackager records what the setup changes and builds an InstallShield project from it. The capture is quick; the skill is in preparing the machine and cleaning the result.</p>
-<h2>Before you start</h2>
+<h2 id="before-you-start">Before you start</h2>
 <ul>
 <li>Use the capture machine from Lesson 5, reverted to <b>Clean base</b>, not the machine where AdminStudio is installed.</li>
 <li>Make Repackager available on the capture machine. AdminStudio lets you run Repackager from a network share or copy a standalone Repackager to the machine, so AdminStudio itself isn't installed there.</li>
 <li>Copy the vendor's source to a local folder.</li>
 <li>Read your evaluation note: every question the setup asks and the answer the business wants.</li>
 </ul>
-<h2>Choose the capture method</h2>
+<h2 id="choose-the-capture-method">Choose the capture method</h2>
 <div class="tbl"><table>
 <tr><th>Method</th><th>How it works</th><th>Use it when</th></tr>
 <tr><td>Snapshot</td><td>Scans files and registry before and after, and keeps the difference</td><td>Most of the time. It catches changes made by services and helper processes</td></tr>
 <tr><td>Installation monitoring</td><td>Watches the setup's processes while they run</td><td>The setup is large and a full scan takes too long; you then check carefully for missed changes</td></tr>
 </table></div>
 <figure class="fig"><svg viewBox="0 0 760 330" role="img" aria-label="The snapshot capture process"><defs><marker id="m26a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m26b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="220" height="80" rx="8"/><text x="130.0" y="75.5" text-anchor="middle" class="th">Clean base</text><text x="130.0" y="94.5" text-anchor="middle" class="ts">revert the VM</text><circle cx="20" cy="40" r="15" class="bk"/><text x="20" y="46" text-anchor="middle" class="tw th">1</text><path class="ln" d="M240,80 L270,80" marker-end="url(#m26a)"/><rect class="bb" x="270" y="40" width="220" height="80" rx="8"/><text x="380.0" y="75.5" text-anchor="middle" class="tw th">First snapshot</text><text x="380.0" y="94.5" text-anchor="middle" class="tw">files and registry</text><circle cx="270" cy="40" r="15" class="bk"/><text x="270" y="46" text-anchor="middle" class="tw th">2</text><path class="ln" d="M490,80 L520,80" marker-end="url(#m26a)"/><rect class="bl" x="520" y="40" width="220" height="80" rx="8"/><text x="630.0" y="75.5" text-anchor="middle" class="th">Run the setup</text><text x="630.0" y="94.5" text-anchor="middle" class="ts">answer every question</text><circle cx="520" cy="40" r="15" class="bk"/><text x="520" y="46" text-anchor="middle" class="tw th">3</text><rect class="bl" x="20" y="160" width="220" height="80" rx="8"/><text x="130.0" y="195.5" text-anchor="middle" class="th">First-run steps</text><text x="130.0" y="214.5" text-anchor="middle" class="ts">licence and settings</text><circle cx="20" cy="160" r="15" class="bk"/><text x="20" y="166" text-anchor="middle" class="tw th">4</text><path class="ln" d="M240,200 L270,200" marker-end="url(#m26a)"/><rect class="bb" x="270" y="160" width="220" height="80" rx="8"/><text x="380.0" y="195.5" text-anchor="middle" class="tw th">Second snapshot</text><text x="380.0" y="214.5" text-anchor="middle" class="tw">compared with the first</text><circle cx="270" cy="160" r="15" class="bk"/><text x="270" y="166" text-anchor="middle" class="tw th">5</text><path class="ln" d="M490,200 L520,200" marker-end="url(#m26a)"/><rect class="bl" x="520" y="160" width="220" height="80" rx="8"/><text x="630.0" y="195.5" text-anchor="middle" class="th">Project</text><text x="630.0" y="214.5" text-anchor="middle" class="ts">an .ism with the changes</text><circle cx="520" cy="160" r="15" class="bk"/><text x="520" y="166" text-anchor="middle" class="tw th">6</text><path class="ld" d="M690,120 L690,140 L130,140 L130,160" marker-end="url(#m26a)"/><rect class="bk" x="130" y="275" width="500" height="46" rx="8"/><text x="380.0" y="303.0" text-anchor="middle" class="tw th">Clean up the project in InstallShield Editor, then build the MSI</text><path class="lb" d="M630,240 L630,262 L500,275" marker-end="url(#m26b)"/></svg><figcaption>A snapshot capture records the machine before and after the setup. Everything that differs goes into the project.</figcaption></figure>
-<h2>Run the capture</h2>
+<h2 id="run-the-capture">Run the capture</h2>
 <ol>
 <li>Start Repackager, choose the capture method, and name the project, for example <code>Northwind_Writer_2.1_x64</code>.</li>
 <li>Choose what to scan: the system drive and the registry, plus any other drive the setup uses. Repackager's default exclusion list already skips folders that change all the time, such as Temp and the Windows Update cache.</li>
@@ -48,7 +48,7 @@
 <li>Restart the machine if the setup asked for it, and start Repackager again to continue.</li>
 <li>Let Repackager take the second snapshot and build the project. Copy the project and its files off the machine.</li>
 </ol>
-<h2>Clean the capture</h2>
+<h2 id="clean-the-capture">Clean the capture</h2>
 <figure class="fig"><svg viewBox="0 0 760 240" role="img" aria-label="What a raw capture contains"><defs><marker id="m27a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m27b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="20" width="350" height="200" rx="8"/><text x="32" y="77.5" text-anchor="start" class="th">Keep</text><text x="32" y="96.5" text-anchor="start" class="ts">program files and folders</text><text x="32" y="115.5" text-anchor="start" class="ts">HKLM settings the app needs</text><text x="32" y="134.5" text-anchor="start" class="ts">shortcuts the business wants</text><text x="32" y="153.5" text-anchor="start" class="ts">services, file types, COM</text><text x="32" y="172.5" text-anchor="start" class="ts">HKCU settings (for Active Setup)</text><rect class="bw" x="390" y="20" width="350" height="200" rx="8"/><text x="402" y="77.5" text-anchor="start" class="th">Remove (noise)</text><text x="402" y="96.5" text-anchor="start" class="ts">temp files, logs, prefetch</text><text x="402" y="115.5" text-anchor="start" class="ts">Windows Update and Defender changes</text><text x="402" y="134.5" text-anchor="start" class="ts">MRU lists, Explorer view settings</text><text x="402" y="153.5" text-anchor="start" class="ts">the setup’s own cache and uninstaller</text><text x="402" y="172.5" text-anchor="start" class="ts">random IDs and hardware keys</text></svg><figcaption>Every capture picks up noise from Windows itself. Removing it is the part of repackaging that takes skill.</figcaption></figure>
 <p>Open the project in InstallShield Editor and go through it view by view:</p>
 <ul>
@@ -59,15 +59,15 @@
 <li><b>Components:</b> run the validation in InstallShield Editor, and fix component rule errors from Lesson 7.</li>
 </ul>
 <div class="warn"><b>Paths that point to the capture machine</b>Search the project for the capture machine's name, the user name you captured with, and hard-coded C:\ paths. Replace them with properties such as <code>[INSTALLDIR]</code> or <code>[CommonAppDataFolder]</code>, or remove them.</div>
-<h2>Set the package properties</h2>
+<h2 id="set-the-package-properties">Set the package properties</h2>
 <p>In the General Information view set ProductName, Manufacturer, ProductVersion and the ALLUSERS and ROOTDRIVE properties (Lesson 9). Give the product a new ProductCode and UpgradeCode of your own, so it never clashes with the vendor's own MSI.</p>
-<h2>Build and test</h2>
+<h2 id="build-and-test">Build and test</h2>
 <ol>
 <li>Build a release with one compressed, embedded CAB (Lesson 12).</li>
 <li>Revert the test machine, install the MSI silently as SYSTEM, start the app as a standard user, then uninstall and check for leftovers.</li>
 <li>Run validation (ICE checks) and fix errors before the package goes to user testing.</li>
 </ol>
-<h2>When not to repackage</h2>
+<h2 id="when-not-to-repackage">When not to repackage</h2>
 <p>Don't repackage installers that are already MSIs, apps with kernel drivers or security software, Microsoft 365 Apps, browsers that update themselves, or apps whose licence forbids it. Use the vendor's own methods for those.</p>
 <section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
 <p>Pick a small free app with an EXE setup that asks questions, such as an image viewer. Capture it with a snapshot capture on your Windows 11 capture machine, clean the project, build an MSI, and test it on a reverted machine. Write down three items you removed during cleaning and why.</p>

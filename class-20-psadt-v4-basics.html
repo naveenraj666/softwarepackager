@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lesson 20: PSADT v4 basics | Software Packager</title>
+<title>PSADT v4 basics (Lesson 20) | Software Packager</title>
 <meta name="claude:search" content="Lesson 20 of 33 in a free application packaging course, Part 4: Deploy and test. PSADT v4 basics. Wrap any installer in PSAppDeployToolkit 4.1: the template, the folder layout, the three deployment functions, running it silently, reading its log and its exit codes. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
-<meta name="description" content="Wrap any installer in PSAppDeployToolkit 4.1: the template, the folder layout, the three deployment functions, running it silently, reading its log and its exit codes.">
+<meta name="description" content="PSAppDeployToolkit 4.1 basics: the template, folder layout, install and uninstall functions, deploy modes, logs and exit codes.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-20-psadt-v4-basics.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Lesson 20: PSADT v4 basics">
-<meta property="og:description" content="Wrap any installer in PSAppDeployToolkit 4.1: the template, the folder layout, the three deployment functions, running it silently, reading its log and its exit codes.">
+<meta property="og:description" content="PSAppDeployToolkit 4.1 basics: the template, folder layout, install and uninstall functions, deploy modes, logs and exit codes.">
 <meta property="og:url" content="https://softwarepackager.com/class-20-psadt-v4-basics.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,7 +19,7 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 4: Deploy and test · Lesson 20 of 33</p><h1>PSADT v4 basics</h1><p>Wrap any installer in PSAppDeployToolkit 4.1: the template, the folder layout, the three deployment functions, running it silently, reading its log and its exit codes.</p><p class="meta">About 30 minutes to read</p></div>
 <main class="w"><article class="prose">
@@ -27,13 +27,13 @@
 <figure class="fig"><svg viewBox="0 0 760 200" role="img" aria-label="The three functions and when they run"><defs><marker id="m48a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m48b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="20" y="30" width="230" height="110" rx="8"/><text x="135.0" y="61.5" text-anchor="middle" class="tw th" style="font-size:13.5px">Install-ADTDeployment</text><text x="135.0" y="80.5" text-anchor="middle" class="tw" style="font-size:13.5px">Pre-Install</text><text x="135.0" y="99.5" text-anchor="middle" class="tw" style="font-size:13.5px">Install</text><text x="135.0" y="118.5" text-anchor="middle" class="tw" style="font-size:13.5px">Post-Install</text><rect class="bl" x="270" y="30" width="230" height="110" rx="8"/><text x="385.0" y="61.5" text-anchor="middle" class="th" style="font-size:13.5px">Uninstall-ADTDeployment</text><text x="385.0" y="80.5" text-anchor="middle" class="ts" style="font-size:13.5px">Pre-Uninstall</text><text x="385.0" y="99.5" text-anchor="middle" class="ts" style="font-size:13.5px">Uninstall</text><text x="385.0" y="118.5" text-anchor="middle" class="ts" style="font-size:13.5px">Post-Uninstall</text><rect class="bl" x="520" y="30" width="230" height="110" rx="8"/><text x="635.0" y="61.5" text-anchor="middle" class="th" style="font-size:13.5px">Repair-ADTDeployment</text><text x="635.0" y="80.5" text-anchor="middle" class="ts" style="font-size:13.5px">Pre-Repair</text><text x="635.0" y="99.5" text-anchor="middle" class="ts" style="font-size:13.5px">Repair</text><text x="635.0" y="118.5" text-anchor="middle" class="ts" style="font-size:13.5px">Post-Repair</text><text x="380" y="175" text-anchor="middle" class="ts">-DeploymentType Install, Uninstall or Repair picks the function; Install is the default.</text></svg><figcaption>Each function has three phases. Close apps and check prerequisites before the install, and set shortcuts or settings after it.</figcaption></figure>
 <p>PSAppDeployToolkit, PSADT for short, is a free, open-source PowerShell framework that wraps your installer in a standard script. It gives you logging, prompts to close running apps, deferrals, and ready-made functions for registry, files, shortcuts and MSI work. Version 4 is a full rewrite as a PowerShell module, and every function name now starts with <code>ADT</code>. This class uses version 4.1.</p>
 
-<h2>Get the template</h2>
+<h2 id="get-the-template">Get the template</h2>
 <p>Install the module from the PowerShell Gallery on your packaging machine, then create a template folder:</p>
 <div class="code"><pre><code>Install-Module -Name PSAppDeployToolkit -Scope CurrentUser
 New-ADTTemplate -Destination &#x27;C:\Packages&#x27; -Name &#x27;7-Zip_26.02_x64&#x27;</code></pre></div>
 <p>You can also download the template zip from the project's releases on GitHub.</p>
 
-<h2>The folder layout</h2>
+<h2 id="the-folder-layout">The folder layout</h2>
 <div class="tbl"><table>
 <tr><th>Item</th><th>What it is for</th></tr>
 <tr><td><code>Invoke-AppDeployToolkit.exe</code></td><td>The launcher. This is what Intune runs</td></tr>
@@ -47,7 +47,7 @@ New-ADTTemplate -Destination &#x27;C:\Packages&#x27; -Name &#x27;7-Zip_26.02_x64
 <tr><td><code>PSAppDeployToolkit.Extensions</code></td><td>Your own shared functions, if you write any</td></tr>
 </table></div>
 
-<h2>Fill in the app details</h2>
+<h2 id="fill-in-the-app-details">Fill in the app details</h2>
 <p>Near the top of <code>Invoke-AppDeployToolkit.ps1</code> is the <code>$adtSession</code> block. These values name the log file and the prompts:</p>
 <div class="code"><pre><code>$adtSession = @{
     AppVendor = &#x27;Igor Pavlov&#x27;
@@ -66,7 +66,7 @@ New-ADTTemplate -Destination &#x27;C:\Packages&#x27; -Name &#x27;7-Zip_26.02_x64
 }</code></pre></div>
 <p><code>AppProcessesToClose</code> lists the programs the user must close before the install. The template passes it to the welcome prompt for you.</p>
 
-<h2>The three deployment functions</h2>
+<h2 id="the-three-deployment-functions">The three deployment functions</h2>
 <p>Lower in the script are <code>Install-ADTDeployment</code>, <code>Uninstall-ADTDeployment</code> and <code>Repair-ADTDeployment</code>. Each has three phases: <b>Pre</b> (close apps, remove old versions), the main phase (run the installer), and <b>Post</b> (settings, shortcuts, clean-up). Put your commands under the matching comment.</p>
 <h3>Install an MSI</h3>
 <p>Put the MSI in <code>Files</code> and use a bare file name:</p>
@@ -79,7 +79,7 @@ Start-ADTMsiProcess -Action &#x27;Install&#x27; -FilePath &#x27;7z2602-x64.msi&#
 <div class="code"><pre><code>## &lt;Perform Uninstallation tasks here&gt;
 Uninstall-ADTApplication -Name &#x27;7-Zip&#x27; -ApplicationType &#x27;MSI&#x27;</code></pre></div>
 
-<h2>Run it</h2>
+<h2 id="run-it">Run it</h2>
 <p>From an elevated prompt in the package folder:</p>
 <div class="code"><pre><code>Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode Silent
 Invoke-AppDeployToolkit.exe -DeploymentType Uninstall -DeployMode Silent</code></pre></div>
@@ -92,11 +92,11 @@ Invoke-AppDeployToolkit.exe -DeploymentType Uninstall -DeployMode Silent</code><
 </table></div>
 <p>In version 4.1 the toolkit's own prompts can reach the signed-in user even when the script runs as SYSTEM from Intune, so you no longer need ServiceUI for them. A vendor installer's own windows still do not show to the user.</p>
 
-<h2>Read the log</h2>
+<h2 id="read-the-log">Read the log</h2>
 <p>The toolkit writes its log to <code>C:\Windows\Logs\Software</code> unless your <code>config.psd1</code> sets another folder. The name is built from the <code>$adtSession</code> values, so each app has its own file. Open it in a CMTrace-style viewer, and add your own lines with:</p>
 <div class="code"><pre><code>Write-ADTLogEntry -Message &#x27;Copied the licence file&#x27; -Severity &#x27;Info&#x27;</code></pre></div>
 
-<h2>Exit codes from the toolkit</h2>
+<h2 id="exit-codes-from-the-toolkit">Exit codes from the toolkit</h2>
 <div class="tbl"><table>
 <tr><th>Code</th><th>Meaning</th></tr>
 <tr><td>0</td><td>Success</td></tr>
@@ -107,7 +107,7 @@ Invoke-AppDeployToolkit.exe -DeploymentType Uninstall -DeployMode Silent</code><
 <tr><td>69000 to 69999</td><td>Free for your own exit codes in the deployment script</td></tr>
 </table></div>
 
-<h2>Common v3 habits to drop</h2>
+<h2 id="common-v3-habits-to-drop">Common v3 habits to drop</h2>
 <ul>
 <li><code>Execute-MSI</code> is now <code>Start-ADTMsiProcess</code>, and <code>Execute-Process</code> is <code>Start-ADTProcess</code>.</li>
 <li><code>Write-Log</code> is now <code>Write-ADTLogEntry</code>.</li>

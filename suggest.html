@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Suggest a silent switch | Software Packager</title>
+<meta name="claude:search" content="Form for visitors to suggest a new app, a silent install or uninstall switch, or a correction for the silent switch list on Software Packager. Opens a prefilled suggestion on GitHub.">
+<meta name="description" content="Send a new app, a better silent switch or a correction for the Software Packager switch list. Suggestions are checked before they are added.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/suggest.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Suggest a silent switch | Software Packager">
+<meta property="og:description" content="Send a new app, a better silent switch or a correction for the Software Packager switch list. Suggestions are checked before they are added.">
+<meta property="og:url" content="https://softwarepackager.com/suggest.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html" aria-current="page">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div class="title w"><h1>Suggest a switch</h1><p>Know a switch that works, or found one in the list that doesn't? Send it here. Every suggestion is checked before it is added.</p></div>
+<main class="w">
+<form class="sform" id="sg" novalidate>
+<div class="row"><label for="app">App name <b>required</b></label><input id="app" name="app" required maxlength="120" autocomplete="off"></div>
+<div class="row"><label for="vendor">Vendor</label><input id="vendor" name="vendor" maxlength="120" autocomplete="off"></div>
+<div class="row two"><div><label for="ver">Version you tested</label><input id="ver" name="ver" maxlength="40" autocomplete="off"></div>
+<div><label for="kind">Installer type</label><select id="kind" name="kind"><option value="">Not sure</option><option>MSI</option><option>Inno Setup</option><option>NSIS</option><option>InstallShield with MSI</option><option>InstallScript</option><option>WiX bundle</option><option>MSIX</option><option>Other</option></select></div></div>
+<div class="row"><label for="what">This is</label><select id="what" name="what"><option>A new app for the list</option><option>A correction to an app in the list</option><option>A better or extra switch</option></select></div>
+<div class="row"><label for="inst">Silent install command <b>required</b></label><input id="inst" name="inst" required maxlength="400" autocomplete="off" spellcheck="false" placeholder='setup.exe /S'></div>
+<div class="row"><label for="uninst">Silent uninstall command</label><input id="uninst" name="uninst" maxlength="400" autocomplete="off" spellcheck="false"></div>
+<div class="row"><label for="notes">Notes</label><textarea id="notes" name="notes" rows="4" maxlength="1500" placeholder="Exit codes, reboot needs, settings, or where you found the switch"></textarea></div>
+<p class="err" id="sgerr" role="alert" hidden></p>
+<button type="submit">Open my suggestion on GitHub</button>
+<p class="note">The button opens GitHub with your suggestion filled in, as a public issue on this site's repository. You need a free GitHub account to send it. Leave out licence keys, server names and anything from your company.</p>
+</form>
+<noscript><p class="note">This form needs JavaScript.</p></noscript>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/suggest.js" defer></script>
+</body>
+</html>

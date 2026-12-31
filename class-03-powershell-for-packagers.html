@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Lesson 3: PowerShell for packagers | Software Packager</title>
+<title>PowerShell for packagers (Lesson 3) | Software Packager</title>
 <meta name="claude:search" content="Lesson 3 of 33 in a free application packaging course, Part 1: Foundations. PowerShell for packagers. The PowerShell you need for packaging: variables, paths, the registry, files, finding installed apps, running installers, exit codes, errors, and 32-bit against 64-bit. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
-<meta name="description" content="The PowerShell you need for packaging: variables, paths, the registry, files, finding installed apps, running installers, exit codes, errors, and 32-bit against 64-bit.">
+<meta name="description" content="PowerShell for application packagers: paths, registry, files, finding installed apps, exit codes, errors, and 32-bit against 64-bit.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-03-powershell-for-packagers.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Lesson 3: PowerShell for packagers">
-<meta property="og:description" content="The PowerShell you need for packaging: variables, paths, the registry, files, finding installed apps, running installers, exit codes, errors, and 32-bit against 64-bit.">
+<meta property="og:description" content="PowerShell for application packagers: paths, registry, files, finding installed apps, exit codes, errors, and 32-bit against 64-bit.">
 <meta property="og:url" content="https://softwarepackager.com/class-03-powershell-for-packagers.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,37 +19,37 @@
 <body>
 <header class="w">
 <a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 1: Foundations · Lesson 3 of 33</p><h1>PowerShell for packagers</h1><p>The PowerShell you need for packaging: variables, paths, the registry, files, finding installed apps, running installers, exit codes, errors, and 32-bit against 64-bit.</p><p class="meta">About 30 minutes to read</p></div>
 <main class="w"><article class="prose">
 <p>You don't need to be a developer to package apps, but you do need enough PowerShell to read a PSADT script, write a detection rule, and fix a remediation that fails on one device. This lesson covers exactly that much.</p>
 <figure class="fig"><svg viewBox="0 0 760 240" role="img" aria-label="Every packaging script follows the same shape"><defs><marker id="m6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="170" height="110" rx="8"/><text x="105.0" y="81.0" text-anchor="middle" class="th" style="font-size:14px">Check</text><text x="105.0" y="100.0" text-anchor="middle" class="ts" style="font-size:14px">is it installed?</text><text x="105.0" y="119.0" text-anchor="middle" class="ts" style="font-size:14px">which version?</text><path class="ln" d="M190,95 L205,95" marker-end="url(#m6a)"/><rect class="bb" x="205" y="40" width="170" height="110" rx="8"/><text x="290.0" y="81.0" text-anchor="middle" class="tw th" style="font-size:14px">Act</text><text x="290.0" y="100.0" text-anchor="middle" class="tw" style="font-size:14px">install, change</text><text x="290.0" y="119.0" text-anchor="middle" class="tw" style="font-size:14px">or remove</text><path class="ln" d="M375,95 L390,95" marker-end="url(#m6a)"/><rect class="bl" x="390" y="40" width="170" height="110" rx="8"/><text x="475.0" y="81.0" text-anchor="middle" class="th" style="font-size:14px">Verify</text><text x="475.0" y="100.0" text-anchor="middle" class="ts" style="font-size:14px">did it work?</text><text x="475.0" y="119.0" text-anchor="middle" class="ts" style="font-size:14px">read the result</text><path class="ln" d="M560,95 L575,95" marker-end="url(#m6a)"/><rect class="bk" x="575" y="40" width="170" height="110" rx="8"/><text x="660.0" y="81.0" text-anchor="middle" class="tw th" style="font-size:14px">Exit</text><text x="660.0" y="100.0" text-anchor="middle" class="tw" style="font-size:14px">return a code</text><text x="660.0" y="119.0" text-anchor="middle" class="tw" style="font-size:14px">Intune can read</text><text x="380" y="190" text-anchor="middle" class="ts">Write to a log at every step, so a failed run on a device can be explained.</text></svg><figcaption>Check, act, verify and exit: detection scripts, remediations and PSADT phases all follow this pattern.</figcaption></figure>
-<h2>Running scripts</h2>
+<h2 id="running-scripts">Running scripts</h2>
 <ul>
 <li>Windows 11 includes <b>Windows PowerShell 5.1</b> (<code>powershell.exe</code>). PSADT v4 and Intune scripts run in it, so write for 5.1. PowerShell 7 (<code>pwsh.exe</code>) is a separate install.</li>
 <li>The execution policy decides whether scripts may run. Don't change it for the whole machine; start the script with <code>powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\script.ps1</code>.</li>
 <li>Test as SYSTEM with <code>psexec -i -s powershell.exe</code>, because that is how Intune runs it (Lesson 23).</li>
 </ul>
-<h2>Variables and paths</h2>
+<h2 id="variables-and-paths">Variables and paths</h2>
 <div class="code"><pre><code>$app     = &#x27;Northwind Writer&#x27;
 $version = [version]&#x27;2.1.0&#x27;
 $folder  = Join-Path $env:ProgramFiles &#x27;Northwind\Writer&#x27;
 $exe     = Join-Path $folder &#x27;writer.exe&#x27;</code></pre></div>
 <p>Use <code>Join-Path</code> instead of gluing strings, and environment variables instead of fixed drive letters: <code>$env:ProgramFiles</code>, <code>${env:ProgramFiles(x86)}</code>, <code>$env:ProgramData</code>, <code>$env:windir</code>, <code>$env:PUBLIC</code>.</p>
-<h2>Files and folders</h2>
+<h2 id="files-and-folders">Files and folders</h2>
 <div class="code"><pre><code>Test-Path -Path $exe                                   # True or False
 (Get-Item -Path $exe).VersionInfo.FileVersion           # file version of an EXE or DLL
 New-Item -Path &quot;$env:ProgramData\Northwind&quot; -ItemType Directory -Force | Out-Null
 Copy-Item -Path &#x27;.\config.xml&#x27; -Destination &quot;$env:ProgramData\Northwind\&quot; -Force
 Remove-Item -Path &quot;$env:PUBLIC\Desktop\Writer.lnk&quot; -ErrorAction SilentlyContinue</code></pre></div>
-<h2>The registry</h2>
+<h2 id="the-registry">The registry</h2>
 <div class="code"><pre><code>$key = &#x27;HKLM:\SOFTWARE\Northwind\Writer&#x27;
 if (-not (Test-Path $key)) { New-Item -Path $key -Force | Out-Null }
 New-ItemProperty -Path $key -Name &#x27;AutoUpdate&#x27; -Value 0 -PropertyType DWord -Force | Out-Null
 (Get-ItemProperty -Path $key -Name &#x27;AutoUpdate&#x27;).AutoUpdate</code></pre></div>
 <p>Property types are <code>String</code>, <code>ExpandString</code>, <code>MultiString</code>, <code>DWord</code>, <code>QWord</code> and <code>Binary</code>. Remember that HKCU in a SYSTEM script is SYSTEM's own hive, not the user's (Lesson 14).</p>
-<h2>Finding an installed app</h2>
+<h2 id="finding-an-installed-app">Finding an installed app</h2>
 <p>Installed apps list themselves under two Uninstall keys, one for 64-bit and one for 32-bit apps. Read both. Avoid <code>Get-WmiObject Win32_Product</code>: it is slow and starts a consistency check of every MSI on the machine.</p>
 <div class="code"><pre><code>$paths = &#x27;HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*&#x27;,
          &#x27;HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*&#x27;
@@ -57,16 +57,16 @@ Get-ItemProperty -Path $paths -ErrorAction SilentlyContinue |
     Where-Object DisplayName -like &#x27;Northwind Writer*&#x27; |
     Select-Object DisplayName, DisplayVersion, PSChildName, UninstallString</code></pre></div>
 <p>For an MSI, <code>PSChildName</code> is the ProductCode. In a PSADT package, <code>Get-ADTApplication -Name 'Northwind Writer'</code> does the same search for you.</p>
-<h2>Running an installer and reading its exit code</h2>
+<h2 id="running-an-installer-and-reading-its-exit-code">Running an installer and reading its exit code</h2>
 <div class="code"><pre><code>$p = Start-Process -FilePath &#x27;msiexec.exe&#x27; -ArgumentList &#x27;/i &quot;writer.msi&quot; /qn /norestart /l*v &quot;C:\Windows\Temp\writer.log&quot;&#x27; -Wait -PassThru
 if ($p.ExitCode -in 0, 3010) { &#x27;Installed&#x27; } else { &quot;Failed with $($p.ExitCode)&quot; }</code></pre></div>
 <p>For a command run directly, such as <code>reg.exe</code>, read <code>$LASTEXITCODE</code> afterwards. Inside PSADT, use <code>Start-ADTProcess</code> and <code>Start-ADTMsiProcess</code>, which log and handle exit codes for you (Lesson 20).</p>
-<h2>Conditions, loops and comparing versions</h2>
+<h2 id="conditions-loops-and-comparing-versions">Conditions, loops and comparing versions</h2>
 <div class="code"><pre><code>$installed = [version](Get-Item $exe).VersionInfo.ProductVersion
 if ($installed -ge [version]&#x27;2.1.0&#x27;) { &#x27;Up to date&#x27; } else { &#x27;Needs update&#x27; }
 foreach ($profile in Get-ChildItem &#x27;C:\Users&#x27; -Directory) { $profile.Name }</code></pre></div>
 <p>Cast versions to <code>[version]</code> before comparing. As text, "10.0" sorts before "9.0".</p>
-<h2>Errors</h2>
+<h2 id="errors">Errors</h2>
 <div class="code"><pre><code>try {
     Copy-Item -Path &#x27;.\license.lic&#x27; -Destination $folder -ErrorAction Stop
 } catch {
@@ -74,13 +74,13 @@ foreach ($profile in Get-ChildItem &#x27;C:\Users&#x27; -Directory) { $profile.N
     exit 1
 }</code></pre></div>
 <p>Many cmdlets only write a warning on failure. <code>-ErrorAction Stop</code> turns that into an error that <code>catch</code> can handle.</p>
-<h2>Exit codes and output</h2>
+<h2 id="exit-codes-and-output">Exit codes and output</h2>
 <ul>
 <li><code>exit 0</code> means success to Intune, ConfigMgr and PSADT; any other number is a failure unless you list it as a success code.</li>
 <li>An Intune detection script must exit 0 <b>and</b> write something to standard output to say "installed" (Lesson 21).</li>
 <li>Use <code>Write-Output</code> for results and <code>Start-Transcript</code> or a log file for detail. <code>Write-Host</code> output is not captured as standard output in Windows PowerShell 5.1 scripts run by some tools.</li>
 </ul>
-<h2>32-bit and 64-bit</h2>
+<h2 id="32-bit-and-64-bit">32-bit and 64-bit</h2>
 <figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="Where Windows sends a 32-bit process"><defs><marker id="m7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="20" y="30" width="330" height="90" rx="8"/><text x="185.0" y="61.0" text-anchor="middle" class="tw th" style="font-size:13.5px">64-bit PowerShell sees</text><text x="185.0" y="80.0" text-anchor="middle" class="tw" style="font-size:13.5px">C:\Windows\System32</text><text x="185.0" y="99.0" text-anchor="middle" class="tw" style="font-size:13.5px">HKLM\SOFTWARE</text><rect class="bl" x="410" y="30" width="330" height="90" rx="8"/><text x="575.0" y="61.0" text-anchor="middle" class="th" style="font-size:13.5px">32-bit PowerShell is sent to</text><text x="575.0" y="80.0" text-anchor="middle" class="ts" style="font-size:13.5px">C:\Windows\SysWOW64</text><text x="575.0" y="99.0" text-anchor="middle" class="ts" style="font-size:13.5px">HKLM\SOFTWARE\WOW6432Node</text><rect class="bg" x="20" y="150" width="720" height="70" rx="8"/><text x="380.0" y="180.5" text-anchor="middle" class="th" style="font-size:13.5px">From a 32-bit process, reach the real System32 through C:\Windows\Sysnative,</text><text x="380.0" y="199.5" text-anchor="middle" class="ts" style="font-size:13.5px">and check [Environment]::Is64BitProcess at the top of the script</text></svg><figcaption>Redirection catches out many scripts. Know which PowerShell your deployment tool starts.</figcaption></figure>
 <div class="code"><pre><code>if (-not [Environment]::Is64BitProcess -and [Environment]::Is64BitOperatingSystem) {
     &amp; &quot;$env:windir\Sysnative\WindowsPowerShell\v1.0\powershell.exe&quot; -ExecutionPolicy Bypass -NoProfile -File $PSCommandPath
