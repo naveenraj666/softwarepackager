@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lesson 1: Windows Installer and repackaging | Software Packager</title>
-<meta name="claude:search" content="Lesson 1 of 23 in a free application packaging course, Part 1: Foundations. Windows Installer and repackaging. What Windows Installer is, where it came from, why companies repackage software, and how an MSI differs from an EXE setup. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield and PSADT v4.">
+<meta name="claude:search" content="Lesson 1 of 33 in a free application packaging course, Part 1: Foundations. Windows Installer and repackaging. What Windows Installer is, where it came from, why companies repackage software, and how an MSI differs from an EXE setup. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
 <meta name="description" content="What Windows Installer is, where it came from, why companies repackage software, and how an MSI differs from an EXE setup.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-01-windows-installer-and-repackaging.html">
@@ -21,7 +21,7 @@
 <a href="index.html">Software Packager</a>
 <nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
 </header>
-<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 1: Foundations · Lesson 1 of 23</p><h1>Windows Installer and repackaging</h1><p>What Windows Installer is, where it came from, why companies repackage software, and how an MSI differs from an EXE setup.</p><p class="meta">About 24 minutes to read</p></div>
+<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 1: Foundations · Lesson 1 of 33</p><h1>Windows Installer and repackaging</h1><p>What Windows Installer is, where it came from, why companies repackage software, and how an MSI differs from an EXE setup.</p><p class="meta">About 24 minutes to read</p></div>
 <main class="w"><article class="prose">
 <h2>What application packaging means</h2>
 <p>Application packaging is the work of turning a vendor's installer into something a company can install on thousands of devices in exactly the same way, with no questions on screen, a clean uninstall and a record of what was done. The packager's output is a <b>package</b>: usually an MSI, sometimes with a transform (MST), a script such as PSAppDeployToolkit, or an MSIX.</p>
@@ -71,7 +71,7 @@
 <li><b>Clean removal.</b> The vendor's uninstaller leaves files, services or registry keys behind.</li>
 <li><b>Repair.</b> An MSI can repair a broken install by itself; most EXE setups can't.</li>
 </ul>
-<div class="warn"><b>Repackage only when you must</b>A repackaged MSI is no longer the vendor's product, and some vendors won't support it. The order of preference is always: the vendor's own MSI with a transform, then the vendor's EXE with silent switches, and only then a repackage. Lesson 4 shows how to decide.</div>
+<div class="warn"><b>Repackage only when you must</b>A repackaged MSI is no longer the vendor's product, and some vendors won't support it. The order of preference is always: the vendor's own MSI with a transform, then the vendor's EXE with silent switches, and only then a repackage. Lesson 5 shows how to decide.</div>
 
 <h2>Problems with legacy installations</h2>
 <div class="tbl"><table>
@@ -88,10 +88,10 @@
 <ul>
 <li><b>Transactions and rollback.</b> Every change is written to a script first. If any step fails, Windows Installer undoes every change it made.</li>
 <li><b>Component rules.</b> Files, keys and shortcuts are grouped into components with unique IDs, and shared components are counted, so the last app to remove a shared file is the one that deletes it.</li>
-<li><b>Self-healing and repair.</b> If a key file goes missing, Windows Installer can put it back from the source. Lesson 12 covers this.</li>
+<li><b>Self-healing and repair.</b> If a key file goes missing, Windows Installer can put it back from the source. Lesson 13 covers this.</li>
 <li><b>Elevated installs.</b> The Windows Installer service does the work as SYSTEM, so a locked-down user can still get an app that IT has approved.</li>
 <li><b>Standard command line.</b> <code>msiexec</code> works the same way for every MSI: <code>/i</code> to install, <code>/x</code> to remove, <code>/qn</code> for silent, <code>/l*v</code> for a log.</li>
-<li><b>Customization without editing.</b> Transforms (MST files) change an MSI at install time. Lesson 9 covers them.</li>
+<li><b>Customization without editing.</b> Transforms (MST files) change an MSI at install time. Lesson 10 covers them.</li>
 <li><b>Upgrades and patches.</b> Built into the format, through the Upgrade table and MSP files.</li>
 </ul>
 

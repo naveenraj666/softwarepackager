@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Software Packager: silent switches, PSADT v4 and Intune guides</title>
 <meta name="claude:search" content="Home page of Software Packager, a site about Windows application packaging, PSADT v4 and Microsoft Intune. A white 3D box opens as you scroll and leads to free classes, real packaging issues, Intune guides, PSADT snippets, a silent switch finder and interview questions.">
-<meta name="description" content="Silent switches for 10,000+ apps, PSADT v4 snippets, free packaging classes and real Intune fixes from a working application packager.">
+<meta name="description" content="Silent switches for 9,700+ apps, PSADT v4 snippets, free packaging classes and real Intune fixes from a working application packager.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Software Packager">
-<meta property="og:description" content="Silent switches for 10,000+ apps, PSADT v4 snippets, free packaging classes and real Intune fixes from a working application packager.">
+<meta property="og:description" content="Silent switches for 9,700+ apps, PSADT v4 snippets, free packaging classes and real Intune fixes from a working application packager.">
 <meta property="og:url" content="https://softwarepackager.com/">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -21,29 +21,37 @@
 <a href="index.html">Software Packager</a>
 <nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
 </header>
+<section class="hfind w" aria-labelledby="findh"><div class="find">
+<label id="findh" for="q">Find an app's silent switch</label>
+<input id="q" type="search" data-max="8" autocomplete="off" spellcheck="false" placeholder="Try 7-Zip, Notepad++ or Zoom" aria-describedby="st" aria-controls="hits">
+<p class="st" id="st" aria-live="polite">9,774 apps with install and uninstall commands. The list loads when you start typing.</p>
+<div id="hits" role="list"></div>
+<p class="allhits"><a id="more" href="silent-switches.html" hidden>See all matches</a></p>
+<div id="app" aria-live="polite"></div>
+</div></section>
 <section id="unpack"><div id="stage">
 <div id="intro" class="w"><h1>Application packaging, unpacked</h1><p>Classes, real problems, Intune guides and interview questions from a working packager. <span class="cue">Scroll to open the box.</span></p></div>
 <ul id="parts">
-<li><a href="classes.html"><h2>Classes</h2><p>A 23-lesson course, from MSI tables to PSADT v4 and MSIX, with diagrams.</p></a></li>
+<li><a href="classes.html"><h2>Classes</h2><p>A 33-lesson course, from MSI tables to Intune, security and automation, with diagrams.</p></a></li>
 <li><a href="real-time-issues.html"><h2>Real-time issues</h2><p>Installs that failed, why they failed, and the fix.</p></a></li>
 <li><a href="intune.html"><h2>Intune</h2><p>Win32 apps, detection rules and logs.</p></a></li>
-<li><a href="silent-switches.html"><h2>Silent switches</h2><p>Search 10,000+ apps for their silent command.</p></a></li>
-<li><a href="interview-questions.html"><h2>Interview questions</h2><p>Forty questions, with answers.</p></a></li>
+<li><a href="silent-switches.html"><h2>Silent switches</h2><p>Search 9,700+ apps for their silent command.</p></a></li>
+<li><a href="interview-questions.html"><h2>Interview questions</h2><p>93 questions, with answers.</p></a></li>
 </ul>
 </div></section>
 <section class="more w">
 <h2>Start with what you need today</h2>
 <div class="grid">
-<a href="silent-switches.html"><b>Find an app's silent switch</b><span>Search over 10,000 apps by name, with install and uninstall commands</span></a>
+<a href="silent-switches.html"><b>Find an app's silent switch</b><span>Search over 9,700 apps by name, with install and uninstall commands</span></a>
 <a href="psadt-v4-snippets.html"><b>PSADT v4 snippets</b><span>Registry, shortcuts, closing apps and detection scripts, ready to copy</span></a>
-<a href="class-03-installer-types-and-silent-installs.html"><b>Lesson 3: Installer types and silent installs</b><span>Find the switches, read the exit codes, prove it worked</span></a>
-<a href="class-18-psadt-v4-basics.html"><b>Lesson 18: PSADT v4 basics</b><span>Your first PSAppDeployToolkit 4.1 package, step by step</span></a>
+<a href="class-04-installer-types-and-silent-installs.html"><b>Lesson 4: Installer types and silent installs</b><span>Find the switches, read the exit codes, prove it worked</span></a>
+<a href="class-20-psadt-v4-basics.html"><b>Lesson 20: PSADT v4 basics</b><span>Your first PSAppDeployToolkit 4.1 package, step by step</span></a>
 <a href="real-time-issues.html#squirrel-system"><b>App crashes with 0xe0434352 as SYSTEM</b><span>Why per-user installers break under Intune, and what to do</span></a>
 <a href="intune.html#detection"><b>Intune detection rules that work</b><span>MSI code, file, registry or script, and when to use each</span></a>
 </div>
 </section>
 <section class="end w"><h2>New to packaging? Start with the basics and build up from there.</h2><a href="classes.html">See the classes</a></section>
 <footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
-<noscript><style>#unpack{height:auto}#stage{position:relative;height:auto;padding:120px 20px 40px}#intro,#parts li{position:static;opacity:1;visibility:visible}</style></noscript><script type="module" src="assets/unpack.js"></script>
+<script src="assets/switches.js" defer></script><noscript><style>#unpack{height:auto}#stage{position:relative;height:auto;padding:120px 20px 40px}#intro,#parts li{position:static;opacity:1;visibility:visible}</style></noscript><script type="module" src="assets/unpack.js"></script>
 </body>
 </html>

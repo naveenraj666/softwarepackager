@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Silent install switches for 10,000+ apps | Software Packager</title>
-<meta name="claude:search" content="Silent switch finder for Windows installers. Search over 10,000 apps by name to get silent install and uninstall commands, or pick an installer type such as MSI, Inno Setup, NSIS, InstallShield or WiX. Like a silent install switch database with Copy buttons.">
-<meta name="description" content="Search 10,000+ Windows apps by name for their silent install and uninstall switches, or pick MSI, Inno Setup, NSIS, InstallShield or WiX for the standard commands.">
+<title>Silent install switches for 9,700+ apps | Software Packager</title>
+<meta name="claude:search" content="Silent switch finder for Windows installers. Search over 9,700 apps by name to get silent install and uninstall commands, or pick an installer type such as MSI, Inno Setup, NSIS, InstallShield or WiX. Like a silent install switch database with Copy buttons.">
+<meta name="description" content="Search 9,700+ Windows apps by name for their silent install and uninstall switches, or pick MSI, Inno Setup, NSIS, InstallShield or WiX for the standard commands.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/silent-switches.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Silent install switches for 10,000+ apps">
-<meta property="og:description" content="Search 10,000+ Windows apps by name for their silent install and uninstall switches, or pick MSI, Inno Setup, NSIS, InstallShield or WiX for the standard commands.">
+<meta property="og:title" content="Silent install switches for 9,700+ apps">
+<meta property="og:description" content="Search 9,700+ Windows apps by name for their silent install and uninstall switches, or pick MSI, Inno Setup, NSIS, InstallShield or WiX for the standard commands.">
 <meta property="og:url" content="https://softwarepackager.com/silent-switches.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
@@ -26,7 +26,7 @@
 <section class="find" aria-labelledby="findh">
 <label id="findh" for="q">Find an app</label>
 <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Try 7-Zip, Notepad++ or Zoom" aria-describedby="st" aria-controls="hits">
-<p class="st" id="st" aria-live="polite">10,267 apps from public package catalogs. The list loads when you start typing.</p>
+<p class="st" id="st" aria-live="polite">9,774 apps from public package catalogs. The list loads when you start typing.</p>
 <div id="hits" role="list"></div>
 <div id="app" aria-live="polite"></div>
 </section>
@@ -37,8 +37,8 @@
 <h2>Before you trust a switch</h2>
 <ul>
 <li>Switches change between versions. Run the command on a clean test machine and check that the app installed, not only that the exit code was 0.</li>
-<li>Test as SYSTEM, the way Intune runs it: <code>psexec -i -s cmd.exe</code>. <a href="class-19-testing-as-system-and-as-a-user.html">Lesson 19</a> shows how.</li>
-<li>Don't know the installer type? <a href="class-03-installer-types-and-silent-installs.html">Lesson 3</a> shows how to tell them apart in a minute.</li>
+<li>Test as SYSTEM, the way Intune runs it: <code>psexec -i -s cmd.exe</code>. <a href="class-23-testing-as-system-and-as-a-user.html">Lesson 23</a> shows how.</li>
+<li>Don't know the installer type? <a href="class-04-installer-types-and-silent-installs.html">Lesson 4</a> shows how to tell them apart in a minute.</li>
 </ul>
 <p class="note">App data comes from the winget-pkgs community repository (MIT licence) and the Chocolatey community packages (Apache 2.0 licence), cleaned up for packagers. "Two sources agree" means both catalogs give the same switch.</p>
 </div>

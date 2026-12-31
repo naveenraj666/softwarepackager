@@ -22,13 +22,14 @@ const types = {
 const show = k => { const [a, b, c, d] = types[k];
   $('pick').innerHTML = Object.keys(types).map(t => `<button type="button" data-t="${t}" aria-pressed="${t === k}">${t}</button>`).join('');
   $('out').innerHTML = cmd('Install', a) + cmd('Uninstall', b) + `<p class="tip"><b>How to spot it:</b> ${esc(c)}</p><p class="tip"><b>Tip:</b> ${esc(d)}</p>`; };
-show('MSI');
-$('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const t = b.dataset.t; show(t); [...$('pick').children].find(x => x.dataset.t === t).focus(); } });
+if ($('pick')) { show('MSI');
+$('pick').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { const t = b.dataset.t; show(t); [...$('pick').children].find(x => x.dataset.t === t).focus(); } }); }
 
-// 2. App search. Row: [name, vendor, engine, version, silent switch, source id, extra switch, uninstall args, exit codes, two sources agree]
+// 2. App search. Row: [name, vendor, engine, version, silent switch, source id, extra switch, uninstall args, exit codes, two sources agree, note on merged language or 32/64-bit entries]
 const ENG = ['MSI', 'WiX bundle', 'Inno Setup', 'NSIS', 'MSIX', 'Other installer'];
 const DEF = ['/qn /norestart', '/quiet /norestart', '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-', '/S', '', ''];
 let db = null, loading = null, list = [];
+const MAX = +($('q').dataset.max || 25), more = $('more');
 const st = $('st'), q = $('q');
 async function load() {
   if (db) return db; if (loading) return loading;
@@ -56,20 +57,22 @@ function search(t) {
 function render() {
   if (!db) return;
   const t = q.value; $('app').innerHTML = '';
-  if (!norm(t)) { $('hits').innerHTML = ''; st.textContent = `${db.length.toLocaleString('en')} apps loaded. Type a name or a vendor.`; return; }
+  if (!norm(t)) { $('hits').innerHTML = ''; if (more) more.hidden = true; st.textContent = `${db.length.toLocaleString('en')} apps loaded. Type a name or a vendor.`; return; }
   list = search(t);
-  st.textContent = list.length ? `${list.length.toLocaleString('en')} match${list.length === 1 ? '' : 'es'}${list.length > 25 ? ', showing the first 25' : ''}.` : 'No match. Try the vendor name or a shorter word, or pick the installer type below.';
-  $('hits').innerHTML = list.slice(0, 25).map((r, i) => `<button type="button" role="listitem" data-i="${i}"><b>${esc(r[0])}</b><span>${esc(r[1])} · ${esc(ENG[r[2]])}${r[3] ? ' · ' + esc(r[3]) : ''}</span></button>`).join('');
+  st.textContent = list.length ? `${list.length.toLocaleString('en')} match${list.length === 1 ? '' : 'es'}${list.length > MAX ? `, showing the first ${MAX}` : ''}.` : ($('pick') ? 'No match. Try the vendor name or a shorter word, or pick the installer type below.' : 'No match. Try the vendor name or a shorter word.');
+  if (more) { more.hidden = list.length <= MAX; more.href = 'silent-switches.html?q=' + encodeURIComponent(t.trim()); more.textContent = `See all ${list.length.toLocaleString('en')} matches`; }
+  $('hits').innerHTML = list.slice(0, MAX).map((r, i) => `<button type="button" role="listitem" data-i="${i}"><b>${esc(r[0])}</b><span>${esc(r[1])} · ${esc(ENG[r[2]])}${r[3] ? ' · ' + esc(r[3]) : ''}</span></button>`).join('');
 }
 function open(r) {
-  const [name, vendor, eng, ver, sw, src, extra, un, ex, ok] = r;
+  const [name, vendor, eng, ver, sw, src, extra, un, ex, ok, same] = r;
   const s = sw || DEF[eng];
   let install = '';
   if (eng === 0) install = `msiexec /i "app.msi" ${s}`.trim();
   else if (eng === 4) install = `Add-AppxPackage -Path "app.msix"`;
   else if (s) install = `setup.exe ${s}`;
   let h = `<h3>${esc(name)}${ok ? '<span class="tag ok">Two sources agree</span>' : ''}</h3><p class="sub">${esc(vendor)} · ${esc(ENG[eng])}${ver ? ' · catalog version ' + esc(ver) : ''}</p>`;
-  h += install ? cmd(sw ? 'Install' : 'Install (standard switch for this installer type)', install) : `<p class="tip">The catalogs give no silent switch for this app. Try <code>setup.exe /?</code> or the vendor's documentation, and check the installer type with <a href="class-02-msi-exe-and-msix.html">Class 2</a>.</p>`;
+  if (same) h += `<p class="tip">${esc(same)}</p>`;
+  h += install ? cmd(sw ? 'Install' : 'Install (standard switch for this installer type)', install) : `<p class="tip">The catalogs give no silent switch for this app. Try <code>setup.exe /?</code> or the vendor's documentation, and check the installer type with <a href="class-03-installer-types-and-silent-installs.html">Lesson 3</a>.</p>`;
   if (extra) h += cmd('Extra option from the catalog', extra);
   if (un) h += cmd('Uninstall arguments', un);
   if (eng === 0) h += cmd('Uninstall (MSI)', 'msiexec /x {PRODUCT-CODE} /qn /norestart');
@@ -81,6 +84,8 @@ function open(r) {
   $('app').innerHTML = h; $('app').querySelector('h3').setAttribute('tabindex', '-1'); $('app').querySelector('h3').focus();
 }
 let timer;
+const pre = new URLSearchParams(location.search).get('q');
+if (pre) { q.value = pre.slice(0, 80); load().then(render).catch(() => {}); }
 q.addEventListener('focus', () => load().then(render).catch(() => {}), { once: true });
 q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => load().then(render).catch(() => {}), 120); });
 q.addEventListener('keydown', e => { if (e.key === 'Enter' && list[0]) { e.preventDefault(); open(list[0]); } });

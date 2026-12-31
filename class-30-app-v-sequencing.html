@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson 30: App-V sequencing and deployment | Software Packager</title>
+<meta name="claude:search" content="Lesson 30 of 33 in a free application packaging course, Part 6: Modern formats and the job. App-V sequencing and deployment. What App-V is and where it still fits on Windows 11, how to sequence an app, the files the sequencer produces, deploying with PowerShell and PSADT, connection groups, and when to choose MSIX instead. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
+<meta name="description" content="What App-V is and where it still fits on Windows 11, how to sequence an app, the files the sequencer produces, deploying with PowerShell and PSADT, connection groups, and when to choose MSIX instead.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-30-app-v-sequencing.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lesson 30: App-V sequencing and deployment">
+<meta property="og:description" content="What App-V is and where it still fits on Windows 11, how to sequence an app, the files the sequencer produces, deploying with PowerShell and PSADT, connection groups, and when to choose MSIX instead.">
+<meta property="og:url" content="https://softwarepackager.com/class-30-app-v-sequencing.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lesson 30: App-V sequencing and deployment", "description": "What App-V is and where it still fits on Windows 11, how to sequence an app, the files the sequencer produces, deploying with PowerShell and PSADT, connection groups, and when to choose MSIX instead.", "inLanguage": "en", "isPartOf": {"@type": "Course", "name": "Application packaging course", "provider": {"@type": "Organization", "name": "Software Packager", "url": "https://softwarepackager.com/"}}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 6: Modern formats and the job · Lesson 30 of 33</p><h1>App-V sequencing and deployment</h1><p>What App-V is and where it still fits on Windows 11, how to sequence an app, the files the sequencer produces, deploying with PowerShell and PSADT, connection groups, and when to choose MSIX instead.</p><p class="meta">About 25 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>Microsoft Application Virtualization (App-V) runs an app in its own virtual environment instead of installing it into Windows. Many companies still use it for older apps and for running two versions of one app side by side, so it comes up often in packaging interviews.</p>
+<h2>Where App-V stands today</h2>
+<ul>
+<li>The <b>App-V client</b> is built into Windows 11 Enterprise and Education. Microsoft lists the client and the sequencer in fixed extended support: they get bug and security fixes, but no new features.</li>
+<li>The <b>App-V server</b> (management and publishing) is supported through October 9, 2029, after Microsoft extended its original April 2026 end date.</li>
+<li>For new apps, Microsoft's direction is MSIX and, for virtual desktops, MSIX app attach (Lesson 29). Use App-V where it is already in place, or where an app can't be converted.</li>
+</ul>
+<h2>App-V compared with MSI</h2>
+<figure class="fig"><svg viewBox="0 0 760 300" role="img" aria-label="Where an App-V app lives"><defs><marker id="m64a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m64b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="30" width="330" height="120" rx="8"/><text x="185.0" y="76.0" text-anchor="middle" class="th">Windows (real)</text><text x="185.0" y="95.0" text-anchor="middle" class="ts">only shortcuts, file types</text><text x="185.0" y="114.0" text-anchor="middle" class="ts">and the App-V client</text><rect class="bb" x="410" y="30" width="330" height="120" rx="8"/><text x="575.0" y="76.0" text-anchor="middle" class="tw th">App-V package (virtual)</text><text x="575.0" y="95.0" text-anchor="middle" class="tw">files in a virtual file system,</text><text x="575.0" y="114.0" text-anchor="middle" class="tw">registry in a virtual hive</text><path class="ln" d="M350,90 L410,90" marker-end="url(#m64a)"/><rect class="bg" x="20" y="190" width="720" height="80" rx="8"/><text x="380.0" y="225.5" text-anchor="middle" class="th" style="font-size:13.5px">The app runs inside its own virtual environment. Two versions of the same app can sit side by side,</text><text x="380.0" y="244.5" text-anchor="middle" class="ts" style="font-size:13.5px">and removing the package leaves nothing behind in Program Files or HKLM.</text></svg><figcaption>App-V keeps the app apart from Windows. The client presents only shortcuts and file types to the user.</figcaption></figure>
+<div class="tbl"><table>
+<tr><th></th><th>MSI</th><th>App-V</th></tr>
+<tr><td>Where files go</td><td>Program Files and the real registry</td><td>A virtual file system and registry, stored under <code>%ProgramData%\App-V</code></td></tr>
+<tr><td>Two versions at once</td><td>Usually not</td><td>Yes</td></tr>
+<tr><td>Needs on the device</td><td>Windows Installer, always there</td><td>The App-V client, turned on</td></tr>
+<tr><td>Drivers, services at boot, shell extensions</td><td>Supported</td><td>Not supported or limited</td></tr>
+<tr><td>Removal</td><td>Clean if the package is well built</td><td>Always clean</td></tr>
+</table></div>
+<h2>Sequencing an app</h2>
+<figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="From installer to App-V package"><defs><marker id="m65a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m65b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="170" height="120" rx="8"/><text x="105.0" y="86.0" text-anchor="middle" class="th" style="font-size:13.5px">Clean VM</text><text x="105.0" y="105.0" text-anchor="middle" class="ts" style="font-size:13.5px">Windows 11 Enterprise</text><text x="105.0" y="124.0" text-anchor="middle" class="ts" style="font-size:13.5px">with the sequencer</text><path class="ln" d="M190,100 L205,100" marker-end="url(#m65a)"/><rect class="bb" x="205" y="40" width="170" height="120" rx="8"/><text x="290.0" y="86.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Sequence</text><text x="290.0" y="105.0" text-anchor="middle" class="tw" style="font-size:13.5px">install, configure</text><text x="290.0" y="124.0" text-anchor="middle" class="tw" style="font-size:13.5px">and run the app once</text><path class="ln" d="M375,100 L390,100" marker-end="url(#m65a)"/><rect class="bk" x="390" y="40" width="170" height="120" rx="8"/><text x="475.0" y="86.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Save</text><text x="475.0" y="105.0" text-anchor="middle" class="tw" style="font-size:13.5px">.appv, .msi and</text><text x="475.0" y="124.0" text-anchor="middle" class="tw" style="font-size:13.5px">config XML files</text><path class="ln" d="M560,100 L575,100" marker-end="url(#m65a)"/><rect class="bl" x="575" y="40" width="170" height="120" rx="8"/><text x="660.0" y="86.0" text-anchor="middle" class="th" style="font-size:13.5px">Deploy</text><text x="660.0" y="105.0" text-anchor="middle" class="ts" style="font-size:13.5px">PowerShell, PSADT</text><text x="660.0" y="124.0" text-anchor="middle" class="ts" style="font-size:13.5px">or Intune script</text><text x="380" y="200" text-anchor="middle" class="ts">Sequence on the same Windows build and bitness as your users.</text></svg><figcaption>The sequencer watches the install, like a repackaging capture, and saves the result as an App-V package.</figcaption></figure>
+<ol>
+<li>Install the <b>App-V Sequencer</b> from the Windows Assessment and Deployment Kit (Windows ADK) on a clean Windows 11 virtual machine, and take a snapshot.</li>
+<li>Start the sequencer, choose <b>Create a new virtual application package</b>, then a standard application.</li>
+<li>Point it at the installer and let it watch the install. Choose a primary virtual application directory, usually the app's real install folder.</li>
+<li>Run the app once inside the sequencer to take the first-run settings, accept licences and turn off auto-update.</li>
+<li>Review the files and registry, remove anything unrelated, and save. Revert the snapshot before the next app.</li>
+</ol>
+<h2>The files the sequencer saves</h2>
+<div class="tbl"><table>
+<tr><th>File</th><th>Used for</th></tr>
+<tr><td><code>App.appv</code></td><td>The package itself</td></tr>
+<tr><td><code>App_DeploymentConfig.xml</code></td><td>Settings for all users of a device, used when the package is published globally</td></tr>
+<tr><td><code>App_UserConfig.xml</code></td><td>Settings for one user, such as shortcuts and file types</td></tr>
+<tr><td><code>App.msi</code></td><td>A small wrapper for tools that only deploy MSIs</td></tr>
+<tr><td><code>Report.xml</code></td><td>Warnings from sequencing, such as drivers or services the package can't include</td></tr>
+</table></div>
+<h2>Deploying with PowerShell</h2>
+<p>Turn on the client once per device, then add and publish the package for all users:</p>
+<div class="code"><pre><code>Enable-Appv
+Add-AppvClientPackage -Path &#x27;C:\Pkg\App.appv&#x27; -DynamicDeploymentConfiguration &#x27;C:\Pkg\App_DeploymentConfig.xml&#x27; | Publish-AppvClientPackage -Global</code></pre></div>
+<p>To remove it:</p>
+<div class="code"><pre><code>Get-AppvClientPackage -Name &#x27;App&#x27; | Unpublish-AppvClientPackage -Global
+Get-AppvClientPackage -Name &#x27;App&#x27; | Remove-AppvClientPackage</code></pre></div>
+<p>Run these from a PSADT v4 script as SYSTEM, the same way as any other install, and use a file or registry detection rule in Intune. You don't need to change the execution policy for the whole machine; PSADT runs its script with the policy it needs.</p>
+<h2>Connection groups</h2>
+<p>Each App-V package runs in its own environment, so by default two packages can't see each other. A <b>connection group</b> joins packages, for example an app and its add-in or its Java runtime. It is an XML file that lists the packages:</p>
+<div class="code"><pre><code>Add-AppvClientConnectionGroup -Path &#x27;C:\Pkg\App_Group.xml&#x27; | Enable-AppvClientConnectionGroup -Global</code></pre></div>
+<h2>When to choose MSIX instead</h2>
+<p>For a new package, try MSIX first: it is Microsoft's current format, Intune deploys it natively, and it also removes cleanly. Keep App-V for apps already virtualised, for side-by-side versions that MSIX can't handle, or where your company still runs the App-V server.</p>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Turn on the App-V client on a Windows 11 Enterprise test machine. Sequence a small free app, such as Notepad++, with the sequencer from the Windows ADK. Add and publish the package globally with PowerShell, start the app from its shortcut, check that nothing was written to Program Files, then unpublish and remove it.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>Which file holds settings for every user of a device?</summary><p>The _DeploymentConfig.xml file, used when the package is published globally.</p></details><details><summary>Where does the App-V sequencer come from on Windows 11?</summary><p>The Windows Assessment and Deployment Kit (Windows ADK).</p></details><details><summary>Two App-V packages need to see each other. What do you use?</summary><p>A connection group, defined in an XML file and enabled with Add-AppvClientConnectionGroup and Enable-AppvClientConnectionGroup.</p></details><details><summary>Is App-V still supported?</summary><p>Yes. The client and sequencer are in fixed extended support in Windows 11, and the App-V server is supported through October 9, 2029. For new apps, Microsoft points to MSIX.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="class-29-msix-packaging.html"><span>Previous</span><b>Lesson 29: MSIX packaging</b></a><a class="next" href="class-31-packaging-for-virtual-desktops.html"><span>Next</span><b>Lesson 31: Packaging for virtual desktops</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

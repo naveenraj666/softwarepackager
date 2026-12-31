@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson 32: Documentation and handover | Software Packager</title>
+<meta name="claude:search" content="Lesson 32 of 33 in a free application packaging course, Part 6: Modern formats and the job. Documentation and handover. The paperwork that makes packaging work in a team: the request form, the source analysis, the test record and the release note, with free templates to download, plus how to hand a package over to deployment and support. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
+<meta name="description" content="The paperwork that makes packaging work in a team: the request form, the source analysis, the test record and the release note, with free templates to download, plus how to hand a package over to deployment and support.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-32-documentation-and-handover.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lesson 32: Documentation and handover">
+<meta property="og:description" content="The paperwork that makes packaging work in a team: the request form, the source analysis, the test record and the release note, with free templates to download, plus how to hand a package over to deployment and support.">
+<meta property="og:url" content="https://softwarepackager.com/class-32-documentation-and-handover.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lesson 32: Documentation and handover", "description": "The paperwork that makes packaging work in a team: the request form, the source analysis, the test record and the release note, with free templates to download, plus how to hand a package over to deployment and support.", "inLanguage": "en", "isPartOf": {"@type": "Course", "name": "Application packaging course", "provider": {"@type": "Organization", "name": "Software Packager", "url": "https://softwarepackager.com/"}}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 6: Modern formats and the job · Lesson 32 of 33</p><h1>Documentation and handover</h1><p>The paperwork that makes packaging work in a team: the request form, the source analysis, the test record and the release note, with free templates to download, plus how to hand a package over to deployment and support.</p><p class="meta">About 20 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>Packages outlive the people who built them. A year later someone has to update the app, fix a failure or answer an audit, and the only help they have is what you wrote down. Good documentation is also what makes a packaging team look professional to the business.</p>
+<figure class="fig"><svg viewBox="0 0 760 240" role="img" aria-label="One document at each step of the job"><defs><marker id="m67a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m67b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="170" height="110" rx="8"/><text x="105.0" y="81.0" text-anchor="middle" class="th" style="font-size:13.5px">Request form</text><text x="105.0" y="100.0" text-anchor="middle" class="ts" style="font-size:13.5px">what the business</text><text x="105.0" y="119.0" text-anchor="middle" class="ts" style="font-size:13.5px">needs</text><path class="ln" d="M190,95 L205,95" marker-end="url(#m67a)"/><rect class="bl" x="205" y="40" width="170" height="110" rx="8"/><text x="290.0" y="81.0" text-anchor="middle" class="th" style="font-size:13.5px">Analysis notes</text><text x="290.0" y="100.0" text-anchor="middle" class="ts" style="font-size:13.5px">installer type,</text><text x="290.0" y="119.0" text-anchor="middle" class="ts" style="font-size:13.5px">switches, issues</text><path class="ln" d="M375,95 L390,95" marker-end="url(#m67a)"/><rect class="bb" x="390" y="40" width="170" height="110" rx="8"/><text x="475.0" y="81.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Test record</text><text x="475.0" y="100.0" text-anchor="middle" class="tw" style="font-size:13.5px">every test,</text><text x="475.0" y="119.0" text-anchor="middle" class="tw" style="font-size:13.5px">pass or fail</text><path class="ln" d="M560,95 L575,95" marker-end="url(#m67a)"/><rect class="bk" x="575" y="40" width="170" height="110" rx="8"/><text x="660.0" y="81.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Release note</text><text x="660.0" y="100.0" text-anchor="middle" class="tw" style="font-size:13.5px">commands, rules,</text><text x="660.0" y="119.0" text-anchor="middle" class="tw" style="font-size:13.5px">known issues</text><text x="380" y="195" text-anchor="middle" class="ts">Keep all four with the package source, named with the app and version.</text></svg><figcaption>Good documents mean anyone in the team can update, fix or redeploy a package a year later.</figcaption></figure>
+<h2>Free templates</h2>
+<ul>
+<li><a href="downloads/Packaging_Request_Form.docx" download>Packaging request form</a> (Word): what the requester fills in before work starts.</li>
+<li><a href="downloads/Package_Test_Record.xlsx" download>Package test record</a> (Excel): ten standard tests with pass or fail, from Lesson 23.</li>
+<li><a href="downloads/Package_Release_Note.docx" download>Package release note</a> (Word): commands, rules, changes, known issues and sign-off.</li>
+</ul>
+<p>Change them to fit your company: add your naming rules, approval steps and ticket numbers.</p>
+<h2>The request form</h2>
+<p>Most delays come from missing information: no licence key, no tester, an unclear version. Don't start until the form gives you the app and version, where the source is, the licence, settings to apply, who tests it, and the date it is needed. Asking once, at the start, saves days of back and forth.</p>
+<h2>Analysis notes</h2>
+<p>While you evaluate the source (Lesson 6), write down what you found: the installer type, switches you tried and their results, prerequisites, services and drivers, files written to user profiles, and anything odd. These notes are what you read first when the next version arrives.</p>
+<h2>The test record</h2>
+<p>Record each test with its result, the Windows build and the package version. A failed test with a note on the cause is more useful than a pass with nothing written. The business owner's user acceptance test (UAT) result belongs in the same record.</p>
+<h2>The release note</h2>
+<p>This is the handover to the deployment team and to the service desk. It must let someone deploy the package without asking you anything: the exact install and uninstall commands, the detection rule, requirements, dependencies, return codes, what you changed from the vendor's defaults, and known issues with workarounds.</p>
+<h2>Naming and storing packages</h2>
+<ul>
+<li>Use one naming pattern for every package, such as <code>Vendor_App_Version_Arch_Revision</code>, for example <code>Northwind_Writer_2.1.0_x64_R1</code>.</li>
+<li>Keep the vendor's original files, your package, and the four documents together in one folder per version.</li>
+<li>Raise the revision (R2, R3) when you change a package without a new app version, so nobody deploys the wrong one.</li>
+<li>Keep scripts in version control, such as a Git repository, so every change has a date and a reason.</li>
+</ul>
+<h2>Handing over</h2>
+<ol>
+<li>Attach the release note and test record to the request or change ticket.</li>
+<li>Tell the requester what was delivered and what changed from their request, and why.</li>
+<li>Give the service desk the known issues and how to tell the app is installed.</li>
+<li>Close the request only after the first production deployment succeeds.</li>
+</ol>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Download the three templates and fill them in for a package you built in an earlier lesson, such as 7-Zip or Temurin. Give the release note to a colleague and ask them to deploy the package from it without asking you anything. Every question they ask is a line missing from the note.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>What must a release note let someone do?</summary><p>Deploy and support the package without asking the packager: commands, detection, requirements, dependencies, return codes, changes and known issues.</p></details><details><summary>Why raise a revision number like R2?</summary><p>So a changed package for the same app version can’t be confused with the earlier one.</p></details><details><summary>Why not start packaging until the request form is complete?</summary><p>Missing licences, testers or versions cause most delays. Asking once at the start saves days.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="class-31-packaging-for-virtual-desktops.html"><span>Previous</span><b>Lesson 31: Packaging for virtual desktops</b></a><a class="next" href="class-33-automating-packaging.html"><span>Next</span><b>Lesson 33: Automating packaging</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

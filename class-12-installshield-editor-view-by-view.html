@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson 12: InstallShield Editor, view by view | Software Packager</title>
+<meta name="claude:search" content="Lesson 12 of 33 in a free application packaging course, Part 3: Building packages. InstallShield Editor, view by view. Every view of InstallShield Editor in AdminStudio 2026: project information, features and components, files, shortcuts, registry, ODBC, INI files, environment variables, server settings, custom actions, system search, properties, dialogs, upgrades and releases. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
+<meta name="description" content="Every view of InstallShield Editor in AdminStudio 2026: project information, features and components, files, shortcuts, registry, ODBC, INI files, environment variables, server settings, custom actions, system search, properties, dialogs, upgrades and releases.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-12-installshield-editor-view-by-view.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lesson 12: InstallShield Editor, view by view">
+<meta property="og:description" content="Every view of InstallShield Editor in AdminStudio 2026: project information, features and components, files, shortcuts, registry, ODBC, INI files, environment variables, server settings, custom actions, system search, properties, dialogs, upgrades and releases.">
+<meta property="og:url" content="https://softwarepackager.com/class-12-installshield-editor-view-by-view.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lesson 12: InstallShield Editor, view by view", "description": "Every view of InstallShield Editor in AdminStudio 2026: project information, features and components, files, shortcuts, registry, ODBC, INI files, environment variables, server settings, custom actions, system search, properties, dialogs, upgrades and releases.", "inLanguage": "en", "isPartOf": {"@type": "Course", "name": "Application packaging course", "provider": {"@type": "Organization", "name": "Software Packager", "url": "https://softwarepackager.com/"}}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 3: Building packages · Lesson 12 of 33</p><h1>InstallShield Editor, view by view</h1><p>Every view of InstallShield Editor in AdminStudio 2026: project information, features and components, files, shortcuts, registry, ODBC, INI files, environment variables, server settings, custom actions, system search, properties, dialogs, upgrades and releases.</p><p class="meta">About 40 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>InstallShield Editor is where you open an MSI, a transform or an InstallShield project (.ism) and change it through views instead of raw tables. This lesson walks through every view in the order they appear, and says which MSI tables each one writes.</p>
+<figure class="fig"><svg viewBox="0 0 760 520" role="img" aria-label="A drawing of the InstallShield Editor window"><defs><marker id="m28a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m28b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bg" x="0" y="0" width="760" height="520" rx="10"/><rect class="bk" x="0" y="0" width="760" height="34" rx="10"/><text x="380.0" y="22.0" text-anchor="middle" class="tw th" style="font-size:13px">InstallShield Editor: Northwind_Writer_2.1.ism</text><text x="14" y="58" text-anchor="start" class="th" style="font-size:12.5px">Installation Information</text><text x="26" y="75" text-anchor="start" class="ts" style="font-size:12px">General Information</text><text x="26" y="92" text-anchor="start" class="ts" style="font-size:12px">Add or Remove Programs</text><text x="14" y="114" text-anchor="start" class="th" style="font-size:12.5px">Organization</text><text x="26" y="131" text-anchor="start" class="ts" style="font-size:12px">Setup Design</text><rect class="bb" x="10" y="135" width="200" height="18" rx="3"/><text x="26" y="148" text-anchor="start" class="tw" style="font-size:12px">Features</text><text x="26" y="165" text-anchor="start" class="ts" style="font-size:12px">Components</text><text x="14" y="187" text-anchor="start" class="th" style="font-size:12.5px">Application Data</text><text x="26" y="204" text-anchor="start" class="ts" style="font-size:12px">Files and Folders</text><text x="26" y="221" text-anchor="start" class="ts" style="font-size:12px">Redistributables</text><text x="14" y="243" text-anchor="start" class="th" style="font-size:12.5px">System Configuration</text><text x="26" y="260" text-anchor="start" class="ts" style="font-size:12px">Shortcuts</text><text x="26" y="277" text-anchor="start" class="ts" style="font-size:12px">Registry</text><text x="26" y="294" text-anchor="start" class="ts" style="font-size:12px">ODBC Resources</text><text x="26" y="311" text-anchor="start" class="ts" style="font-size:12px">INI File Changes</text><text x="26" y="328" text-anchor="start" class="ts" style="font-size:12px">Environment Variables</text><text x="14" y="350" text-anchor="start" class="th" style="font-size:12.5px">Behavior and Logic</text><text x="26" y="367" text-anchor="start" class="ts" style="font-size:12px">Property Manager</text><text x="26" y="384" text-anchor="start" class="ts" style="font-size:12px">Custom Actions and Sequences</text><text x="26" y="401" text-anchor="start" class="ts" style="font-size:12px">System Search</text><text x="14" y="423" text-anchor="start" class="th" style="font-size:12.5px">User Interface</text><text x="26" y="440" text-anchor="start" class="ts" style="font-size:12px">Dialogs</text><text x="14" y="462" text-anchor="start" class="th" style="font-size:12.5px">Media</text><text x="26" y="479" text-anchor="start" class="ts" style="font-size:12px">Upgrades</text><text x="26" y="496" text-anchor="start" class="ts" style="font-size:12px">Releases</text><rect class="bx" x="222" y="44" width="528" height="466" rx="6"/><text x="240" y="70" text-anchor="start" class="th">Features</text><rect class="bb" x="240" y="86" width="150" height="30" rx="8"/><text x="315.0" y="106.0" text-anchor="middle" class="tw th" style="font-size:13px">Writer</text><rect class="bl" x="270" y="126" width="150" height="30" rx="8"/><text x="345.0" y="146.0" text-anchor="middle" class="th" style="font-size:13px">Spelling</text><rect class="bl" x="270" y="166" width="150" height="30" rx="8"/><text x="345.0" y="186.0" text-anchor="middle" class="th" style="font-size:13px">Templates</text><rect class="bl" x="240" y="206" width="150" height="30" rx="8"/><text x="315.0" y="226.0" text-anchor="middle" class="th" style="font-size:13px">Help</text><rect class="bg" x="470" y="86" width="260" height="150" rx="8"/><text x="482" y="118.5" text-anchor="start" class="th" style="font-size:13px">Writer: properties</text><text x="482" y="137.5" text-anchor="start" class="ts" style="font-size:13px">Display Name  Writer</text><text x="482" y="156.5" text-anchor="start" class="ts" style="font-size:13px">Install Level  1</text><text x="482" y="175.5" text-anchor="start" class="ts" style="font-size:13px">Advertised  Allow</text><text x="482" y="194.5" text-anchor="start" class="ts" style="font-size:13px">Required  Yes</text><text x="482" y="213.5" text-anchor="start" class="ts" style="font-size:13px">Destination  [INSTALLDIR]</text><text x="240" y="280" text-anchor="start" class="ts">Each view writes rows into the MSI tables for you.</text><text x="240" y="300" text-anchor="start" class="ts">The Direct Editor view shows the tables themselves.</text></svg><figcaption>A simplified drawing of the editor. The view list on the left is grouped by task, and the right side shows the selected view.</figcaption></figure>
+
+<h2>Installation Information</h2>
+<h3>General Information and Project Properties</h3>
+<p>The main facts of the package: ProductName, ProductVersion, Manufacturer, ProductCode, UpgradeCode, the default install folder (INSTALLDIR), and the product language. Here you also choose whether the package is per machine or per user (ALLUSERS), and set the project's own options, such as the schema and whether to compress files. In a repackaged project, give it a new ProductCode and UpgradeCode here.</p>
+<h3>Summary Information Stream</h3>
+<p>The facts stored outside the tables (Lesson 7): Title, Subject, Author, Keywords, Comments, the template summary (platform and languages, such as <code>x64;1033</code>), and the PackageCode. Set "Generate package code" so every build gets a new one.</p>
+<h3>Add or Remove Programs</h3>
+<p>What Settings, then Apps shows: the icon, publisher, support links and comments, and whether Modify, Repair and Uninstall are offered. These set the ARP properties from Lesson 9.</p>
+<h3>Product Properties</h3>
+<p>Additional product-level settings, such as the product's own name for each language in multilingual projects.</p>
+
+<h2>Organization</h2>
+<h3>Setup Design</h3>
+<p>One tree with everything: features, the components inside them, and the files, registry values and shortcuts inside each component. Use it to see the whole product at once and to drag components between features.</p>
+<h3>Features</h3>
+<p>Create and arrange features and subfeatures (the Feature table). For each: display name, description, install level, whether it may be advertised, whether it is required, and its destination folder.</p>
+<h3>Components</h3>
+<p>Every component (the Component table) with its GUID, destination, condition, key path and flags such as 64-bit, permanent and shared. The component rules from Lesson 7 apply here: one versioned file per component, one key path each.</p>
+
+<h2>Application Data</h2>
+<h3>Files and Folders</h3>
+<p>A two-pane view of source and destination folders, like Explorer. Drag files into a destination folder and InstallShield creates components for them, following the component rules, or adds them to a component you choose. It fills the File, Component, Directory and FeatureComponents tables.</p>
+<h3>Redistributables</h3>
+<p>Ready-made pieces from vendors that go inside your MSI, mainly merge modules (.msm). Tick one and it is merged into the package at build time. Lesson 17 covers merge modules.</p>
+<h3>Setup Prerequisites</h3>
+<p>Separate installers that must run before your MSI, such as a .NET runtime or Visual C++ redistributable. They are chained by the setup.exe that InstallShield builds; a plain MSI can't run them. For Intune, deploy prerequisites as separate apps and use dependencies instead (see the <a href="intune.html#supersedence">Intune page</a>).</p>
+<p class="note">Older InstallShield versions also had "InstallShield objects", reusable bundles for runtimes. Merge modules and prerequisites have replaced them.</p>
+
+<h2>System Configuration</h2>
+<h3>Shortcuts</h3>
+<p>Start menu and desktop shortcuts (the Shortcut table), with target, arguments, working folder, icon and whether the shortcut is advertised. An advertised shortcut points to a feature and starts self-healing when used (Lesson 24).</p>
+<h3>Registry</h3>
+<p>A two-pane view like regedit: the source machine's registry above, the package's registry below. Drag keys into the package, choose the component for each, and set values. HKCU keys go in their own component with a registry key path (Lesson 14).</p>
+<h3>ODBC Resources</h3>
+<p>Drivers and data sources to install (the ODBC tables), with their attributes such as Server and Database. Lesson 18 has a full example.</p>
+<h3>INI File Changes</h3>
+<p>Add, change or remove single lines in INI files, without replacing the whole file (the IniFile table).</p>
+<h3>Text File Changes and XML File Changes</h3>
+<p>Find and replace text in configuration files, or change XML elements and attributes at install time, for example to write a server name the user typed into a dialog.</p>
+<h3>Environment Variables</h3>
+<p>Create, change or append to system or user environment variables (the Environment table), such as adding the app's folder to PATH. Choose whether to set, append or prepend the value, and whether to remove it on uninstall.</p>
+
+<h2>Server Configuration</h2>
+<ul>
+<li><b>Internet Information Services:</b> create web sites, applications and virtual folders in IIS, and set their application pools.</li>
+<li><b>Component Services:</b> install COM+ applications.</li>
+<li><b>SQL Scripts:</b> connect to SQL Server, Azure SQL, MySQL or Oracle during the install and run scripts to create or update a database.</li>
+</ul>
+<p>These views are mainly for server software. Desktop packagers rarely use them, but you should recognise them in vendor projects.</p>
+
+<h2>Behavior and Logic</h2>
+<h3>Property Manager</h3>
+<p>Every property in the Property table, with its value. Add your own properties, or set ALLUSERS, ROOTDRIVE, INSTALLLEVEL, REBOOT, ARPSYSTEMCOMPONENT and licence properties here (Lesson 9).</p>
+<h3>Custom Actions and Sequences</h3>
+<p>Create custom actions and place them in the install sequences. Lesson 16 covers this view in detail.</p>
+<h3>System Search</h3>
+<p>Look for something on the device before the install, such as a file, a folder, a registry value or an INI value, and store the result in a property (the AppSearch, RegLocator, DrLocator and Signature tables). You then use the property in a condition, for example to install a component only if another program is present, or to stop the install with a message.</p>
+<h3>Install conditions</h3>
+<p>In the General Information view and the Launch Conditions you can stop an install that doesn't fit the device, such as <code>VersionNT64</code> to require 64-bit Windows, with a message for the log.</p>
+
+<h2 id="ui">User Interface: dialogs and wizards</h2>
+<p>The Dialogs view lists every wizard page of the setup: Welcome, Licence Agreement, Customer Information, Destination Folder, Custom Setup, Ready to Install, Progress and Finished. For a deployed package the UI never shows (<code>/qn</code>), so packagers mostly:</p>
+<ul>
+<li><b>Remove or skip pages</b> the business doesn't want, by changing the Next button's events or the sequence in the InstallUISequence.</li>
+<li><b>Read the conditions on buttons</b> to find which property a page sets, such as the licence page setting <code>AgreeToLicense</code>, so you can set it on the command line instead.</li>
+<li><b>Edit dialogs</b> by double-clicking them: move controls, change text, add a field bound to a property.</li>
+<li><b>Choose a skin.</b> InstallShield offers standard dialogs and skinned dialogs that change colours and graphics without changing the logic.</li>
+</ul>
+<p>The Dialog, Control, ControlEvent and ControlCondition tables hold all of this.</p>
+
+<h2>Media</h2>
+<h3>Path Variables</h3>
+<p>Named folders, such as <code>&lt;ISProjectDataFolder&gt;</code> or one you create for the vendor's source, used in place of full paths in the project. When you move the project to another machine, you change the variable once instead of every path.</p>
+<h3>Upgrades</h3>
+<figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="Small updates, minor upgrades and major upgrades"><defs><marker id="m29a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m29b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><text x="20" y="30" text-anchor="start" class="th"></text><text x="250" y="30" text-anchor="middle" class="th">PackageCode</text><text x="390" y="30" text-anchor="middle" class="th">ProductVersion</text><text x="530" y="30" text-anchor="middle" class="th">ProductCode</text><text x="670" y="30" text-anchor="middle" class="th">Delivered as</text><rect class="bb" x="20" y="50" width="150" height="50" rx="8"/><text x="95.0" y="80.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Small update</text><rect class="bl" x="190" y="50" width="130" height="50" rx="8"/><text x="255.0" y="80.0" text-anchor="middle" class="" style="font-size:13.5px">changes</text><rect class="bx" x="330" y="50" width="130" height="50" rx="8"/><text x="395.0" y="80.0" text-anchor="middle" class="" style="font-size:13.5px">same</text><rect class="bx" x="470" y="50" width="130" height="50" rx="8"/><text x="535.0" y="80.0" text-anchor="middle" class="" style="font-size:13.5px">same</text><rect class="bw" x="610" y="50" width="130" height="50" rx="8"/><text x="675.0" y="80.0" text-anchor="middle" class="" style="font-size:13.5px">patch</text><rect class="bb" x="20" y="112" width="150" height="50" rx="8"/><text x="95.0" y="142.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Minor upgrade</text><rect class="bl" x="190" y="112" width="130" height="50" rx="8"/><text x="255.0" y="142.0" text-anchor="middle" class="" style="font-size:13.5px">changes</text><rect class="bl" x="330" y="112" width="130" height="50" rx="8"/><text x="395.0" y="142.0" text-anchor="middle" class="" style="font-size:13.5px">changes</text><rect class="bx" x="470" y="112" width="130" height="50" rx="8"/><text x="535.0" y="142.0" text-anchor="middle" class="" style="font-size:13.5px">same</text><rect class="bw" x="610" y="112" width="130" height="50" rx="8"/><text x="675.0" y="142.0" text-anchor="middle" class="" style="font-size:13.5px">patch or reinstall</text><rect class="bb" x="20" y="174" width="150" height="50" rx="8"/><text x="95.0" y="204.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Major upgrade</text><rect class="bl" x="190" y="174" width="130" height="50" rx="8"/><text x="255.0" y="204.0" text-anchor="middle" class="" style="font-size:13.5px">changes</text><rect class="bl" x="330" y="174" width="130" height="50" rx="8"/><text x="395.0" y="204.0" text-anchor="middle" class="" style="font-size:13.5px">changes</text><rect class="bl" x="470" y="174" width="130" height="50" rx="8"/><text x="535.0" y="204.0" text-anchor="middle" class="" style="font-size:13.5px">changes</text><rect class="bw" x="610" y="174" width="130" height="50" rx="8"/><text x="675.0" y="204.0" text-anchor="middle" class="" style="font-size:13.5px">new full MSI</text></svg><figcaption>Which codes change decides the upgrade type. Light blue cells change; white cells stay the same.</figcaption></figure>
+<ul>
+<li><b>Small update:</b> a few files change, nothing else. Rare in practice, because it is hard to tell versions apart.</li>
+<li><b>Minor upgrade:</b> the version goes up but the ProductCode stays. Install it over the old version with <code>REINSTALL=ALL REINSTALLMODE=vomus</code>, or ship it as a patch. You can add files and components, but can't remove or move them.</li>
+<li><b>Major upgrade:</b> a new ProductCode and version, the same UpgradeCode. The Upgrades view writes the Upgrade table so the old version is removed automatically. This is the safest choice for repackaged software.</li>
+</ul>
+<h3>Releases and the Release Wizard</h3>
+<figure class="fig"><svg viewBox="0 0 760 210" role="img" aria-label="From project to MSI"><defs><marker id="m30a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m30b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="50" width="165" height="80" rx="8"/><text x="102.5" y="85.5" text-anchor="middle" class="th">Project</text><text x="102.5" y="104.5" text-anchor="middle" class="ts">.ism or MSI</text><path class="ln" d="M185,90 L205,90" marker-end="url(#m30a)"/><rect class="bl" x="205" y="50" width="165" height="80" rx="8"/><text x="287.5" y="85.5" text-anchor="middle" class="th">Release Wizard</text><text x="287.5" y="104.5" text-anchor="middle" class="ts">media, compression</text><path class="ln" d="M370,90 L390,90" marker-end="url(#m30a)"/><rect class="bb" x="390" y="50" width="165" height="80" rx="8"/><text x="472.5" y="85.5" text-anchor="middle" class="tw th">Build</text><text x="472.5" y="104.5" text-anchor="middle" class="tw">validation and CAB</text><path class="ln" d="M555,90 L575,90" marker-end="url(#m30a)"/><rect class="bl" x="575" y="50" width="165" height="80" rx="8"/><text x="657.5" y="85.5" text-anchor="middle" class="th">Output</text><text x="657.5" y="104.5" text-anchor="middle" class="ts">app.msi, setup.exe</text><text x="380" y="175" text-anchor="middle" class="ts">Choose one compressed CAB embedded in the MSI for Intune and most deployment tools.</text></svg><figcaption>The Release Wizard decides how the files are packed; Build checks the project and writes the output.</figcaption></figure>
+<p>A release says how to build the project: one MSI with an embedded CAB, an MSI with files beside it, or a setup.exe that also carries prerequisites. Walk through the Release Wizard once, then build from the Releases view each time.</p>
+<ul>
+<li><b>Build</b> runs validation (ICE checks), creates the CAB files and writes the output.</li>
+<li><b>Compile</b> applies to InstallScript code in a project; repackaged MSIs rarely use it.</li>
+<li><b>Languages:</b> in the Release Wizard you choose the UI languages to include. Adding a language to the project adds its strings to the dialogs.</li>
+<li><b>MSI Command Line Builder:</b> a helper that writes the msiexec command for your release, with the properties and switches you choose, ready to paste into a deployment tool.</li>
+</ul>
+<h3 id="patch">Patch Design</h3>
+<p>Compares a previous release with the new one and builds an MSP patch that changes only what differs. Patches need minor-upgrade or small-update rules; for repackaged apps a new major-upgrade MSI is usually simpler. Lesson 27 covers both.</p>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Open your repackaged MSI from Lesson 11 in InstallShield Editor. In each view group, change one thing: rename a feature, add a Start menu shortcut, add a registry value in HKLM, set ROOTDRIVE in the Property Manager, remove the Licence Agreement page from the wizard, and set up a major upgrade in the Upgrades view. Build a release with one embedded CAB and test it.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>Which view do you use to make your new version remove the old one automatically?</summary><p>Media, then Upgrades. It writes the Upgrade table for a major upgrade.</p></details><details><summary>Why don’t setup prerequisites help an MSI deployed through Intune?</summary><p>Prerequisites are chained by InstallShield’s setup.exe. Intune runs the MSI or your script, so prerequisites must be separate apps with dependencies.</p></details><details><summary>What does System Search do?</summary><p>It looks for a file, folder, registry value or INI value before the install and stores what it finds in a property, which conditions can then use.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="class-11-repackaging-with-adminstudio-repackager.html"><span>Previous</span><b>Lesson 11: Repackaging with AdminStudio Repackager</b></a><a class="next" href="class-13-transforms-and-vendor-customization.html"><span>Next</span><b>Lesson 13: Transforms and vendor customization</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

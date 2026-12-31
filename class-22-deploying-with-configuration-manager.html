@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson 22: Deploying with Configuration Manager | Software Packager</title>
+<meta name="claude:search" content="Lesson 22 of 33 in a free application packaging course, Part 4: Deploy and test. Deploying with Configuration Manager. Applications and deployment types in Microsoft Configuration Manager (MECM): content, detection methods, requirements, dependencies, supersedence, collections, Software Center and the client logs. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
+<meta name="description" content="Applications and deployment types in Microsoft Configuration Manager (MECM): content, detection methods, requirements, dependencies, supersedence, collections, Software Center and the client logs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-22-deploying-with-configuration-manager.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lesson 22: Deploying with Configuration Manager">
+<meta property="og:description" content="Applications and deployment types in Microsoft Configuration Manager (MECM): content, detection methods, requirements, dependencies, supersedence, collections, Software Center and the client logs.">
+<meta property="og:url" content="https://softwarepackager.com/class-22-deploying-with-configuration-manager.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lesson 22: Deploying with Configuration Manager", "description": "Applications and deployment types in Microsoft Configuration Manager (MECM): content, detection methods, requirements, dependencies, supersedence, collections, Software Center and the client logs.", "inLanguage": "en", "isPartOf": {"@type": "Course", "name": "Application packaging course", "provider": {"@type": "Organization", "name": "Software Packager", "url": "https://softwarepackager.com/"}}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 4: Deploy and test · Lesson 22 of 33</p><h1>Deploying with Configuration Manager</h1><p>Applications and deployment types in Microsoft Configuration Manager (MECM): content, detection methods, requirements, dependencies, supersedence, collections, Software Center and the client logs.</p><p class="meta">About 28 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>Configuration Manager, also called MECM or ConfigMgr, is Microsoft's on-premises tool for managing Windows devices. Many companies run it next to Intune, so packagers often deliver for both. The packaging is the same; the deployment settings differ.</p>
+<h2>Applications and packages</h2>
+<p>Configuration Manager has two ways to deploy software. A <b>package</b> with a program is the old way: it just runs a command. An <b>application</b> knows whether it is installed, through a detection method, so it can be repaired, upgraded, superseded and removed. Use applications for everything new.</p>
+<figure class="fig"><svg viewBox="0 0 760 300" role="img" aria-label="How a Configuration Manager application is built"><defs><marker id="m51a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m51b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="20" y="20" width="240" height="90" rx="8"/><text x="140.0" y="51.0" text-anchor="middle" class="tw th">Application</text><text x="140.0" y="70.0" text-anchor="middle" class="tw">name, version,</text><text x="140.0" y="89.0" text-anchor="middle" class="tw">Software Center details</text><rect class="bl" x="300" y="20" width="440" height="90" rx="8"/><text x="520.0" y="51.0" text-anchor="middle" class="th" style="font-size:13.5px">Deployment type</text><text x="520.0" y="70.0" text-anchor="middle" class="ts" style="font-size:13.5px">content, install and uninstall commands,</text><text x="520.0" y="89.0" text-anchor="middle" class="ts" style="font-size:13.5px">detection method, user experience</text><path class="ln" d="M260,65 L300,65" marker-end="url(#m51a)"/><rect class="bx" x="300" y="140" width="140" height="56" rx="8"/><text x="370.0" y="173.0" text-anchor="middle" class="th" style="font-size:13.5px">Requirements</text><rect class="bx" x="450" y="140" width="140" height="56" rx="8"/><text x="520.0" y="173.0" text-anchor="middle" class="th" style="font-size:13.5px">Dependencies</text><rect class="bx" x="600" y="140" width="140" height="56" rx="8"/><text x="670.0" y="173.0" text-anchor="middle" class="th" style="font-size:13.5px">Return codes</text><path class="ln" d="M520,110 L520,140" marker-end="url(#m51a)"/><rect class="bg" x="20" y="230" width="720" height="52" rx="8"/><text x="380.0" y="261.0" text-anchor="middle" class="th" style="font-size:13.5px">Content goes to distribution points; the deployment targets a collection of devices or users</text></svg><figcaption>An application can have several deployment types, such as one MSI for 64-bit and a script for 32-bit. The client picks the first one whose requirements match.</figcaption></figure>
+<h2>Creating an application</h2>
+<ol>
+<li>Copy the package folder to a share the site server can read, such as <code>\\server\Sources\Apps\Northwind\Writer\2.1.0</code>.</li>
+<li>In the console go to <b>Software Library &gt; Application Management &gt; Applications</b> and choose <b>Create Application</b>.</li>
+<li>For an MSI, choose Windows Installer and point at the file: the wizard reads the ProductCode and fills in the detection method. For PSADT or any EXE, choose <b>Manually specify the application information</b>.</li>
+<li>Fill in the Software Center name, icon and description, then add a deployment type.</li>
+</ol>
+<h2>The deployment type</h2>
+<div class="tbl"><table>
+<tr><th>Tab</th><th>What to set</th></tr>
+<tr><td>Content</td><td>The source folder, and whether clients may run from the distribution point or must download first</td></tr>
+<tr><td>Programs</td><td>Install and uninstall commands, such as <code>Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode Silent</code></td></tr>
+<tr><td>Detection Method</td><td>Windows Installer ProductCode, file or folder, registry, or a script</td></tr>
+<tr><td>User Experience</td><td>Install for system or user, whether users see it, and the maximum run time</td></tr>
+<tr><td>Requirements</td><td>Operating system, disk space, memory, or custom global conditions</td></tr>
+<tr><td>Return Codes</td><td>0 and 1707 success, 3010 soft reboot, 1641 hard reboot, 1618 fast retry, plus any you add</td></tr>
+<tr><td>Dependencies</td><td>Other applications that must be installed first, installed automatically if you tick that option</td></tr>
+</table></div>
+<p>A script detection method works like Intune's: the app is detected when the script writes output and exits 0.</p>
+<h2>Content and distribution points</h2>
+<p>Before any client can install, distribute the content to the distribution points near your devices (<b>Distribute Content</b>). Check the content status shows success. When you change files in the source, use <b>Update Content</b>, or clients get the old files.</p>
+<h2>Deploying</h2>
+<ul>
+<li>Deploy to a <b>collection</b>: a group of devices or users. Start with a test collection.</li>
+<li><b>Required</b> installs by a deadline; <b>Available</b> lists the app in Software Center.</li>
+<li>Choose whether installs may run outside maintenance windows, and whether users see notifications.</li>
+</ul>
+<h2>Supersedence and upgrades</h2>
+<p>Create a new application for each version and set the old one as superseded, with "Uninstall" ticked when the new version can't upgrade it. The client then replaces the old version on devices in the deployment.</p>
+<h2>Client logs</h2>
+<p>On the device, logs are in <code>C:\Windows\CCM\Logs</code>. Open them with CMTrace, which comes with the client.</p>
+<div class="tbl"><table>
+<tr><th>Log</th><th>Shows</th></tr>
+<tr><td>AppDiscovery.log</td><td>Detection results: is the app installed?</td></tr>
+<tr><td>AppIntentEval.log</td><td>Which deployments apply and what the client intends to do</td></tr>
+<tr><td>AppEnforce.log</td><td>The exact command run, its exit code, and detection after the install</td></tr>
+<tr><td>CAS.log, ContentTransferManager.log, DataTransferService.log</td><td>Content download</td></tr>
+</table></div>
+<p>Start with AppEnforce.log: it shows the command line exactly as the client ran it, which catches most quoting mistakes.</p>
+<h2>Intune or Configuration Manager?</h2>
+<p>Use the tool that manages the device's apps. With co-management, a slider in Configuration Manager moves the client apps workload to Intune, after which new apps should go through Intune. The same PSADT package works in both, with the same commands and detection rule.</p>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>In a Configuration Manager lab, create an application for your 7-Zip PSADT package with a file detection method. Distribute the content, deploy it as Available to a test device collection, and install it from Software Center. Read AppEnforce.log to find the command line and the exit code, then uninstall it the same way.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>Which log shows the exact command the client ran and its exit code?</summary><p>AppEnforce.log in C:\Windows\CCM\Logs.</p></details><details><summary>Why use an application instead of a package and program?</summary><p>An application has a detection method, so the client knows whether it is installed and can repair, supersede and remove it.</p></details><details><summary>You changed files in the source folder, but clients still install the old version. What did you miss?</summary><p>Update Content, so the distribution points get the new files.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="class-21-deploying-with-intune.html"><span>Previous</span><b>Lesson 21: Deploying a package with Intune, start to finish</b></a><a class="next" href="class-23-testing-as-system-and-as-a-user.html"><span>Next</span><b>Lesson 23: Testing as SYSTEM and as a user</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

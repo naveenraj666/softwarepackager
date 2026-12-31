@@ -173,3 +173,11 @@ h2.sec{font-size:clamp(28px,3.4vw,40px);margin:0 0 24px}
 .quiz summary{padding:14px 0;font-weight:500}
 .quiz summary::after{font-size:24px}
 .quiz details>p{padding-bottom:14px}
+
+/* switch search at the top of the home page */
+.hfind{padding-top:clamp(116px,12vw,128px);padding-bottom:8px;position:relative;z-index:2}
+.still .hfind{padding-top:clamp(16px,3vw,32px)}
+.hfind .find{margin-bottom:0}
+.hfind #app{background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 22px 18px;margin-top:16px}
+.hfind #app:empty{display:none}
+.allhits{margin-top:12px;font-size:16px}.allhits a{color:var(--blue);text-underline-offset:3px}

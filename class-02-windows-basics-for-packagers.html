@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lesson 2: Windows basics for packagers | Software Packager</title>
-<meta name="claude:search" content="Lesson 2 of 23 in a free application packaging course, Part 1: Foundations. Windows basics for packagers. The parts of Windows 11 every package touches: the registry, services, ODBC data sources and the folder layout, including 32-bit and 64-bit redirection. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield and PSADT v4.">
+<meta name="claude:search" content="Lesson 2 of 33 in a free application packaging course, Part 1: Foundations. Windows basics for packagers. The parts of Windows 11 every package touches: the registry, services, ODBC data sources and the folder layout, including 32-bit and 64-bit redirection. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
 <meta name="description" content="The parts of Windows 11 every package touches: the registry, services, ODBC data sources and the folder layout, including 32-bit and 64-bit redirection.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/class-02-windows-basics-for-packagers.html">
@@ -21,7 +21,7 @@
 <a href="index.html">Software Packager</a>
 <nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
 </header>
-<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 1: Foundations · Lesson 2 of 23</p><h1>Windows basics for packagers</h1><p>The parts of Windows 11 every package touches: the registry, services, ODBC data sources and the folder layout, including 32-bit and 64-bit redirection.</p><p class="meta">About 20 minutes to read</p></div>
+<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 1: Foundations · Lesson 2 of 33</p><h1>Windows basics for packagers</h1><p>The parts of Windows 11 every package touches: the registry, services, ODBC data sources and the folder layout, including 32-bit and 64-bit redirection.</p><p class="meta">About 20 minutes to read</p></div>
 <main class="w"><article class="prose">
 <p>A packager doesn't need to be a Windows administrator, but every package reads or changes the same few parts of Windows. If you know where things live and who can see them, most "it works on my machine" problems explain themselves.</p>
 <h2>The registry</h2>
@@ -41,7 +41,7 @@
 <ul>
 <li><code>HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall</code>: every installed app's entry in Settings, then Apps, with its uninstall command. 32-bit apps are under the <code>WOW6432Node</code> copy.</li>
 <li><code>HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run</code>: programs that start at every sign-in.</li>
-<li><code>HKLM\SOFTWARE\Microsoft\Active Setup\Installed Components</code>: per-user setup steps (Lesson 10).</li>
+<li><code>HKLM\SOFTWARE\Microsoft\Active Setup\Installed Components</code>: per-user setup steps (Lesson 11).</li>
 <li><code>HKLM\SYSTEM\CurrentControlSet\Services</code>: every service and driver.</li>
 <li><code>HKLM\SOFTWARE\ODBC\ODBC.INI</code>: system ODBC data sources.</li>
 </ul>
@@ -60,7 +60,7 @@
 </table></div>
 <div class="code"><pre><code>Get-Service -Name &#x27;Spooler&#x27; | Select-Object Name, Status, StartType
 sc.exe qc Spooler</code></pre></div>
-<p>In an MSI, services are installed with the ServiceInstall table and started or stopped with the ServiceControl table. Lesson 6 shows both. A setup that installs a service with its own code instead of these tables is a common reason to repackage.</p>
+<p>In an MSI, services are installed with the ServiceInstall table and started or stopped with the ServiceControl table. Lesson 7 shows both. A setup that installs a service with its own code instead of these tables is a common reason to repackage.</p>
 
 <h2>ODBC</h2>
 <p>ODBC (Open Database Connectivity) lets an app talk to a database through a <b>driver</b>, using a named connection called a <b>data source name</b> (DSN). Older business apps often expect a DSN with an exact name.</p>
@@ -69,7 +69,7 @@ sc.exe qc Spooler</code></pre></div>
 <li><b>System DSN:</b> for everyone on the device, stored in <code>HKLM\SOFTWARE\ODBC\ODBC.INI</code>. Packages almost always use this.</li>
 <li><b>File DSN:</b> a <code>.dsn</code> text file.</li>
 </ul>
-<p>A 32-bit app only sees 32-bit DSNs and drivers, which live under <code>WOW6432Node</code>. Windows 11 has two ODBC Data Source Administrator tools, one for each: search Start for "ODBC Data Sources (64-bit)" or "(32-bit)". Lesson 13 shows how to package a DSN.</p>
+<p>A 32-bit app only sees 32-bit DSNs and drivers, which live under <code>WOW6432Node</code>. Windows 11 has two ODBC Data Source Administrator tools, one for each: search Start for "ODBC Data Sources (64-bit)" or "(32-bit)". Lesson 14 shows how to package a DSN.</p>
 
 <h2>The folder layout</h2>
 <figure class="fig"><svg viewBox="0 0 760 300" role="img" aria-label="Where installs put things on Windows 11"><defs><marker id="m4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="14" width="330" height="29" rx="8"/><text x="32" y="33.5" text-anchor="start" class="th" style="font-size:13.5px">C:\Program Files</text><text x="366" y="34" text-anchor="start" class="">64-bit program files</text><rect class="bl" x="20" y="49" width="330" height="29" rx="8"/><text x="32" y="68.5" text-anchor="start" class="th" style="font-size:13.5px">C:\Program Files (x86)</text><text x="366" y="69" text-anchor="start" class="">32-bit program files</text><rect class="bl" x="20" y="84" width="330" height="29" rx="8"/><text x="32" y="103.5" text-anchor="start" class="th" style="font-size:13.5px">C:\ProgramData</text><text x="366" y="104" text-anchor="start" class="">shared data for every user</text><rect class="bl" x="20" y="119" width="330" height="29" rx="8"/><text x="32" y="138.5" text-anchor="start" class="th" style="font-size:13.5px">C:\Windows\System32</text><text x="366" y="139" text-anchor="start" class="">64-bit system files and tools</text><rect class="bl" x="20" y="154" width="330" height="29" rx="8"/><text x="32" y="173.5" text-anchor="start" class="th" style="font-size:13.5px">C:\Windows\SysWOW64</text><text x="366" y="174" text-anchor="start" class="">32-bit system files</text><rect class="bw" x="20" y="189" width="330" height="29" rx="8"/><text x="32" y="208.5" text-anchor="start" class="th" style="font-size:13.5px">C:\Users\&lt;name&gt;\AppData\Roaming</text><text x="366" y="209" text-anchor="start" class="">user settings that roam</text><rect class="bw" x="20" y="224" width="330" height="29" rx="8"/><text x="32" y="243.5" text-anchor="start" class="th" style="font-size:13.5px">C:\Users\&lt;name&gt;\AppData\Local</text><text x="366" y="244" text-anchor="start" class="">user data that stays on the device</text><rect class="bl" x="20" y="259" width="330" height="29" rx="8"/><text x="32" y="278.5" text-anchor="start" class="th" style="font-size:13.5px">C:\Users\Public\Desktop</text><text x="366" y="279" text-anchor="start" class="">desktop shortcuts for everyone</text><rect class="bl" x="560" y="14" width="180" height="40" rx="8"/><text x="650.0" y="39.0" text-anchor="middle" class="th">Per machine</text><rect class="bw" x="560" y="62" width="180" height="40" rx="8"/><text x="650.0" y="87.0" text-anchor="middle" class="th">Per user</text></svg><figcaption>Blue locations belong to the machine and are written once. Yellow locations belong to one user, so a package running as SYSTEM can&#x27;t reach them directly.</figcaption></figure>
@@ -84,7 +84,7 @@ sc.exe qc Spooler</code></pre></div>
 <tr><td><code>%LocalAppData%</code></td><td>C:\Users\name\AppData\Local</td></tr>
 <tr><td><code>%Public%</code></td><td>C:\Users\Public</td></tr>
 </table></div>
-<p>Windows Installer has its own names for these folders, such as <code>ProgramFilesFolder</code>, <code>ProgramFiles64Folder</code>, <code>CommonAppDataFolder</code> and <code>AppDataFolder</code>. You will see them in the Directory table in Lesson 6.</p>
+<p>Windows Installer has its own names for these folders, such as <code>ProgramFilesFolder</code>, <code>ProgramFiles64Folder</code>, <code>CommonAppDataFolder</code> and <code>AppDataFolder</code>. You will see them in the Directory table in Lesson 7.</p>
 
 <h2>32-bit and 64-bit</h2>
 <figure class="fig"><svg viewBox="0 0 760 210" role="img" aria-label="How 64-bit Windows redirects a 32-bit process"><defs><marker id="m5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bx" x="20" y="20" width="200" height="56" rx="8"/><text x="120.0" y="43.5" text-anchor="middle" class="th">32-bit process</text><text x="120.0" y="62.5" text-anchor="middle" class="ts">asks for System32</text><rect class="bx" x="20" y="120" width="200" height="56" rx="8"/><text x="120.0" y="143.5" text-anchor="middle" class="th">32-bit process</text><text x="120.0" y="162.5" text-anchor="middle" class="ts">asks for HKLM\SOFTWARE</text><path class="lb" d="M220,48 L400,48" marker-end="url(#m5b)"/><path class="lb" d="M220,148 L400,148" marker-end="url(#m5b)"/><text x="310" y="38" text-anchor="middle" class="tb ts">redirected</text><text x="310" y="138" text-anchor="middle" class="tb ts">redirected</text><rect class="bl" x="400" y="20" width="340" height="56" rx="8"/><text x="570.0" y="43.5" text-anchor="middle" class="th">C:\Windows\SysWOW64</text><text x="570.0" y="62.5" text-anchor="middle" class="ts">use %SystemRoot%\Sysnative to reach the real one</text><rect class="bl" x="400" y="120" width="340" height="56" rx="8"/><text x="570.0" y="143.5" text-anchor="middle" class="th">HKLM\SOFTWARE\WOW6432Node</text><text x="570.0" y="162.5" text-anchor="middle" class="ts">use reg.exe /reg:64 or a 64-bit process</text></svg><figcaption>A 32-bit program on 64-bit Windows sees redirected folders and registry keys. Many packaging puzzles come down to this.</figcaption></figure>
@@ -102,7 +102,7 @@ sc.exe qc Spooler</code></pre></div>
 <details><summary>Where do settings for every user of a device live in the registry?</summary><p>Under HKEY_LOCAL_MACHINE, usually HKLM\SOFTWARE\Vendor\App. HKCU holds only the signed-in user’s own settings.</p></details><details><summary>A 32-bit app can’t see a System DSN you created. Why?</summary><p>It was created with the 64-bit ODBC tool. A 32-bit app only sees 32-bit DSNs, which live under WOW6432Node.</p></details><details><summary>What does %SystemRoot%\Sysnative do?</summary><p>From a 32-bit process, it reaches the real 64-bit System32 folder, which would otherwise be redirected to SysWOW64.</p></details>
 </section>
 </article>
-<nav class="pn" aria-label="Lessons"><a href="class-01-windows-installer-and-repackaging.html"><span>Previous</span><b>Lesson 1: Windows Installer and repackaging</b></a><a class="next" href="class-03-installer-types-and-silent-installs.html"><span>Next</span><b>Lesson 3: Installer types and silent installs</b></a></nav>
+<nav class="pn" aria-label="Lessons"><a href="class-01-windows-installer-and-repackaging.html"><span>Previous</span><b>Lesson 1: Windows Installer and repackaging</b></a><a class="next" href="class-03-powershell-for-packagers.html"><span>Next</span><b>Lesson 3: PowerShell for packagers</b></a></nav>
 </main>
 <footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
 <script src="assets/copy.js" defer></script>

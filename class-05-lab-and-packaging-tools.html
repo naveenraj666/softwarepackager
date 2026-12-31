@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson 5: Your lab and packaging tools | Software Packager</title>
+<meta name="claude:search" content="Lesson 5 of 33 in a free application packaging course, Part 1: Foundations. Your lab and packaging tools. Build a Windows 11 test lab with snapshots, and meet the AdminStudio 2026 tools a packager uses every day: Repackager, Tuner and InstallShield Editor. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
+<meta name="description" content="Build a Windows 11 test lab with snapshots, and meet the AdminStudio 2026 tools a packager uses every day: Repackager, Tuner and InstallShield Editor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-05-lab-and-packaging-tools.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lesson 5: Your lab and packaging tools">
+<meta property="og:description" content="Build a Windows 11 test lab with snapshots, and meet the AdminStudio 2026 tools a packager uses every day: Repackager, Tuner and InstallShield Editor.">
+<meta property="og:url" content="https://softwarepackager.com/class-05-lab-and-packaging-tools.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lesson 5: Your lab and packaging tools", "description": "Build a Windows 11 test lab with snapshots, and meet the AdminStudio 2026 tools a packager uses every day: Repackager, Tuner and InstallShield Editor.", "inLanguage": "en", "isPartOf": {"@type": "Course", "name": "Application packaging course", "provider": {"@type": "Organization", "name": "Software Packager", "url": "https://softwarepackager.com/"}}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 1: Foundations · Lesson 5 of 33</p><h1>Your lab and packaging tools</h1><p>Build a Windows 11 test lab with snapshots, and meet the AdminStudio 2026 tools a packager uses every day: Repackager, Tuner and InstallShield Editor.</p><p class="meta">About 22 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>You need two things before you package anything: a machine you can break and reset in a minute, and the tools to look inside and change installers. This lesson sets up both on Windows 11.</p>
+<h2>Hardware and software you need</h2>
+<div class="tbl"><table>
+<tr><th>Item</th><th>What to use</th></tr>
+<tr><td>Host PC</td><td>A 64-bit PC with at least 16 GB of memory and 200 GB of free SSD space, so two virtual machines can run at once</td></tr>
+<tr><td>Hypervisor</td><td>Hyper-V, built into Windows 11 Pro and Enterprise, or the current VMware Workstation Pro</td></tr>
+<tr><td>Packaging machine</td><td>A Windows 11 virtual machine where AdminStudio is installed</td></tr>
+<tr><td>Capture and test machine</td><td>A clean Windows 11 virtual machine with the same edition, language and build as your users' devices</td></tr>
+<tr><td>Packaging suite</td><td>AdminStudio 2026 R3 from Flexera, which includes InstallShield 2026</td></tr>
+<tr><td>Free tools</td><td>Orca from the Windows SDK, Sysinternals PsExec and Process Monitor, 7-Zip, a CMTrace-style log viewer</td></tr>
+</table></div>
+<p>Keep the packaging machine and the capture machine apart. AdminStudio itself changes the registry and file system, so you never capture an application on the machine where AdminStudio is installed.</p>
+
+<h2>Build the capture machine</h2>
+<ol>
+<li>Create the virtual machine and install Windows 11. Use the edition your company deploys, usually Enterprise.</li>
+<li>Install the latest Windows updates, then the runtimes every company device has, such as the Visual C++ redistributables and .NET.</li>
+<li>Turn off anything that changes the machine in the background during a capture: automatic Windows Update, Microsoft Store app updates, OneDrive sign-in, Windows Search indexing and antivirus scheduled scans.</li>
+<li>Copy in your free tools to <code>C:\Tools</code>.</li>
+<li>Shut the machine down and take a snapshot. In Hyper-V this is a checkpoint. Name it <b>Clean base</b>.</li>
+</ol>
+<h3>Pre-installation steps for every capture</h3>
+<ul>
+<li>Start from <b>Clean base</b>, and close every program you don't need.</li>
+<li>Copy the vendor's source files to a local folder, not a network share, so the capture doesn't depend on a path that won't exist later.</li>
+<li>Read the vendor's install notes and the request form (Lesson 6) once more.</li>
+</ul>
+<h3>Post-installation steps</h3>
+<ul>
+<li>Start the app once as an administrator, accept the licence and close it, if the vendor's first-run step must be part of the package.</li>
+<li>Check that the app works, then finish the capture.</li>
+<li>Save the capture project and the log off the virtual machine, then revert.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 760 240" role="img" aria-label="The snapshot cycle"><defs><marker id="m9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m9b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="40" y="40" width="150" height="70" rx="8"/><text x="115.0" y="70.5" text-anchor="middle" class="th">Clean base</text><text x="115.0" y="89.5" text-anchor="middle" class="ts">snapshot</text><rect class="bx" x="230" y="40" width="150" height="70" rx="8"/><text x="305.0" y="80.0" text-anchor="middle" class="th">Copy package in</text><rect class="bx" x="420" y="40" width="150" height="70" rx="8"/><text x="495.0" y="70.5" text-anchor="middle" class="th">Install and test</text><text x="495.0" y="89.5" text-anchor="middle" class="ts">as SYSTEM</text><rect class="bx" x="610" y="40" width="150" height="70" rx="8"/><text x="685.0" y="70.5" text-anchor="middle" class="th">Write down result</text><text x="685.0" y="89.5" text-anchor="middle" class="ts">exit code, log</text><path class="ln" d="M190,75 L230,75" marker-end="url(#m9a)"/><path class="ln" d="M380,75 L420,75" marker-end="url(#m9a)"/><path class="ln" d="M570,75 L610,75" marker-end="url(#m9a)"/><path class="lb" d="M685,110 L685,180 L115,180 L115,112" marker-end="url(#m9b)"/><text x="400" y="205" text-anchor="middle" class="tb th">Revert to Clean base before every test</text></svg><figcaption>Every test starts from the same clean snapshot. A result from a machine that already had something installed proves nothing.</figcaption></figure>
+
+<h2>The user test environment</h2>
+<p>Testing as an administrator hides problems. Create a second Windows 11 machine, or a second snapshot, joined to your domain or Microsoft Entra ID like a real device, with a standard user account that has no admin rights. Every package is tested there before it goes to users. Lesson 23 covers testing in full.</p>
+
+<h2>AdminStudio 2026 R3 in short</h2>
+<p>AdminStudio is Flexera's packaging suite. Its main window, the Application Manager, keeps a catalog of every package, runs tests on it and hands packages to Intune or Configuration Manager. The tools you will open most often are these:</p>
+<figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="The AdminStudio tools and what each one makes"><defs><marker id="m10a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m10b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="20" y="20" width="220" height="80" rx="8"/><text x="130.0" y="46.0" text-anchor="middle" class="tw th">Repackager</text><text x="130.0" y="65.0" text-anchor="middle" class="tw">captures a setup</text><text x="130.0" y="84.0" text-anchor="middle" class="tw">and builds a new MSI</text><rect class="bb" x="270" y="20" width="220" height="80" rx="8"/><text x="380.0" y="46.0" text-anchor="middle" class="tw th">Tuner</text><text x="380.0" y="65.0" text-anchor="middle" class="tw">changes a vendor MSI</text><text x="380.0" y="84.0" text-anchor="middle" class="tw">by writing an MST</text><rect class="bb" x="520" y="20" width="220" height="80" rx="8"/><text x="630.0" y="46.0" text-anchor="middle" class="tw th">InstallShield Editor</text><text x="630.0" y="65.0" text-anchor="middle" class="tw">opens and edits MSI,</text><text x="630.0" y="84.0" text-anchor="middle" class="tw">MST and ISM projects</text><rect class="bx" x="20" y="150" width="220" height="60" rx="8"/><text x="130.0" y="175.5" text-anchor="middle" class="th">vendor EXE or MSI</text><text x="130.0" y="194.5" text-anchor="middle" class="ts">to capture</text><rect class="bx" x="270" y="150" width="220" height="60" rx="8"/><text x="380.0" y="175.5" text-anchor="middle" class="th">vendor MSI</text><text x="380.0" y="194.5" text-anchor="middle" class="ts">left untouched</text><rect class="bx" x="520" y="150" width="220" height="60" rx="8"/><text x="630.0" y="175.5" text-anchor="middle" class="th">any MSI or project</text><text x="630.0" y="194.5" text-anchor="middle" class="ts">to fix or extend</text><path class="lb" d="M130,150 L130,102" marker-end="url(#m10b)"/><path class="lb" d="M380,150 L380,102" marker-end="url(#m10b)"/><path class="lb" d="M630,150 L630,102" marker-end="url(#m10b)"/><text x="380" y="235" text-anchor="middle" class="ts">Application Manager and the Package Feed Module sit around these: they keep your catalog and download vendor installers.</text></svg><figcaption>The three tools you open most. Each takes a different input and gives you a different output.</figcaption></figure>
+<h3>Repackager</h3>
+<p>Repackager watches a vendor setup run and records every file, folder, registry key, shortcut and service it adds or changes. It turns that record into an InstallShield project and then an MSI. Its two main methods are:</p>
+<ul>
+<li><b>Snapshot:</b> Repackager scans the machine before the install and again after it, and keeps the difference. This catches changes made by services and other processes too.</li>
+<li><b>Installation monitoring:</b> Repackager watches the setup's own processes while they run, which is faster but can miss changes made by other processes.</li>
+</ul>
+<p>Lesson 11 walks through a full capture.</p>
+<h3>Tuner</h3>
+<p>Tuner opens a vendor MSI without changing it, lets you set properties, features, shortcuts, files and registry values, and saves all your changes as a transform (MST). It can also record a <b>response transform</b> by running the vendor's own setup screens and saving your answers. Lesson 13 covers transforms.</p>
+<h3>InstallShield Editor</h3>
+<p>InstallShield Editor opens MSI files, transforms and InstallShield projects (ISM) in a set of views grouped by task: Installation Information, Organization, Application Data, System Configuration, Server Configuration, Behavior and Logic, User Interface and Media. It also has a Direct Editor that shows every MSI table, like Orca. Lesson 12 goes through each view.</p>
+<h3>Other parts you will meet</h3>
+<ul>
+<li><b>Package Feed Module:</b> a catalog of thousands of vendor installers with their silent switches, downloads included.</li>
+<li><b>Automated Application Converter:</b> converts packages to MSIX in bulk.</li>
+<li><b>MSIX Editor:</b> opens and changes MSIX packages (Lesson 29).</li>
+</ul>
+<div class="warn"><b>Other tools are fine too</b>Master Packager and Advanced Installer do much of the same work, and Orca is enough to look inside an MSI. This course uses AdminStudio's names, but the ideas are the same in every tool.</div>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>Build your capture machine on Windows 11 and take the <b>Clean base</b> snapshot. Install any app, revert, and check that the app is gone. Then install AdminStudio on a separate packaging machine, open the Application Manager and import one vendor MSI into its catalog.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>Why should you never capture on the machine where AdminStudio is installed?</summary><p>AdminStudio itself changes files and registry keys, and those changes would end up in your capture. Capture on a clean machine and reset it after each one.</p></details><details><summary>What is the difference between Repackager and Tuner?</summary><p>Repackager builds a new MSI from what a setup changes. Tuner leaves a vendor MSI untouched and saves your changes in a transform (MST).</p></details><details><summary>Why do you test with a standard user account?</summary><p>Most users have no admin rights. An app that only works for administrators will fail for them, and an admin test hides that.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="class-04-installer-types-and-silent-installs.html"><span>Previous</span><b>Lesson 4: Installer types and silent installs</b></a><a class="next" href="class-06-evaluating-an-application.html"><span>Next</span><b>Lesson 6: Evaluating an application before you package it</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

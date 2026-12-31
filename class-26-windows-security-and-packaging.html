@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson 26: Windows security and packaging | Software Packager</title>
+<meta name="claude:search" content="Lesson 26 of 33 in a free application packaging course, Part 5: Maintain, secure and fix. Windows security and packaging. The Windows 11 security features that block packages and how to work with them: code signing, Mark of the Web and SmartScreen, App Control for Business and managed installers, Memory Integrity, attack surface reduction rules, and least privilege. With diagrams, a test-lab task and a short quiz. Windows 11, AdminStudio 2026 R3, InstallShield, PSADT v4 and Intune.">
+<meta name="description" content="The Windows 11 security features that block packages and how to work with them: code signing, Mark of the Web and SmartScreen, App Control for Business and managed installers, Memory Integrity, attack surface reduction rules, and least privilege.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/class-26-windows-security-and-packaging.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Lesson 26: Windows security and packaging">
+<meta property="og:description" content="The Windows 11 security features that block packages and how to work with them: code signing, Mark of the Web and SmartScreen, App Control for Business and managed installers, Memory Integrity, attack surface reduction rules, and least privilege.">
+<meta property="og:url" content="https://softwarepackager.com/class-26-windows-security-and-packaging.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lesson 26: Windows security and packaging", "description": "The Windows 11 security features that block packages and how to work with them: code signing, Mark of the Web and SmartScreen, App Control for Business and managed installers, Memory Integrity, attack surface reduction rules, and least privilege.", "inLanguage": "en", "isPartOf": {"@type": "Course", "name": "Application packaging course", "provider": {"@type": "Organization", "name": "Software Packager", "url": "https://softwarepackager.com/"}}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 5: Maintain, secure and fix · Lesson 26 of 33</p><h1>Windows security and packaging</h1><p>The Windows 11 security features that block packages and how to work with them: code signing, Mark of the Web and SmartScreen, App Control for Business and managed installers, Memory Integrity, attack surface reduction rules, and least privilege.</p><p class="meta">About 30 minutes to read</p></div>
+<main class="w"><article class="prose">
+<p>Windows 11 blocks far more than older versions did. A package that installed cleanly a year ago can fail today because a security feature was switched on. Knowing these features lets you tell a packaging bug from a security block in minutes, and build packages that pass.</p>
+<figure class="fig"><svg viewBox="0 0 760 320" role="img" aria-label="The checks a package can meet on Windows 11"><defs><marker id="m57a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m57b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bk" x="20" y="20" width="140" height="48" rx="8"/><text x="90.0" y="49.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Download</text><rect class="bl" x="175" y="20" width="290" height="48" rx="8"/><text x="320.0" y="49.0" text-anchor="middle" class="th" style="font-size:13px">Mark of the Web, SmartScreen</text><rect class="bx" x="480" y="20" width="260" height="48" rx="8"/><text x="610.0" y="49.0" text-anchor="middle" class="th" style="font-size:13px">unblock sources, sign your files</text><rect class="bk" x="20" y="78" width="140" height="48" rx="8"/><text x="90.0" y="107.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Run</text><rect class="bb" x="175" y="78" width="290" height="48" rx="8"/><text x="320.0" y="107.0" text-anchor="middle" class="tw th" style="font-size:13px">App Control for Business, AppLocker</text><rect class="bx" x="480" y="78" width="260" height="48" rx="8"/><text x="610.0" y="107.0" text-anchor="middle" class="th" style="font-size:13px">managed installer, signed code</text><rect class="bk" x="20" y="136" width="140" height="48" rx="8"/><text x="90.0" y="165.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Driver load</text><rect class="bl" x="175" y="136" width="290" height="48" rx="8"/><text x="320.0" y="165.0" text-anchor="middle" class="th" style="font-size:13px">Memory Integrity, driver blocklist</text><rect class="bx" x="480" y="136" width="260" height="48" rx="8"/><text x="610.0" y="165.0" text-anchor="middle" class="th" style="font-size:13px">compatible, signed drivers</text><rect class="bk" x="20" y="194" width="140" height="48" rx="8"/><text x="90.0" y="223.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Behaviour</text><rect class="bb" x="175" y="194" width="290" height="48" rx="8"/><text x="320.0" y="223.0" text-anchor="middle" class="tw th" style="font-size:13px">Defender attack surface reduction</text><rect class="bx" x="480" y="194" width="260" height="48" rx="8"/><text x="610.0" y="223.0" text-anchor="middle" class="th" style="font-size:13px">know which rules are on</text><rect class="bk" x="20" y="252" width="140" height="48" rx="8"/><text x="90.0" y="281.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Rights</text><rect class="bl" x="175" y="252" width="290" height="48" rx="8"/><text x="320.0" y="281.0" text-anchor="middle" class="th" style="font-size:13px">standard users, elevation tools</text><rect class="bx" x="480" y="252" width="260" height="48" rx="8"/><text x="610.0" y="281.0" text-anchor="middle" class="th" style="font-size:13px">no admin rights needed to run</text></svg><figcaption>Each layer can stop an install that worked last year. Find out which ones your company uses before you test.</figcaption></figure>
+<h2>Mark of the Web and SmartScreen</h2>
+<p>Files downloaded from the internet get a hidden <code>Zone.Identifier</code> stream, called the Mark of the Web. Windows then shows SmartScreen or "Open File" warnings for them, and Office opens macros in such files in protected mode. A silent install can hang on a warning nobody sees.</p>
+<div class="code"><pre><code>Get-ChildItem &#x27;C:\Packages\Northwind_Writer_2.1.0&#x27; -Recurse | Unblock-File</code></pre></div>
+<p>Run this on your source folder after downloading vendor files, before you test or wrap them.</p>
+<h2>Code signing</h2>
+<figure class="fig"><svg viewBox="0 0 760 220" role="img" aria-label="Signing proves who made a file and that it is unchanged"><defs><marker id="m58a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m58b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="200" height="90" rx="8"/><text x="120.0" y="80.5" text-anchor="middle" class="th">your file</text><text x="120.0" y="99.5" text-anchor="middle" class="ts">.msi .exe .ps1 .msix</text><rect class="bb" x="280" y="40" width="200" height="90" rx="8"/><text x="380.0" y="71.0" text-anchor="middle" class="tw th">signtool</text><text x="380.0" y="90.0" text-anchor="middle" class="tw">certificate +</text><text x="380.0" y="109.0" text-anchor="middle" class="tw">timestamp server</text><rect class="bk" x="540" y="40" width="200" height="90" rx="8"/><text x="640.0" y="71.0" text-anchor="middle" class="tw th">signed file</text><text x="640.0" y="90.0" text-anchor="middle" class="tw">publisher shown,</text><text x="640.0" y="109.0" text-anchor="middle" class="tw">trusted by policy</text><path class="ln" d="M220,85 L280,85" marker-end="url(#m58a)"/><path class="ln" d="M480,85 L540,85" marker-end="url(#m58a)"/><text x="380" y="180" text-anchor="middle" class="ts">Always add a timestamp, so the signature stays valid after the certificate expires.</text></svg><figcaption>Sign everything you create: PowerShell scripts, wrapper EXEs, your own MSIs and every MSIX.</figcaption></figure>
+<div class="code"><pre><code>signtool sign /fd SHA256 /tr http://timestamp.example.com /td SHA256 /sha1 THUMBPRINT &quot;C:\Pkg\NorthwindTools.msi&quot;
+signtool verify /pa /v &quot;C:\Pkg\NorthwindTools.msi&quot;</code></pre></div>
+<p>Use your company's code signing certificate and its timestamp server address. For PowerShell, <code>Set-AuthenticodeSignature</code> signs a script, and an execution policy of AllSigned then only runs signed scripts. Keep signing keys in the certificate store or a hardware or cloud key service, never as a .pfx next to the package.</p>
+<h2>App Control for Business (formerly WDAC)</h2>
+<p>App Control for Business decides which code may run at all. Under a strict policy, an unknown EXE or DLL is blocked even for administrators. Intune configures it under <b>Endpoint security &gt; App Control for Business</b>.</p>
+<ul>
+<li><b>Managed installer:</b> Intune can mark the Intune Management Extension as a managed installer. Files it installs are tagged and allowed by policies with that option on, so apps deployed through Intune run without a rule of their own. Apps installed by hand are not tagged.</li>
+<li><b>Signer rules:</b> code signed by an allowed publisher runs. Signing your own tools fits this well.</li>
+<li><b>Audit mode</b> logs what would be blocked without blocking it. Check the <code>Microsoft-Windows-CodeIntegrity/Operational</code> log in Event Viewer during testing.</li>
+</ul>
+<p>AppLocker is the older allow-list feature and is still found in many companies. Its events are under <code>Microsoft-Windows-AppLocker</code>.</p>
+<h2>Memory Integrity and the driver blocklist</h2>
+<p>Memory Integrity (also called hypervisor-protected code integrity, HVCI) only loads kernel drivers that are compatible with it. Windows 11 also blocks drivers on Microsoft's vulnerable driver blocklist. An incompatible driver fails to load, and the device may show a Code 39 error or a Windows Security notice. The fix is a compatible driver from the vendor; turning Memory Integrity off weakens every device it is turned off on (Lesson 25).</p>
+<h2>Attack surface reduction rules</h2>
+<p>Microsoft Defender's attack surface reduction (ASR) rules block risky behaviour. Some affect packaging:</p>
+<ul>
+<li>"Block executable files from running unless they meet a prevalence, age, or trusted list criterion" can block a new, rarely seen vendor EXE.</li>
+<li>"Block process creations originating from PSExec and WMI commands" stops <code>psexec -s</code> testing on managed devices. Test on your lab VM instead.</li>
+<li>"Block Office applications from creating child processes" can break Office add-ins that start helper programs.</li>
+</ul>
+<p>Blocks appear in the <code>Microsoft-Windows-Windows Defender/Operational</code> log. Ask your security team for an exclusion only with the exact file and rule.</p>
+<h2>Least privilege</h2>
+<p>Users don't have admin rights, so an app must run without them. If it really needs elevation for one task, tools such as Intune Endpoint Privilege Management can elevate just that file. Never solve it by adding users to the Administrators group.</p>
+<h2>A security checklist for every package</h2>
+<ol>
+<li>Unblock the source files.</li>
+<li>Sign every script and file you create.</li>
+<li>Test on a device with your company's App Control, ASR and Memory Integrity settings.</li>
+<li>Check the Code Integrity, AppLocker and Defender logs when something fails silently.</li>
+<li>Launch the app as a standard user.</li>
+</ol>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Test-lab task</h2>
+<p>On your lab VM, download a small vendor installer, look at its Mark of the Web with <code>Get-Content .\setup.exe -Stream Zone.Identifier</code>, then remove it with <code>Unblock-File</code>. Create a self-signed code signing certificate in your lab, sign a PowerShell script with <code>Set-AuthenticodeSignature</code>, and check it with <code>Get-AuthenticodeSignature</code>.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>A silent install hangs only on files downloaded from the internet. What do you check?</summary><p>The Mark of the Web. Run Unblock-File on the source folder.</p></details><details><summary>What is a managed installer in App Control for Business?</summary><p>A trusted installer, such as the Intune Management Extension, whose installed files are tagged and allowed to run.</p></details><details><summary>Why add a timestamp when signing?</summary><p>So the signature stays valid after the signing certificate expires.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="class-25-drivers-and-certificates.html"><span>Previous</span><b>Lesson 25: Drivers and certificates</b></a><a class="next" href="class-27-upgrades-patches-and-uninstalls.html"><span>Next</span><b>Lesson 27: Upgrades, patches and uninstalls</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>
