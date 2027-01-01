@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Real-time packaging issues and fixes | Software Packager</title>
 <meta name="claude:search" content="A list of real application packaging problems, each with the symptom, the cause and the fix. Covers MSI 1603 and 1618, installs that fail only from Intune or as SYSTEM, NSIS and Squirrel installers, registry redirection, FTDI drivers blocked by Memory Integrity, exe4j Java launchers and Session 0. A troubleshooting knowledge base.">
-<meta name="description" content="Real packaging failures with cause and fix: Intune-only failures, 1603, 1618, pending reboots, MSI repair UAC prompts, 0xe0434352 as SYSTEM and WOW6432Node.">
+<meta name="description" content="Real packaging fixes: Intune 0x87D1041C, 1603, 1605, 1612, 1638, pending reboots, MSI repair prompts, SysWOW64, ASR blocks and SYSTEM-only failures.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/real-time-issues.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Real-time application packaging issues and fixes">
-<meta property="og:description" content="Real packaging failures with cause and fix: Intune-only failures, 1603, 1618, pending reboots, MSI repair UAC prompts, 0xe0434352 as SYSTEM and WOW6432Node.">
+<meta property="og:description" content="Real packaging fixes: Intune 0x87D1041C, 1603, 1605, 1612, 1638, pending reboots, MSI repair prompts, SysWOW64, ASR blocks and SYSTEM-only failures.">
 <meta property="og:url" content="https://softwarepackager.com/real-time-issues.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -24,7 +24,7 @@
 </header>
 <div class="title w"><h1>Real-time issues</h1><p>Problems packagers meet at work, with the cause and the fix. Open one to read it. Cases marked "Checks to try" have more than one possible cause, so they list the checks in order.</p></div>
 <main class="w">
-<nav class="toc" aria-label="On this page"><a href="#general">The common ones</a><a href="#system">Only fails as SYSTEM</a><a href="#registry">Registry</a><a href="#repair">MSI repair</a><a href="#drivers">Drivers</a></nav>
+<nav class="toc" aria-label="On this page"><a href="#general">The common ones</a><a href="#intune">Intune results</a><a href="#system">Only fails as SYSTEM</a><a href="#registry">Registry</a><a href="#repair">MSI repair and uninstall</a><a href="#security">Security</a><a href="#drivers">Drivers</a></nav>
 
 <h2 class="sec" id="general">The common ones</h2>
 <details id="intune-only" open><summary><h3>It installs by hand but fails from Intune</h3></summary><div class="fix"><div><p><b>Cause</b>Intune normally runs the install as SYSTEM, not as you. SYSTEM has a different profile, no mapped drives and no visible desktop.</p></div><div><p><b>Fix</b>Open a SYSTEM prompt on your test machine with PsExec: <code>psexec -i -s cmd.exe</code>. Run your exact install command there. Look for user profile paths, network drives and hidden prompts. <a href="class-23-testing-as-system-and-as-a-user.html">Lesson 23</a> covers this in full.</p></div></div></details>
@@ -75,6 +75,70 @@ finally {
 <p><b>The risk</b> These entries are real work Windows still has to do, such as finishing an update or removing a locked file. If they are lost, that work never happens and an app or update can break. Use this only for packaging and testing, or when a reboot truly has to wait, and let the machine restart soon after.</p>
 <p><small>Sources: Microsoft's MoveFileEx documentation (MOVEFILE_DELAY_UNTIL_REBOOT), the MsiSystemRebootPending property reference and PSADT's Get-ADTPendingReboot, checked January 2027.</small></p></div></div></details>
 
+<details id="app-in-use"><summary><h3>Install fails because the app is open</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>The install or upgrade fails with <code>1603</code>, or it finishes but asks for a restart (<code>3010</code>), only on machines where someone is using the app. The MSI log shows files in use, for example <code>Error 1306</code> or a Restart Manager list of processes holding files.</p>
+<p><b>Cause</b>Windows can't replace a file that a running program has open. An MSI then fails or schedules the file for the next restart. Many EXE setups just fail.</p></div><div>
+<p><b>Fix</b> Close the app before the install. PSADT 4.1 asks the signed-in user to close it, with a countdown, even when Intune runs the package as SYSTEM, so ServiceUI isn't needed any more:</p>
+<div class="code"><pre><code>Show-ADTInstallationWelcome -CloseProcesses @{ Name = &#x27;contosocad&#x27;; Description = &#x27;Contoso CAD&#x27; } -AllowDefer -DeferTimes 3 -CloseProcessesCountdown 600 -PersistPrompt</code></pre></div>
+<p><code>Name</code> is the process name without <code>.exe</code>. The user can put it off three times. After that the countdown closes the app. If nobody is signed in, the prompt is skipped and the processes are closed. To keep users from starting the app again during the install, add <code>-BlockExecution</code>. For a long install, tell users in the Company Portal description that the app will close.</p></div></div></details>
+
+<h2 class="sec" id="intune" style="margin-top:72px">Intune results</h2>
+<details id="not-detected"><summary><h3>Intune shows 0x87D1041C: installed, but "not detected"</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>The setup ran and the app is on the device, but Intune reports <code>0x87D1041C</code>, "The application was not detected after installation completed successfully".</p>
+<p><b>Cause</b>The install worked, but the detection rule doesn't match what the setup left behind. The usual reasons: a version that doesn't match (1.2.3 in the rule, 1.2.3.0 on disk), a different ProductCode than the MSI you tested, the wrong registry view or file path for a 32-bit app, or a setup that is still finishing in the background when Intune checks.</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>Open <code>C:\ProgramData\Microsoft\IntuneManagementExtension\Logs\AppWorkload.log</code> in CMTrace and search for the app's ID. It shows which rule ran and what it found.</li>
+<li>For a file or registry rule on a 32-bit app, set "Associated with a 32-bit app on 64-bit clients" to Yes. Otherwise Intune looks in the 64-bit places.</li>
+<li>For an MSI rule, copy the ProductCode from the installed app, not from an older MSI: <code>Get-ADTApplication -Name 'Contoso CAD'</code> shows it.</li>
+<li>Use "Greater than or equal to" for versions, so a later patch doesn't count as missing.</li>
+<li>If the setup starts a second process and returns early, make the script wait for it (<code>Start-ADTProcess -WaitForChildProcesses</code>) so detection runs after the install really ends.</li></ol>
+<p>A custom detection script that matches the PSADT package you deployed. Intune counts it as detected when the script writes anything to output and exits with 0:</p>
+<div class="code"><pre><code>$app = Get-ItemProperty &#x27;HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*&#x27;,
+                        &#x27;HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*&#x27; -ErrorAction SilentlyContinue |
+       Where-Object { $_.DisplayName -eq &#x27;Contoso CAD&#x27; } | Select-Object -First 1
+if ($app -and [version]$app.DisplayVersion -ge [version]&#x27;12.4.0&#x27;) { &#x27;Detected&#x27;; exit 0 }
+exit 1</code></pre></div>
+</div></div></details>
+<details id="vcredist-1638"><summary><h3>Visual C++ runtime fails with 1638</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>A Visual C++ Redistributable install, on its own or as a dependency, ends with exit code <code>1638</code>, and Intune shows it as failed.</p>
+<p><b>Cause</b><code>1638</code> means "Another version of this product is already installed". The machine already has the same or a newer Visual C++ 2015-2022 runtime, which is all your app needs. Intune's default return codes don't include 1638, so it treats it as a failure.</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>In the Win32 app, on the Program page, add return code <code>1638</code> with type Success.</li>
+<li>Make the detection rule accept a newer runtime. Check the version in <code>HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64</code>, value <code>Version</code>, with "Greater than or equal to". For the x86 runtime on 64-bit Windows, use the <code>WOW6432Node</code> path, or set "Associated with a 32-bit app" to Yes.</li>
+<li>Inside a PSADT package, treat 1638 as success so the rest of the install carries on:</li></ol>
+<div class="code"><pre><code>Start-ADTProcess -FilePath &quot;$($adtSession.DirFiles)\VC_redist.x64.exe&quot; -ArgumentList &#x27;/install /quiet /norestart&#x27; -SuccessExitCodes 0, 1638 -RebootExitCodes 3010, 1641</code></pre></div>
+</div></div></details>
+<details id="sysnative"><summary><h3>Files land in SysWOW64 instead of System32 when Intune runs the install</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>Run by hand, a script copies a file to <code>C:\Windows\System32</code> or runs a tool from there. From Intune the file ends up in <code>C:\Windows\SysWOW64</code>, or the tool isn't found, for example <code>pnputil.exe</code> or <code>manage-bde.exe</code>.</p>
+<p><b>Cause</b>On 64-bit Windows the Intune Management Extension is a 32-bit program (it lives in <code>Program Files (x86)</code>), and the install command inherits that. Windows sends a 32-bit process that asks for <code>System32</code> to <code>SysWOW64</code> instead, and some 64-bit-only tools aren't there at all.</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>From a 32-bit process, <code>%WinDir%\Sysnative</code> points to the real 64-bit System32. Use it in the install command to start 64-bit PowerShell:
+<code>%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File .\install.ps1</code></li>
+<li>Sysnative only exists for 32-bit processes, so in a script choose the path at run time:</li></ol>
+<div class="code"><pre><code>$sys32 = if ([Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess) { &quot;$env:WinDir\Sysnative&quot; } else { &quot;$env:WinDir\System32&quot; }
+Start-ADTProcess -FilePath &quot;$sys32\pnputil.exe&quot; -ArgumentList &quot;/add-driver `&quot;$($adtSession.DirFiles)\driver.inf`&quot; /install&quot;
+Write-ADTLogEntry -Message &quot;64-bit process: $([Environment]::Is64BitProcess)&quot;</code></pre></div>
+<p>Log <code>[Environment]::Is64BitProcess</code> in your package, so the log shows which view it ran in. The same redirection hits the registry, which <a href="#wow6432node">Registry keys land in WOW6432Node</a> covers.</p></div></div></details>
+<details id="install-timeout"><summary><h3>Big install fails in Intune after an hour</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>A large setup, such as a CAD suite, works by hand but fails from Intune at about the same time every try. The IME log shows the install timed out.</p>
+<p><b>Cause</b>Each Win32 app has an "Installation time required" setting. The default is 60 minutes. When the install takes longer, Intune fails it, even if the setup would have finished.</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>Time the install on a slow test machine, then set "Installation time required (mins)" on the Program page with some room to spare. The maximum is 1440 minutes.</li>
+<li>Count the download too. A big .intunewin on a slow link eats into the same wait.</li>
+<li>Split it: move prerequisites (runtimes, drivers, add-ins) into their own Win32 apps and add them as dependencies, so each part stays well inside its limit.</li>
+<li>In PSADT, add your own limit to a setup that can hang, so the package fails cleanly and logs why: <code>Start-ADTProcess -FilePath 'setup.exe' -ArgumentList '/S' -Timeout (New-TimeSpan -Minutes 50)</code>.</li></ol></div></div></details>
+<details id="self-update"><summary><h3>The app updates itself and Intune loses track of it</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>Users end up on a version you never tested, detection stops matching, or Intune installs your older version again and the two fight. Sometimes the built-in updater also asks standard users for admin rights.</p>
+<p><b>Cause</b>Many apps ship their own updater: a service, a scheduled task or an update check at start. It changes the app outside your package.</p></div><div>
+<p><b>Fix</b> Decide who owns updates. If Intune does, turn the updater off in the package and ship new versions yourself, with supersedence. If the vendor's updater does, make detection accept newer versions ("Greater than or equal to") and don't redeploy old ones.</p>
+<p>To turn the updater off, use the vendor's own way first: an install property or switch, a documented policy key, or a setting in an ADMX template. Only remove the updater's task or service when the vendor has no setting for it. A PSADT sketch, with the names taken from your own testing:</p>
+<div class="code"><pre><code># Vendor&#x27;s documented policy to turn off automatic updates (names from the vendor&#x27;s admin guide)
+Set-ADTRegistryKey -LiteralPath &#x27;HKLM\SOFTWARE\Policies\Contoso\CAD&#x27; -Name &#x27;AutoUpdate&#x27; -Type &#x27;DWord&#x27; -Value 0
+
+# Only if there is no setting: stop the updater&#x27;s scheduled task
+Get-ScheduledTask -TaskName &#x27;Contoso CAD Updater*&#x27; -ErrorAction SilentlyContinue | Disable-ScheduledTask</code></pre></div>
+<p>Check after a week on a pilot device that the version hasn't moved.</p></div></div></details>
+
 <h2 class="sec" id="system" style="margin-top:72px">Only fails as SYSTEM</h2>
 <details id="squirrel-system"><summary><h3>App crashes with 0xe0434352 after a SYSTEM install</h3></summary><div class="fix"><div>
 <p><b>Symptom</b>A setup installs to <code>%LocalAppData%</code> and starts the app at the end. From Intune it crashes. Event Viewer shows Application Error 1000 with exception code <code>0xe0434352</code> in KERNELBASE.dll, next to a .NET Runtime event 1026.</p>
@@ -114,6 +178,16 @@ finally {
 <li>Install any missing Visual C++ runtimes the DLL needs. A DLL that can't load its runtime fails in the same place.</li>
 <li>Tools such as ServiceUI can push a window to the user's desktop, but they need a signed-in user and break unattended installs. Use them only as a last resort.</li></ol></div></div></details>
 
+<details id="per-user-installer"><summary><h3>Installed as SYSTEM, but users don't see the app</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>Intune reports success, yet users have no shortcut and the app isn't in their Start menu. On disk it's under <code>C:\Windows\System32\config\systemprofile\AppData</code>, or Intune fails detection because it looks under a user's AppData.</p>
+<p><b>Cause</b>The installer is a per-user one. It installs into the profile of whoever runs it, and from Intune that is SYSTEM. Many apps offer two downloads: a per-user setup for home users and a machine-wide installer, often an MSI, for IT departments. Squirrel-based apps are the same case; <a href="#squirrel-system">App crashes with 0xe0434352</a> covers them.</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>Get the vendor's machine-wide installer. Look for words like "MSI for IT admins", "all users" or "enterprise" on the download page.</li>
+<li>If only the per-user setup exists, deploy it with Install behavior set to User, and detect it under the user's <code>HKCU</code> or <code>%LocalAppData%</code>.</li>
+<li>For an MSI that can do both, force a machine install with <code>ALLUSERS=1</code>, and check that <code>MSIINSTALLPERUSER</code> isn't set:</li></ol>
+<div class="code"><pre><code>Start-ADTMsiProcess -Action &#x27;Install&#x27; -FilePath &#x27;ContosoChat.msi&#x27; -AdditionalArgumentList &#x27;ALLUSERS=1&#x27;</code></pre></div>
+</div></div></details>
+
 <h2 class="sec" id="registry" style="margin-top:72px">Registry</h2>
 <details id="wow6432node"><summary><h3>Registry keys land in WOW6432Node</h3></summary><div class="fix"><div><p><b>Cause</b>A 32-bit process wrote the keys, so 64-bit Windows redirected them.</p></div><div><p><b>Fix</b>Start 64-bit PowerShell from the 32-bit process: <code>%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe</code>. In your detection rule, check the same registry view that you wrote to. In PSADT v4, <code>Set-ADTRegistryKey</code> has <code>-Wow6432Node</code> when you want the 32-bit view on purpose.</p></div></div></details>
 <details id="double-wow6432node"><summary><h3>Keys land in WOW6432Node\WOW6432Node after a .reg import</h3></summary><div class="fix"><div>
@@ -126,7 +200,7 @@ finally {
 <div class="code"><pre><code>reg.exe import &quot;app_fixed.reg&quot; /reg:32</code></pre></div>
 <p>A third option is to put the values in an MSI component, without <code>WOW6432Node</code> in the path; a 32-bit component is redirected correctly by Windows Installer. Afterwards, check the key in <code>regedit</code> at the exact path the app reads.</p></div></div></details>
 
-<h2 class="sec" id="repair" style="margin-top:72px">MSI repair</h2>
+<h2 class="sec" id="repair" style="margin-top:72px">MSI repair and uninstall</h2>
 <details id="msi-repair-uac"><summary><h3>MSI repair asks standard users for an admin password (or fails with 1730)</h3></summary><div class="fix"><div>
 <p><b>Symptom</b>A standard user opens an app, or signs in for the first time, and gets a UAC prompt for an admin account. When the repair runs with no window, it fails instead, for example with <code>Error 1730</code>. It happens where Windows Installer repairs an app in the background: <code>msiexec /fu</code>, Active Setup, advertised shortcuts and first-run installs of per-user parts. Microsoft names AutoCAD and Office Professional Plus 2010 among the apps hit.</p>
 <p><b>Cause</b>Microsoft tightened MSI repair to close a Windows Installer security hole, <code>CVE-2025-50173</code>. It started with the September 2024 security update and was enforced in the August 2025 update, so a repair now needs admin rights. Later updates narrowed it. Since September 2025 the prompt only appears when the MSI has an elevated custom action, and since the updates of October 28, 2025 only when such an action actually runs during the repair.</p></div><div>
@@ -175,6 +249,40 @@ Write-ADTLogEntry -Message &quot;Added $productCode to $listKey&quot;</code></pr
 <div class="code"><pre><code>msiexec /fu &quot;{6C1F3A2E-4B7D-4E10-9A53-2F8C1D0B7E45}&quot; /l*v &quot;%TEMP%\repair.log&quot;</code></pre></div>
 <p>Before the change you get a UAC prompt. After it, the repair finishes with no prompt, the log ends with <code>MainEngineThread is returning 0</code>, and the Application event log shows MsiInstaller event 1035 with <code>Reconfiguration success or error status: 0</code>. Check it on each Windows build you support, since the key name differs.</p>
 <p><small>Source: Microsoft support article 5067315, "Unexpected UAC prompts when running MSI repair operations after installing the August 2025 Windows security update", checked January 2027. Microsoft lists no Group Policy setting for the allow list, so deploy it with a package, a platform script or a remediation.</small></p></div></div></details>
+
+<details id="err-1612"><summary><h3>Repair or uninstall fails with 1612</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>A repair, patch or uninstall fails with <code>1612</code>, "The installation source for this product is not available", or Windows asks for the original MSI.</p>
+<p><b>Cause</b>Windows keeps a copy of each installed MSI in <code>C:\Windows\Installer</code> under a random name. If that copy was deleted, for example by a disk clean-up tool or a script that emptied the folder, and the original source path is gone too, Windows Installer has nothing to work from.</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>Find the exact MSI that was installed, same version and same ProductCode, in your package store or the old .intunewin content.</li>
+<li>Run the uninstall or repair from that file, so Windows can use it as the source and cache it again:</li></ol>
+<div class="code"><pre><code># Uninstall using the original MSI as the source
+Start-ADTMsiProcess -Action &#x27;Uninstall&#x27; -FilePath &quot;$($adtSession.DirFiles)\ContosoCAD_12.4.0.msi&quot;
+
+# Or repair from the original MSI first, which writes a fresh copy to the cache
+Start-ADTMsiProcess -Action &#x27;Repair&#x27; -FilePath &quot;$($adtSession.DirFiles)\ContosoCAD_12.4.0.msi&quot; -RepairFromSource</code></pre></div>
+<ol start="3"><li>If the original MSI can't be found, Microsoft's Program Install and Uninstall troubleshooter can remove the broken registration. Use it only as a last step, then install the new version.</li>
+<li>Never clean <code>C:\Windows\Installer</code> by hand, and keep every MSI version you've deployed.</li></ol></div></div></details>
+<details id="err-1605"><summary><h3>Uninstall fails with 1605 after an upgrade</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>The uninstall command in Intune, for example <code>msiexec /x {OLD-PRODUCT-CODE} /qn</code>, returns <code>1605</code>, "This action is only valid for products that are currently installed".</p>
+<p><b>Cause</b>A major upgrade installs the app with a new ProductCode and removes the old one. The uninstall command still names the old code, which no longer exists on the device. It can also happen when the user or the app's own updater already upgraded it.</p></div><div>
+<p><b>Fix</b> Don't hard-code the ProductCode in the uninstall. Look up whatever version is installed when the uninstall runs. In the PSADT Uninstall section:</p>
+<div class="code"><pre><code>Uninstall-ADTApplication -Name &#x27;Contoso CAD&#x27; -NameMatch &#x27;Exact&#x27; -ApplicationType &#x27;MSI&#x27;</code></pre></div>
+<p>It finds the app by its display name and uses its current ProductCode. Set the Intune uninstall command to the PSADT uninstall (<code>Invoke-AppDeployToolkit.exe -DeploymentType Uninstall</code>), and add 1605 as a Success return code only if "already gone" really counts as done for you.</p></div></div></details>
+
+<h2 class="sec" id="security" style="margin-top:72px">Security</h2>
+<details id="asr-block"><summary><h3>Defender attack surface reduction rules block the setup</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>The install fails or part of it doesn't run, with no clear error from the setup. The user may see a "Your IT administrator has blocked this" notification. It works on a test machine without the security policy.</p>
+<p><b>Cause</b>An attack surface reduction (ASR) rule in Microsoft Defender stopped a step. Rules that often catch installers are "Block executable files from running unless they meet a prevalence, age, or trusted list criterion", "Use advanced protection against ransomware" (both block new files with no reputation yet), "Block process creations originating from PSExec and WMI commands", and "Block use of copied or impersonated system tools".</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>Find the event. Open Event Viewer at Applications and Services Logs, Microsoft, Windows, Windows Defender, Operational. Event <code>1121</code> is a block and <code>1122</code> an audit hit. Each event names the rule's ID and the file path:</li></ol>
+<div class="code"><pre><code>Get-WinEvent -LogName &#x27;Microsoft-Windows-Windows Defender/Operational&#x27; -FilterXPath &#x27;*[System[(EventID=1121 or EventID=1122)]]&#x27; -MaxEvents 20 |
+    Select-Object TimeCreated, Id, Message | Format-List</code></pre></div>
+<ol start="2"><li>Give the security team the rule, the file path and the time. Don't turn the rule off yourself: it belongs to them and protects every device.</li>
+<li>Ask for the narrowest exclusion: a per-rule exclusion ("ASR only per rule exclusions" in the Intune ASR policy) for the exact file, rather than a folder or an exclusion for all rules. For the reputation-based rules, an Allow indicator for the signed file in Microsoft Defender is often better, and Microsoft notes those blocks often clear on their own as the file gains a reputation.</li>
+<li>Remember that Intune unpacks content to a new folder under <code>C:\Windows\IMECache</code> each time, so an exclusion on that path rarely matches. Ask for one on the installed app's path or on the file's certificate instead.</li>
+<li>Test with the rule in Audit mode first: a <code>1122</code> event confirms the rule would have blocked it.</li></ol>
+<p><small>Sources: Microsoft's docs on Win32 apps in Intune (return codes, installation time, detection rules), Win32 app troubleshooting, and attack surface reduction rules, events and exclusions, checked January 2027.</small></p></div></div></details>
 
 <h2 class="sec" id="drivers" style="margin-top:72px">Drivers</h2>
 <details id="driver-prompt"><summary><h3>A driver prompt blocks the silent install</h3></summary><div class="fix"><div><p><b>Cause</b>Windows is asking whether to trust the driver's publisher, and nobody can click the prompt.</p></div><div><p><b>Fix</b>If you trust the vendor, export the certificate from the signed .cat file. Add it to the machine's Trusted Publishers store with <code>certutil -addstore TrustedPublisher vendor.cer</code>, then run <code>pnputil /add-driver driver.inf /install</code>. <a href="class-25-drivers-and-certificates.html">Lesson 25</a> walks through it.</p></div></div></details>
