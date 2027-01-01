@@ -1,0 +1,14 @@
+{
+  "name": "Software Packager",
+  "short_name": "Packager",
+  "description": "Silent switches, PSADT v4 and Intune fixes from a working application packager.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#f2f3f3",
+  "theme_color": "#1d2bd8",
+  "icons": [
+    { "src": "assets/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
