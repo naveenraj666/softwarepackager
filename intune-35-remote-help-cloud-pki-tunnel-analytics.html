@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Remote Help, Cloud PKI, Tunnel and Analytics (Intune lesson 35)</title>
+<meta name="claude:search" content="Intune lesson 35 of 40 in a free Microsoft Intune course, Part 8: Advanced tools, automation and monitoring. Remote Help, Cloud PKI, Microsoft Tunnel and Advanced Analytics. The advanced Intune capabilities that used to be the Intune Suite: helping users on their screen with Remote Help, issuing certificates from Cloud PKI, a VPN for app-protected phones with Microsoft Tunnel, and deeper device insight with Advanced Analytics. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="Intune advanced capabilities: Remote Help sessions, Cloud PKI certificate authorities, Microsoft Tunnel for MAM, and Advanced Analytics with anomaly detection.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-35-remote-help-cloud-pki-tunnel-analytics.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 35: Remote Help, Cloud PKI, Microsoft Tunnel and Advanced Analytics">
+<meta property="og:description" content="Intune advanced capabilities: Remote Help sessions, Cloud PKI certificate authorities, Microsoft Tunnel for MAM, and Advanced Analytics with anomaly detection.">
+<meta property="og:url" content="https://softwarepackager.com/intune-35-remote-help-cloud-pki-tunnel-analytics.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 35: Remote Help, Cloud PKI, Microsoft Tunnel and Advanced Analytics", "description": "The advanced Intune capabilities that used to be the Intune Suite: helping users on their screen with Remote Help, issuing certificates from Cloud PKI, a VPN for app-protected phones with Microsoft Tunnel, and deeper device insight with Advanced Analytics.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 8: Advanced tools, automation and monitoring · Lesson 35 of 40</p><h1>Remote Help, Cloud PKI, Microsoft Tunnel and Advanced Analytics</h1><p>The advanced Intune capabilities that used to be the Intune Suite: helping users on their screen with Remote Help, issuing certificates from Cloud PKI, a VPN for app-protected phones with Microsoft Tunnel, and deeper device insight with Advanced Analytics.</p><p class="meta">About 28 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w"><article class="prose">
+<p>These features were sold as the <b>Intune Suite</b> and are now called Intune's advanced capabilities. Since July 1, 2026 Microsoft includes them in Microsoft 365 E5, and some in E3; other plans buy them as add-ons (<a href="intune-01-what-intune-is.html">Intune lesson 1</a>).</p>
+<h2 id="remote-help">Remote Help</h2>
+<figure class="fig"><svg viewBox="0 0 760 240" role="img" aria-label="A Remote Help session"><defs><marker id="m62a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m62b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="170" height="110" rx="8"/><text x="105.0" y="81.0" text-anchor="middle" class="th" style="font-size:13px">Helper</text><text x="105.0" y="100.0" text-anchor="middle" class="ts" style="font-size:13px">starts a session</text><text x="105.0" y="119.0" text-anchor="middle" class="ts" style="font-size:13px">in Intune or the app</text><path class="ln" d="M190,95 L205,95" marker-end="url(#m62a)"/><rect class="bx" x="205" y="40" width="170" height="110" rx="8"/><text x="290.0" y="81.0" text-anchor="middle" class="th" style="font-size:13px">Code</text><text x="290.0" y="100.0" text-anchor="middle" class="ts" style="font-size:13px">user enters</text><text x="290.0" y="119.0" text-anchor="middle" class="ts" style="font-size:13px">a security code</text><path class="ln" d="M375,95 L390,95" marker-end="url(#m62a)"/><rect class="bw" x="390" y="40" width="170" height="110" rx="8"/><text x="475.0" y="81.0" text-anchor="middle" class="th" style="font-size:13px">Checks</text><text x="475.0" y="100.0" text-anchor="middle" class="ts" style="font-size:13px">both signed in,</text><text x="475.0" y="119.0" text-anchor="middle" class="ts" style="font-size:13px">roles, compliance</text><path class="ln" d="M560,95 L575,95" marker-end="url(#m62a)"/><rect class="bb" x="575" y="40" width="170" height="110" rx="8"/><text x="660.0" y="81.0" text-anchor="middle" class="tw th" style="font-size:13px">Session</text><text x="660.0" y="100.0" text-anchor="middle" class="tw" style="font-size:13px">view only or</text><text x="660.0" y="119.0" text-anchor="middle" class="tw" style="font-size:13px">full control</text><text x="380" y="200" text-anchor="middle" class="ts">Both people sign in with their work accounts, so you always know who helped whom, and it’s logged.</text></svg><figcaption>Remote Help checks identity and permissions on both sides before the screen is shared.</figcaption></figure>
+<p><b>Remote Help</b> lets a help-desk person see or control a user's screen, with both signed in to Entra ID.</p>
+<ol>
+<li>Turn it on: <b>Tenant administration &gt; Remote Help &gt; Settings</b>, set Remote Help to Enabled, and choose whether unenrolled devices may be helped.</li>
+<li>Deploy the <b>Remote Help app</b> to helpers and users (it's a download you can package as a Win32 app, and it's available for macOS; Android support covers some dedicated devices such as Samsung and Zebra).</li>
+<li>Give helpers a role with the Remote Help permissions: take full control, view screen, elevation (see the UAC prompt), and unattended control where supported.</li>
+<li>A session: the helper starts it from the device in Intune or from the app, the user enters the code, accepts, and the session starts as <b>view only</b> or <b>full control</b>.</li>
+<li>Sessions are listed under <b>Tenant administration &gt; Remote Help &gt; Monitor</b>.</li>
+</ol>
+<p>Conditional Access can require compliant devices for Remote Help sessions, so an unmanaged laptop can't be used to help.</p>
+<h2 id="cloud-pki">Cloud PKI</h2>
+<figure class="fig"><svg viewBox="0 0 760 260" role="img" aria-label="Cloud PKI: certificates without servers"><defs><marker id="m63a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m63b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bk" x="20" y="90" width="180" height="80" rx="8"/><text x="110.0" y="125.5" text-anchor="middle" class="tw th">Root CA</text><text x="110.0" y="144.5" text-anchor="middle" class="tw">in Microsoft cloud</text><rect class="bb" x="250" y="90" width="180" height="80" rx="8"/><text x="340.0" y="125.5" text-anchor="middle" class="tw th">Issuing CA</text><text x="340.0" y="144.5" text-anchor="middle" class="tw">in Microsoft cloud</text><rect class="bl" x="480" y="30" width="260" height="70" rx="8"/><text x="610.0" y="60.5" text-anchor="middle" class="th" style="font-size:12.5px">Trusted certificate profile</text><text x="610.0" y="79.5" text-anchor="middle" class="ts" style="font-size:12.5px">puts the root on devices</text><rect class="bl" x="480" y="150" width="260" height="70" rx="8"/><text x="610.0" y="180.5" text-anchor="middle" class="th" style="font-size:12.5px">SCEP profile</text><text x="610.0" y="199.5" text-anchor="middle" class="ts" style="font-size:12.5px">each device gets its own cert</text><path class="ln" d="M200,130 L250,130" marker-end="url(#m63a)"/><path class="ln" d="M430,115 L480,65" marker-end="url(#m63a)"/><path class="ln" d="M430,145 L480,185" marker-end="url(#m63a)"/></svg><figcaption>Certificates for Wi-Fi, VPN and other sign-ins, with no certificate servers or connectors to run.</figcaption></figure>
+<p>Many Wi-Fi and VPN setups need a certificate on each device. Traditionally that meant running certificate servers (AD CS) and the Intune certificate connector. <b>Microsoft Cloud PKI</b> runs the certificate authorities in Microsoft's cloud.</p>
+<ol>
+<li><b>Tenant administration &gt; Cloud PKI &gt; Create</b> a root CA, then an issuing CA under it. (Or "bring your own CA": an issuing CA in the cloud anchored to your existing private root.)</li>
+<li>Download the root and issuing CA certificates and deploy them with <b>trusted certificate</b> profiles.</li>
+<li>Create a <b>SCEP certificate</b> profile using the issuing CA's SCEP URI. Each device or user then gets its own certificate automatically.</li>
+<li>Use the certificate in your Wi-Fi or VPN profile.</li>
+<li>Monitor: each CA shows the certificates it issued, their expiry, and revocations. Revoke a certificate when a device is lost.</li>
+</ol>
+<h2 id="microsoft-tunnel-for-mam">Microsoft Tunnel for MAM</h2>
+<p><b>Microsoft Tunnel</b> is a VPN gateway you run on a Linux server (in a container) that connects mobile apps to company resources on-premises. <b>Tunnel for MAM</b> extends it to phones that aren't enrolled: only app-protected apps, such as Microsoft Edge and line-of-business apps with the SDK, get through.</p>
+<ol>
+<li>Prepare a Linux server with Docker or Podman, reachable from the internet on the chosen port, with a TLS certificate.</li>
+<li>In Intune, create a <b>server configuration</b> (IP ranges, DNS, split tunnelling) and a <b>site</b> (public address), then install the Tunnel Gateway on the server with the installation script.</li>
+<li>For MAM: deploy Microsoft Defender (which includes the Tunnel client) as a managed app, and an app configuration policy that turns on Tunnel for MAM for the chosen apps.</li>
+<li>Monitor servers under <b>Tenant administration &gt; Microsoft Tunnel Gateway &gt; Health status</b>: CPU, memory, certificate expiry, connected users.</li>
+</ol>
+<h2 id="advanced-analytics">Advanced Analytics</h2>
+<p>Advanced Analytics builds on Endpoint analytics (<a href="intune-40-reports-analytics-and-service-health.html">Intune lesson 40</a>):</p>
+<ul>
+<li><b>Anomaly detection:</b> spots unusual patterns, such as many devices crashing after an app or driver update, and shows which devices share the cause.</li>
+<li><b>Device timeline:</b> a history of events on one device (crashes, restarts, logons) to help troubleshooting.</li>
+<li><b>Battery health</b> and <b>resource performance</b> scores, to find devices that need replacing.</li>
+<li><b>Device query:</b> ask a device a live question in KQL (<a href="intune-36-remote-actions-device-query-and-diagnostics.html">Intune lesson 36</a>).</li>
+</ul>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>If the capabilities are licensed in your lab: turn on Remote Help, install the app on two VMs, and start a view-only session between two test users. Create a Cloud PKI root and issuing CA, deploy the trusted certificates and a SCEP profile to your VM, and find the issued certificate in the VM's certificate store (certlm.msc or certmgr.msc).</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>What makes Remote Help safer than a generic remote control tool?</summary><p>Both people sign in with Entra ID, permissions come from Intune roles, Conditional Access can apply, and sessions are logged.</p></details><details><summary>What does Cloud PKI remove the need for?</summary><p>Running your own certificate authority servers and the Intune certificate connector.</p></details><details><summary>What can pass through Microsoft Tunnel for MAM on an unenrolled phone?</summary><p>Only app-protected apps, such as Microsoft Edge and SDK-enabled apps.</p></details><details><summary>What does anomaly detection in Advanced Analytics find?</summary><p>Unusual patterns, such as many devices crashing after an update, and the factor they share.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-34-windows-365-cloud-pc.html"><span>Previous</span><b>Intune lesson 34: Windows 365 Cloud PCs</b></a><a class="nx" href="intune-36-remote-actions-device-query-and-diagnostics.html"><span>Next</span><b>Intune lesson 36: Remote actions, device query and diagnostics</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

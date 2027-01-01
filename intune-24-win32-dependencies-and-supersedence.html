@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dependencies, supersedence and app updates (Intune lesson 24)</title>
+<meta name="claude:search" content="Intune lesson 24 of 40 in a free Microsoft Intune course, Part 5: Win32 apps in depth. Dependencies, supersedence and app updates. Install what an app needs first, replace old versions cleanly, and update apps that users installed themselves: dependencies, supersedence, &quot;uninstall previous version&quot;, auto-update and the relationship viewer. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="Win32 dependencies and supersedence in Intune: limits, automatic install, uninstall previous version, auto-update for available apps and relationship viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-24-win32-dependencies-and-supersedence.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 24: Dependencies, supersedence and app updates">
+<meta property="og:description" content="Win32 dependencies and supersedence in Intune: limits, automatic install, uninstall previous version, auto-update for available apps and relationship viewer.">
+<meta property="og:url" content="https://softwarepackager.com/intune-24-win32-dependencies-and-supersedence.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 24: Dependencies, supersedence and app updates", "description": "Install what an app needs first, replace old versions cleanly, and update apps that users installed themselves: dependencies, supersedence, \"uninstall previous version\", auto-update and the relationship viewer.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 5: Win32 apps in depth · Lesson 24 of 40</p><h1>Dependencies, supersedence and app updates</h1><p>Install what an app needs first, replace old versions cleanly, and update apps that users installed themselves: dependencies, supersedence, &quot;uninstall previous version&quot;, auto-update and the relationship viewer.</p><p class="meta">About 25 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w"><article class="prose">
+<h2 id="dependencies">Dependencies</h2>
+<figure class="fig"><svg viewBox="0 0 760 240" role="img" aria-label="A dependency chain"><defs><marker id="m45a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m45b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="20" y="70" width="200" height="80" rx="8"/><text x="120.0" y="105.5" text-anchor="middle" class="tw th">Contoso CAD 2026</text><text x="120.0" y="124.5" text-anchor="middle" class="tw">(assigned)</text><rect class="bl" x="280" y="20" width="200" height="70" rx="8"/><text x="380.0" y="50.5" text-anchor="middle" class="th">VC++ 2015-2022</text><text x="380.0" y="69.5" text-anchor="middle" class="ts">runtime</text><rect class="bl" x="280" y="130" width="200" height="70" rx="8"/><text x="380.0" y="160.5" text-anchor="middle" class="th">.NET Desktop</text><text x="380.0" y="179.5" text-anchor="middle" class="ts">Runtime 8</text><rect class="bw" x="540" y="70" width="200" height="80" rx="8"/><text x="640.0" y="105.5" text-anchor="middle" class="th">Automatically install</text><text x="640.0" y="124.5" text-anchor="middle" class="ts">= Yes</text><path class="ln" d="M220,100 L280,60" marker-end="url(#m45a)"/><path class="ln" d="M220,120 L280,165" marker-end="url(#m45a)"/><text x="380" y="228" text-anchor="middle" class="ts">Dependencies install first, even if they aren’t assigned to the device.</text></svg><figcaption>Contoso CAD depends on two runtimes. Intune installs them first, then the app.</figcaption></figure>
+<p>A <b>dependency</b> is a Win32 app that must be installed before another one, such as a runtime or a licence client. Add them on the <b>Dependencies</b> page of the app.</p>
+<ul>
+<li>Dependencies must be Win32 apps too.</li>
+<li>Up to <b>100</b> dependencies, counting the app itself and all nested dependencies (a dependency of a dependency).</li>
+<li><b>Automatically install</b> (default Yes): Intune installs the dependency even if it isn't assigned to the device. With No, the dependency must already be there, or the app fails with a dependency error.</li>
+<li>Each dependency keeps its own detection rule, so a runtime already present is simply detected and skipped.</li>
+</ul>
+<p>Good candidates: Visual C++ runtimes, .NET runtimes, Java runtimes, a shared licence client. Keep runtimes as their own small apps, so many apps can depend on the same one.</p>
+<h2 id="supersedence">Supersedence</h2>
+<figure class="fig"><svg viewBox="0 0 760 280" role="img" aria-label="Supersedence: version 5 replaces version 4"><defs><marker id="m46a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m46b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="20" y="90" width="200" height="90" rx="8"/><text x="120.0" y="121.0" text-anchor="middle" class="tw th">Viewer 5.0</text><text x="120.0" y="140.0" text-anchor="middle" class="tw">new app, assigned</text><text x="120.0" y="159.0" text-anchor="middle" class="tw">to the same groups</text><rect class="bx" x="540" y="30" width="200" height="90" rx="8"/><text x="640.0" y="61.0" text-anchor="middle" class="th">Viewer 4.2</text><text x="640.0" y="80.0" text-anchor="middle" class="ts">Uninstall previous</text><text x="640.0" y="99.0" text-anchor="middle" class="ts">version: No</text><rect class="bw" x="540" y="160" width="200" height="90" rx="8"/><text x="640.0" y="191.0" text-anchor="middle" class="th">Old Viewer Pro 3</text><text x="640.0" y="210.0" text-anchor="middle" class="ts">Uninstall previous</text><text x="640.0" y="229.0" text-anchor="middle" class="ts">version: Yes</text><path class="ln" d="M220,120 L540,75" marker-end="url(#m46a)"/><path class="ln" d="M220,150 L540,205" marker-end="url(#m46a)"/><text x="380" y="80" text-anchor="middle" class="ts" style="font-size:12px">in-place upgrade</text><text x="380" y="215" text-anchor="middle" class="ts" style="font-size:12px">different product: remove it</text></svg><figcaption>One new app can supersede several old ones, each with its own &quot;uninstall previous version&quot; choice.</figcaption></figure>
+<p><b>Supersedence</b> says "this app replaces that one". Add it on the <b>Supersedence</b> page of the new app, and for each superseded app choose <b>Uninstall previous version</b>:</p>
+<div class="tbl"><table>
+<tr><th>Choice</th><th>Use it when</th></tr>
+<tr><td>No</td><td>The new installer upgrades the old version in place (most MSI major upgrades, most EXE installers).</td></tr>
+<tr><td>Yes</td><td>The new app is a different product, or the new installer can't remove the old version. Intune runs the old app's uninstall command first.</td></tr>
+</table></div>
+<h3>What happens on devices</h3>
+<div class="tbl"><table>
+<tr><th>Situation</th><th>Required assignment</th><th>Available assignment</th></tr>
+<tr><td>Old version present, uninstall previous = Yes</td><td>Old removed, new installed</td><td>Only the new app shows in Company Portal</td></tr>
+<tr><td>Old version present, uninstall previous = No</td><td>New installed; the installer decides what happens to the old one</td><td>Only the new app shows</td></tr>
+<tr><td>Old version not present</td><td>New installed</td><td>New app shows in Company Portal</td></tr>
+</table></div>
+<ul>
+<li>The new app must be assigned itself. Supersedence doesn't assign it for you.</li>
+<li>If the new app is assigned to a device that has the old one, supersedence happens even if the old app isn't assigned there.</li>
+<li>Limits: Microsoft's documentation allows about 10 related apps in one supersedence chain (it says 10 in one place and 11 in another), and up to 10 apps that supersede any one app.</li>
+<li>Supersedence wins over dependency when they clash, and Intune reports a conflict, for example when an app depends on B and another app supersedes B.</li>
+<li>Creating relationships needs the <b>Relate</b> permission (in Application Manager).</li>
+</ul>
+<h2 id="auto-update-for-available-apps">Auto-update for Available apps</h2>
+<p>Users who installed an app from Company Portal don't get a required update. To update them too:</p>
+<ol>
+<li>Add supersedence from the new app to the old one.</li>
+<li>Assign the new app as <b>Available for enrolled devices</b> to the same group, and tick <b>Auto-update</b> on that assignment.</li>
+<li>Devices with the old app get the new one, usually within 8 to 16 hours, while the user is signed in. Failed auto-updates keep retrying.</li>
+</ol>
+<h2 id="the-relationship-viewer">The relationship viewer</h2>
+<p>Each Win32 app has a <b>relationship viewer</b> that shows its dependencies and superseded apps as a tree. Check it before deleting an app: another app may depend on it.</p>
+<h2 id="a-version-upgrade-step-by-step">A version upgrade, step by step</h2>
+<ol>
+<li>Create the new app (new .intunewin, new detection rule for the new version).</li>
+<li>Add supersedence to the old app, with the right uninstall choice.</li>
+<li>Assign the new app to your test group, then a pilot ring, then everyone. Keep the old app's assignments until all devices have moved.</li>
+<li>When reports show no devices left on the old version, remove the old app's assignments and later the app.</li>
+</ol>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>Create two versions of a test app (even two builds of the same small tool with different version numbers and detection rules). Install the old one on your VM, then create the new one with supersedence (uninstall previous version = No) and assign it as required. Watch the old version disappear from the device and the report. Then add a runtime as a dependency to the new app and open the relationship viewer.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>A dependency isn’t assigned to the device. Does it install?</summary><p>Yes, when Automatically install is set to Yes (the default).</p></details><details><summary>When do you set &quot;Uninstall previous version&quot; to Yes?</summary><p>When the new app is a different product or its installer can’t remove or upgrade the old version.</p></details><details><summary>Does supersedence assign the new app to the old app’s groups?</summary><p>No. The new app must be assigned itself.</p></details><details><summary>How do users who installed from Company Portal get a new version?</summary><p>Assign the new app as Available with Auto-update ticked, with supersedence to the old app.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-23-win32-detection-and-requirements.html"><span>Previous</span><b>Intune lesson 23: Detection and requirement rules in depth</b></a><a class="nx" href="intune-25-win32-assignments-and-delivery.html"><span>Next</span><b>Intune lesson 25: Assignments, notifications and delivery</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

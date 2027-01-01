@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Detection and requirement rules in depth (Intune lesson 23)</title>
+<meta name="claude:search" content="Intune lesson 23 of 40 in a free Microsoft Intune course, Part 5: Win32 apps in depth. Detection and requirement rules in depth. The two rule sets that decide whether Intune installs an app and whether it reports success: requirement rules for &quot;does this app apply here?&quot; and detection rules for &quot;is it installed?&quot;, with every option and working scripts. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="Win32 detection and requirement rules in depth: MSI, file, registry and script detection, 32-bit options, requirement scripts and fixing 0x87D1041C.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-23-win32-detection-and-requirements.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 23: Detection and requirement rules in depth">
+<meta property="og:description" content="Win32 detection and requirement rules in depth: MSI, file, registry and script detection, 32-bit options, requirement scripts and fixing 0x87D1041C.">
+<meta property="og:url" content="https://softwarepackager.com/intune-23-win32-detection-and-requirements.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 23: Detection and requirement rules in depth", "description": "The two rule sets that decide whether Intune installs an app and whether it reports success: requirement rules for \"does this app apply here?\" and detection rules for \"is it installed?\", with every option and working scripts.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 5: Win32 apps in depth · Lesson 23 of 40</p><h1>Detection and requirement rules in depth</h1><p>The two rule sets that decide whether Intune installs an app and whether it reports success: requirement rules for &quot;does this app apply here?&quot; and detection rules for &quot;is it installed?&quot;, with every option and working scripts.</p><p class="meta">About 30 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w"><article class="prose">
+<figure class="fig"><svg viewBox="0 0 760 300" role="img" aria-label="When each rule set runs"><defs><marker id="m43a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m43b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bw" x="20" y="60" width="170" height="110" rx="8"/><text x="105.0" y="101.0" text-anchor="middle" class="th" style="font-size:12.5px">Requirements</text><text x="105.0" y="120.0" text-anchor="middle" class="ts" style="font-size:12.5px">does the app apply</text><text x="105.0" y="139.0" text-anchor="middle" class="ts" style="font-size:12.5px">to this device?</text><path class="ln" d="M190,115 L205,115" marker-end="url(#m43a)"/><rect class="bl" x="205" y="60" width="170" height="110" rx="8"/><text x="290.0" y="101.0" text-anchor="middle" class="th" style="font-size:12.5px">Detection (before)</text><text x="290.0" y="120.0" text-anchor="middle" class="ts" style="font-size:12.5px">already installed?</text><text x="290.0" y="139.0" text-anchor="middle" class="ts" style="font-size:12.5px">then stop, success</text><path class="ln" d="M375,115 L390,115" marker-end="url(#m43a)"/><rect class="bx" x="390" y="60" width="170" height="110" rx="8"/><text x="475.0" y="110.5" text-anchor="middle" class="th" style="font-size:12.5px">Install</text><text x="475.0" y="129.5" text-anchor="middle" class="ts" style="font-size:12.5px">run the command</text><path class="ln" d="M560,115 L575,115" marker-end="url(#m43a)"/><rect class="bl" x="575" y="60" width="170" height="110" rx="8"/><text x="660.0" y="101.0" text-anchor="middle" class="th" style="font-size:12.5px">Detection (after)</text><text x="660.0" y="120.0" text-anchor="middle" class="ts" style="font-size:12.5px">installed now?</text><text x="660.0" y="139.0" text-anchor="middle" class="ts" style="font-size:12.5px">success or failed</text><text x="105" y="210" text-anchor="middle" class="ts" style="font-size:12px">No: &quot;Not applicable&quot;,</text><text x="105" y="228" text-anchor="middle" class="ts" style="font-size:12px">nothing installs</text><text x="655" y="210" text-anchor="middle" class="ts" style="font-size:12px">Not found after install:</text><text x="655" y="228" text-anchor="middle" class="mono th" style="font-size:12.5px">0x87D1041C</text></svg><figcaption>Requirements decide if the app is for this device. Detection decides if it’s there.</figcaption></figure>
+<h2 id="requirement-rules">Requirement rules</h2>
+<p>Requirements decide whether the app is for this device. If one fails, the app shows as <b>Not applicable</b> and nothing installs.</p>
+<ul>
+<li><b>Operating system architecture:</b> x64, arm64 (and x86 where it still matters). Tick only what the installer supports.</li>
+<li><b>Minimum operating system:</b> such as Windows 11 24H2.</li>
+<li><b>Disk space, physical memory, logical processors, CPU speed:</b> for heavy apps.</li>
+<li><b>Additional rules:</b> file, registry or script.</li>
+</ul>
+<p>A requirement script runs like a detection script, but you choose an output data type (String, Date and Time, Integer, Floating point, Version or Boolean), an operator and a value. Example: install only where Microsoft 365 Apps is present, to deploy an Office add-in.</p>
+<div class="code"><pre><code># Requirement script: output the Click-to-Run version, or nothing
+$c2r = Get-ItemProperty &#x27;HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration&#x27; -ErrorAction SilentlyContinue
+if ($c2r.VersionToReport) { Write-Output $c2r.VersionToReport }
+# Rule in Intune: Output data type = Version, Operator = Greater than or equal to, Value = 16.0.0.0</code></pre></div>
+<h2 id="detection-rules">Detection rules</h2>
+<p>Detection proves that this version is installed. Intune runs it before the install (to skip devices that have the app) and after (to decide success). You can add several rules; <b>all</b> must match. If a required app isn't detected later, Intune offers it again within about 24 hours.</p>
+<h3>MSI</h3>
+<ul>
+<li>The MSI <b>ProductCode</b>, filled in automatically when you wrapped an MSI. Only one MSI rule per app.</li>
+<li><b>MSI product version check:</b> Yes adds a version comparison, useful when upgrades keep the same ProductCode.</li>
+<li>A PSADT package that installs an MSI can still use the MSI rule with that MSI's ProductCode.</li>
+</ul>
+<h3>File</h3>
+<ul>
+<li>Path and file or folder name, such as <code>%ProgramFiles%\Contoso\Viewer</code> and <code>viewer.exe</code>.</li>
+<li>Detection method: <b>file or folder exists</b>, does not exist, date modified, date created, <b>string (version)</b>, or size in MB.</li>
+<li><b>String (version) greater than or equal to 4.2.1</b> is the best file rule for an EXE install: it keeps newer versions detected too.</li>
+<li><b>Associated with a 32-bit app on 64-bit clients:</b> Yes makes <code>%ProgramFiles%</code> mean <code>Program Files (x86)</code>. Set it for 32-bit apps.</li>
+</ul>
+<h3>Registry</h3>
+<ul>
+<li>Key path, such as <code>HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{GUID}</code>, and value name. An empty value name checks the key.</li>
+<li>Methods: key exists or doesn't, value exists or doesn't, string comparison, integer comparison, version comparison.</li>
+<li>The same 32-bit option sends the check to <code>WOW6432Node</code>.</li>
+<li>Many packagers write their own marker in a registry key, such as <code>HKLM\SOFTWARE\Contoso\Packages\Viewer_4.2.1</code>, at the end of a successful install. It's reliable, but it only proves the package ran, not that the app still works.</li>
+</ul>
+<h3>Custom detection script</h3>
+<figure class="fig"><svg viewBox="0 0 760 250" role="img" aria-label="What a detection script must do"><defs><marker id="m44a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m44b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="20" y="30" width="220" height="90" rx="8"/><text x="130.0" y="61.0" text-anchor="middle" class="tw th">Installed</text><text x="130.0" y="80.0" text-anchor="middle" class="tw">exit 0 AND</text><text x="130.0" y="99.0" text-anchor="middle" class="tw">write to STDOUT</text><rect class="bx" x="270" y="30" width="220" height="90" rx="8"/><text x="380.0" y="61.0" text-anchor="middle" class="th">Not installed</text><text x="380.0" y="80.0" text-anchor="middle" class="ts">exit 0, no output</text><text x="380.0" y="99.0" text-anchor="middle" class="ts">(or a non-zero exit)</text><rect class="bw" x="520" y="30" width="220" height="90" rx="8"/><text x="630.0" y="61.0" text-anchor="middle" class="th">Also not installed</text><text x="630.0" y="80.0" text-anchor="middle" class="ts">anything written</text><text x="630.0" y="99.0" text-anchor="middle" class="ts">to STDERR</text><text x="380" y="170" text-anchor="middle" class="mono th" style="font-size:14px">Write-Output &quot;Installed&quot;; exit 0</text><text x="380" y="200" text-anchor="middle" class="ts">is the simplest and safest way to report success.</text></svg><figcaption>The three results of a custom detection script.</figcaption></figure>
+<div class="code"><pre><code># Detect Contoso Viewer 4.2.1 or later (64-bit or 32-bit install)
+$paths = &#x27;HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*&#x27;,
+         &#x27;HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*&#x27;
+$app = Get-ItemProperty $paths -ErrorAction SilentlyContinue |
+       Where-Object { $_.DisplayName -like &#x27;Contoso Viewer*&#x27; } | Select-Object -First 1
+if ($app -and [version]$app.DisplayVersion -ge [version]&#x27;4.2.1&#x27;) {
+    Write-Output &quot;Detected $($app.DisplayVersion)&quot;
+    exit 0
+}
+exit 0</code></pre></div>
+<ul>
+<li>Options: <b>Run script as 32-bit process on 64-bit clients</b> (default No) and <b>Enforce script signature check</b> (default No; Yes needs the script signed by a publisher the device trusts).</li>
+<li>Never let errors write to STDERR: use <code>-ErrorAction SilentlyContinue</code>, or the app counts as not installed even when it is.</li>
+<li>Cast versions with <code>[version]</code>; comparing strings makes "10.0" smaller than "9.0".</li>
+</ul>
+<h2 id="fixing-installed-but-not-detected-0x87d1041c">Fixing "installed but not detected" (0x87D1041C)</h2>
+<p>The install returned success, but detection found nothing afterwards. Common causes:</p>
+<ol>
+<li>The 32-bit option is wrong, so Intune looks in the 64-bit location for a 32-bit app, or the other way round.</li>
+<li>The version is written differently than you expect: the file says 4.2.1.1043 while your rule says equals 4.2.1.</li>
+<li>The app installed per user, but detection looks in HKLM or Program Files.</li>
+<li>The script writes an error to STDERR, or writes nothing.</li>
+<li>The installer starts a second process and returns before the files exist. Wait for it in your script (PSADT's <code>Start-ADTProcess</code> waits by default).</li>
+</ol>
+<p>Test detection on a device after a real install, and again after uninstall; it must flip each time.</p>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>For your test app, write three detection rules on paper: a file version rule, a registry rule on the Uninstall key, and the script above adapted to your app. Use the script in Intune. Install, check the app shows Installed, then uninstall by hand and force a sync: after the next detection run the status must change.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>What does Intune report when a requirement rule fails?</summary><p>Not applicable, and nothing installs.</p></details><details><summary>When is a custom detection script treated as &quot;installed&quot;?</summary><p>When it exits with 0 and writes something to STDOUT, with nothing on STDERR.</p></details><details><summary>Detection for a 32-bit app looks in C:\Program Files and fails. What do you change?</summary><p>Set &quot;Associated with a 32-bit app on 64-bit clients&quot; to Yes, so it looks in Program Files (x86).</p></details><details><summary>What does error 0x87D1041C mean?</summary><p>The install returned success but the detection rule didn’t find the app afterwards.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-22-win32-program-settings.html"><span>Previous</span><b>Intune lesson 22: Install commands, install behaviour and return codes</b></a><a class="nx" href="intune-24-win32-dependencies-and-supersedence.html"><span>Next</span><b>Intune lesson 24: Dependencies, supersedence and app updates</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

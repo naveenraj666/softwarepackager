@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BitLocker encryption and Windows LAPS (Intune lesson 16)</title>
+<meta name="claude:search" content="Intune lesson 16 of 40 in a free Microsoft Intune course, Part 4: Compliance and security. BitLocker encryption and Windows LAPS. Encrypt every disk without bothering users, keep the recovery keys safe in Entra ID, and give every PC a unique local admin password that changes by itself. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="BitLocker and Windows LAPS with Intune: silent encryption, recovery keys, self-service recovery, key rotation, LAPS policies and password rotation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-16-bitlocker-and-windows-laps.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 16: BitLocker encryption and Windows LAPS">
+<meta property="og:description" content="BitLocker and Windows LAPS with Intune: silent encryption, recovery keys, self-service recovery, key rotation, LAPS policies and password rotation.">
+<meta property="og:url" content="https://softwarepackager.com/intune-16-bitlocker-and-windows-laps.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 16: BitLocker encryption and Windows LAPS", "description": "Encrypt every disk without bothering users, keep the recovery keys safe in Entra ID, and give every PC a unique local admin password that changes by itself.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 4: Compliance and security · Lesson 16 of 40</p><h1>BitLocker encryption and Windows LAPS</h1><p>Encrypt every disk without bothering users, keep the recovery keys safe in Entra ID, and give every PC a unique local admin password that changes by itself.</p><p class="meta">About 25 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w"><article class="prose">
+<h2 id="bitlocker">BitLocker</h2>
+<p><b>BitLocker</b> encrypts the whole disk, so a stolen laptop's data can't be read. Intune can turn it on silently on Entra joined devices with a TPM chip.</p>
+<figure class="fig"><svg viewBox="0 0 760 240" role="img" aria-label="Silent BitLocker encryption"><defs><marker id="m31a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m31b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="136" height="110" rx="8"/><text x="88.0" y="81.0" text-anchor="middle" class="th" style="font-size:12.5px">Policy</text><text x="88.0" y="100.0" text-anchor="middle" class="ts" style="font-size:12.5px">disk encryption,</text><text x="88.0" y="119.0" text-anchor="middle" class="ts" style="font-size:12.5px">silent</text><path class="ln" d="M156,95 L168,95" marker-end="url(#m31a)"/><rect class="bx" x="168" y="40" width="136" height="110" rx="8"/><text x="236.0" y="90.5" text-anchor="middle" class="th" style="font-size:12.5px">Device</text><text x="236.0" y="109.5" text-anchor="middle" class="ts" style="font-size:12.5px">TPM, Entra joined</text><path class="ln" d="M304,95 L316,95" marker-end="url(#m31a)"/><rect class="bw" x="316" y="40" width="136" height="110" rx="8"/><text x="384.0" y="81.0" text-anchor="middle" class="th" style="font-size:12.5px">Encrypts</text><text x="384.0" y="100.0" text-anchor="middle" class="ts" style="font-size:12.5px">in the background,</text><text x="384.0" y="119.0" text-anchor="middle" class="ts" style="font-size:12.5px">no prompt</text><path class="ln" d="M452,95 L464,95" marker-end="url(#m31a)"/><rect class="bl" x="464" y="40" width="136" height="110" rx="8"/><text x="532.0" y="81.0" text-anchor="middle" class="th" style="font-size:12.5px">Recovery key</text><text x="532.0" y="100.0" text-anchor="middle" class="ts" style="font-size:12.5px">saved to</text><text x="532.0" y="119.0" text-anchor="middle" class="ts" style="font-size:12.5px">Entra ID</text><path class="ln" d="M600,95 L612,95" marker-end="url(#m31a)"/><rect class="bb" x="612" y="40" width="136" height="110" rx="8"/><text x="680.0" y="81.0" text-anchor="middle" class="tw th" style="font-size:12.5px">Report</text><text x="680.0" y="100.0" text-anchor="middle" class="tw" style="font-size:12.5px">encryption</text><text x="680.0" y="119.0" text-anchor="middle" class="tw" style="font-size:12.5px">report</text><text x="380" y="200" text-anchor="middle" class="ts">The recovery key is saved before encryption starts, so no device is encrypted without a way back.</text></svg><figcaption>With the right settings, users never see a BitLocker prompt.</figcaption></figure>
+<ol>
+<li>Go to <b>Endpoint security &gt; Disk encryption &gt; Create policy</b>, platform Windows, profile <b>BitLocker</b>.</li>
+<li>Set <b>Require Device Encryption</b> to Enabled.</li>
+<li>For silent encryption: <b>Allow Warning For Other Disk Encryption</b> = Disabled, and <b>Allow Standard User Encryption</b> = Enabled (needed on Entra joined devices where the user isn't an admin).</li>
+<li>Under operating system drive settings, choose the encryption method (XTS-AES 128 or 256), <b>TPM startup</b>, and recovery options: <b>Save BitLocker recovery information to Microsoft Entra ID</b> = Enabled, and <b>Do not enable BitLocker until recovery information is stored</b> = Enabled.</li>
+<li>Assign to a device group.</li>
+</ol>
+<h3>Recovery keys</h3>
+<ul>
+<li>Admins see them on the device page under <b>Recovery keys</b>, or in Entra ID under the device. Viewing a key is logged.</li>
+<li><b>Self-service:</b> users can read the key for their own device at the My Account site (myaccount.microsoft.com, Devices), from another device, if you allow it in Entra device settings.</li>
+<li><b>Rotate:</b> after a key has been shown, use the device action <b>BitLocker key rotation</b> so the old key stops working.</li>
+<li><b>Monitoring:</b> <b>Devices &gt; Monitor &gt; Encryption report</b> lists each device's state and the reason when encryption failed, such as no TPM or a policy conflict.</li>
+</ul>
+<h2 id="windows-laps">Windows LAPS</h2>
+<figure class="fig"><svg viewBox="0 0 760 240" role="img" aria-label="Windows LAPS: one unique password per PC"><defs><marker id="m32a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m32b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bx" x="20" y="20" width="200" height="54" rx="8"/><text x="120.0" y="42.5" text-anchor="middle" class="th" style="font-size:13px">PC 1</text><text x="120.0" y="61.5" text-anchor="middle" class="ts" style="font-size:13px">admin: Xq7!...</text><path class="ln" d="M220,47 L300,120" marker-end="url(#m32a)"/><rect class="bx" x="20" y="86" width="200" height="54" rx="8"/><text x="120.0" y="108.5" text-anchor="middle" class="th" style="font-size:13px">PC 2</text><text x="120.0" y="127.5" text-anchor="middle" class="ts" style="font-size:13px">admin: 3m#K...</text><path class="ln" d="M220,113 L300,120" marker-end="url(#m32a)"/><rect class="bx" x="20" y="152" width="200" height="54" rx="8"/><text x="120.0" y="174.5" text-anchor="middle" class="th" style="font-size:13px">PC 3</text><text x="120.0" y="193.5" text-anchor="middle" class="ts" style="font-size:13px">admin: Lp9$...</text><path class="ln" d="M220,179 L300,120" marker-end="url(#m32a)"/><rect class="bl" x="300" y="80" width="200" height="80" rx="8"/><text x="400.0" y="106.0" text-anchor="middle" class="th">Entra ID</text><text x="400.0" y="125.0" text-anchor="middle" class="ts">stores each</text><text x="400.0" y="144.0" text-anchor="middle" class="ts">password</text><rect class="bb" x="560" y="80" width="180" height="80" rx="8"/><text x="650.0" y="106.0" text-anchor="middle" class="tw th" style="font-size:12.5px">Help desk</text><text x="650.0" y="125.0" text-anchor="middle" class="tw" style="font-size:12.5px">reads one password</text><text x="650.0" y="144.0" text-anchor="middle" class="tw" style="font-size:12.5px">with the right role</text><path class="ln" d="M500,120 L560,120" marker-end="url(#m32a)"/></svg><figcaption>A stolen password from one PC can’t be used on any other, and it changes after a set number of days.</figcaption></figure>
+<p>Every Windows PC has a local admin account. If all PCs share one password, one leak opens every PC. <b>Windows LAPS</b> (Local Administrator Password Solution), built into Windows, gives each PC its own random password, saves it in Entra ID (or Active Directory for hybrid devices) and changes it on a schedule.</p>
+<ol>
+<li>In the Entra admin center, under <b>Devices &gt; Device settings</b>, set <b>Enable Microsoft Entra Local Administrator Password Solution (LAPS)</b> to Yes. (Needed for Entra joined devices.)</li>
+<li>In Intune go to <b>Endpoint security &gt; Account protection &gt; Create policy</b>, profile <b>Local admin password solution (Windows LAPS)</b>.</li>
+<li>Set <b>Backup Directory</b> to Microsoft Entra ID, a password age (such as 30 days), complexity and length.</li>
+<li>Choose the account: by default the built-in Administrator. On Windows 11 24H2 and later, <b>automatic account management</b> can create and manage a custom account, rename it and enable or disable it.</li>
+<li>Set <b>Post-authentication actions</b>, such as reset the password and sign out after someone uses it.</li>
+<li>Assign to a device group.</li>
+</ol>
+<div class="tbl"><table>
+<tr><th>Setting</th><th>Choices and default</th><th>When to pick, common mistake</th></tr>
+<tr><td>Backup Directory</td><td>Disabled, Microsoft Entra ID, Active Directory</td><td>Entra ID for Entra joined devices; Active Directory only for domain-joined devices. Disabled means the password isn't stored anywhere.</td></tr>
+<tr><td>Password Age Days</td><td>Default 30; at least 7 with Entra ID</td><td>30 is a good balance.</td></tr>
+<tr><td>Administrator Account Name</td><td>Blank means the built-in Administrator</td><td>Only for a custom account that already exists, unless you use automatic account management.</td></tr>
+<tr><td>Password Complexity</td><td>From letters only up to letters, numbers and special characters (the default), or passphrases on newer Windows</td><td>Keep the default, or passphrases if help-desk staff read passwords out loud.</td></tr>
+<tr><td>Password Length</td><td>Default 14</td><td>14 or more.</td></tr>
+<tr><td>Post-authentication actions</td><td>Reset password; reset and sign out (default); reset and restart</td><td>Reset and sign out, so a used password doesn't stay valid.</td></tr>
+<tr><td>Post-authentication reset delay</td><td>Hours, default 24</td><td>Shorten it (such as 8) if passwords are used often.</td></tr>
+</table></div>
+<h3>Reading and rotating the password</h3>
+<ul>
+<li>Open the device in Intune and choose <b>Local admin password</b>. The reader needs an Entra role that can read LAPS passwords, such as Cloud Device Administrator or Intune Administrator.</li>
+<li>The device action <b>Rotate local admin password</b> makes a new one straight away. No built-in Intune role includes this right, so create a custom role for the help desk (<a href="intune-04-roles-scope-tags-and-approval.html">Intune lesson 4</a>).</li>
+<li>Intune's LAPS policy overrides LAPS settings from Group Policy.</li>
+</ul>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>On a Windows 11 VM with a virtual TPM, create the BitLocker policy above and wait until the Encryption report shows it encrypted, then find the recovery key. Turn on LAPS in Entra, create a LAPS policy with a 7-day age, sync the device and read its password in Intune. Use the password to sign in locally, then confirm it changed after the post-authentication action.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>Which two settings make BitLocker encrypt without prompting a standard user?</summary><p>Allow Warning For Other Disk Encryption = Disabled, and Allow Standard User Encryption = Enabled.</p></details><details><summary>Why turn on &quot;Do not enable BitLocker until recovery information is stored&quot;?</summary><p>So no disk is encrypted before its recovery key is saved in Entra ID.</p></details><details><summary>What must you turn on in Entra ID before LAPS works on Entra joined devices?</summary><p>Enable Microsoft Entra LAPS in Devices &gt; Device settings.</p></details><details><summary>Which Windows version is needed for LAPS automatic account management?</summary><p>Windows 11 24H2 or later.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-15-conditional-access.html"><span>Previous</span><b>Intune lesson 15: Conditional Access with Intune</b></a><a class="nx" href="intune-17-antivirus-firewall-asr-and-baselines.html"><span>Next</span><b>Intune lesson 17: Antivirus, firewall, attack surface reduction and security baselines</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

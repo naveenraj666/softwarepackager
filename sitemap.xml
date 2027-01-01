@@ -37,6 +37,48 @@
   <url><loc>https://softwarepackager.com/classes.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://softwarepackager.com/</loc><lastmod>2027-01-01</lastmod><priority>1.0</priority></url>
   <url><loc>https://softwarepackager.com/interview-questions.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-01-what-intune-is.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-02-intune-admin-center-tour.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-03-users-groups-and-filters.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-04-roles-scope-tags-and-approval.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-05-entra-join-types.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-06-enrolling-windows-devices.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-07-windows-autopilot.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-08-autopilot-device-preparation.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-09-enrolling-apple-devices.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-10-enrolling-android-devices.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-11-windows-configuration-profiles.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-12-profiles-for-phones-macs-and-special-devices.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-13-windows-hello-local-groups-and-backup.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-14-compliance-policies.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-15-conditional-access.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-16-bitlocker-and-windows-laps.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-17-antivirus-firewall-asr-and-baselines.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-18-defender-for-endpoint.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-19-app-control-for-business.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-20-endpoint-privilege-management.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-21-preparing-win32-content.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-22-win32-program-settings.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-23-win32-detection-and-requirements.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-24-win32-dependencies-and-supersedence.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-25-win32-assignments-and-delivery.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-26-how-the-ime-runs-a-win32-app.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-27-troubleshooting-win32-installs.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-28-store-lob-and-catalog-apps.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-29-microsoft-365-apps.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-30-app-protection-and-app-configuration.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-31-windows-update-policies.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-32-windows-autopatch-and-hotpatch.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-33-updates-for-ios-macos-and-android.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-34-windows-365-cloud-pc.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-35-remote-help-cloud-pki-tunnel-analytics.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-36-remote-actions-device-query-and-diagnostics.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-37-scripts-and-remediations.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-38-automating-intune-with-graph.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-39-copilot-and-security-copilot-agents.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-40-reports-analytics-and-service-health.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-course.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
+  <url><loc>https://softwarepackager.com/intune-md-102-map.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://softwarepackager.com/intune.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://softwarepackager.com/psadt-v4-snippets.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>
   <url><loc>https://softwarepackager.com/real-time-issues.html</loc><lastmod>2027-01-01</lastmod><priority>0.8</priority></url>

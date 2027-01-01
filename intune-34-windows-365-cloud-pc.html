@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Windows 365 Cloud PCs (Intune lesson 34) | Software Packager</title>
+<meta name="claude:search" content="Intune lesson 34 of 40 in a free Microsoft Intune course, Part 7: Updates and Cloud PCs. Windows 365 Cloud PCs. A Windows PC that runs in Microsoft&#x27;s cloud and is managed like any other device: the editions, provisioning policies and every choice in them, network connections, images, user settings, resizing and the admin roles. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="Provision and manage Windows 365 Cloud PCs with Intune: editions, provisioning policies, network connections, images, user settings, resizing and roles.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-34-windows-365-cloud-pc.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 34: Windows 365 Cloud PCs">
+<meta property="og:description" content="Provision and manage Windows 365 Cloud PCs with Intune: editions, provisioning policies, network connections, images, user settings, resizing and roles.">
+<meta property="og:url" content="https://softwarepackager.com/intune-34-windows-365-cloud-pc.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 34: Windows 365 Cloud PCs", "description": "A Windows PC that runs in Microsoft's cloud and is managed like any other device: the editions, provisioning policies and every choice in them, network connections, images, user settings, resizing and the admin roles.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 7: Updates and Cloud PCs · Lesson 34 of 40</p><h1>Windows 365 Cloud PCs</h1><p>A Windows PC that runs in Microsoft&#x27;s cloud and is managed like any other device: the editions, provisioning policies and every choice in them, network connections, images, user settings, resizing and the admin roles.</p><p class="meta">About 25 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w"><article class="prose">
+<p><b>Windows 365</b> gives each user a full Windows 11 PC that runs in Microsoft's cloud. Users connect from any device with the <b>Windows App</b>. In Intune a Cloud PC is just another Windows device: the same apps, compliance and configuration apply.</p>
+<h2 id="editions">Editions</h2>
+<div class="tbl"><table>
+<tr><th>Edition</th><th>For</th></tr>
+<tr><td>Windows 365 Enterprise</td><td>Companies with Intune and Entra ID; full management in Intune.</td></tr>
+<tr><td>Windows 365 Frontline</td><td>Shift workers: one licence covers several users who aren't online at the same time (dedicated mode), or a shared pool (shared mode).</td></tr>
+<tr><td>Windows 365 Business</td><td>Small firms without Intune; fewer options.</td></tr>
+</table></div>
+<figure class="fig"><svg viewBox="0 0 760 260" role="img" aria-label="How a Cloud PC is made"><defs><marker id="m61a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m61b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bx" x="20" y="40" width="136" height="120" rx="8"/><text x="88.0" y="86.0" text-anchor="middle" class="th" style="font-size:12.5px">Licence</text><text x="88.0" y="105.0" text-anchor="middle" class="ts" style="font-size:12.5px">Windows 365</text><text x="88.0" y="124.0" text-anchor="middle" class="ts" style="font-size:12.5px">assigned to user</text><path class="ln" d="M156,100 L168,100" marker-end="url(#m61a)"/><rect class="bl" x="168" y="40" width="136" height="120" rx="8"/><text x="236.0" y="76.5" text-anchor="middle" class="th" style="font-size:12.5px">Provisioning</text><text x="236.0" y="95.5" text-anchor="middle" class="ts" style="font-size:12.5px">policy</text><text x="236.0" y="114.5" text-anchor="middle" class="ts" style="font-size:12.5px">join, network,</text><text x="236.0" y="133.5" text-anchor="middle" class="ts" style="font-size:12.5px">image, region</text><path class="ln" d="M304,100 L316,100" marker-end="url(#m61a)"/><rect class="bb" x="316" y="40" width="136" height="120" rx="8"/><text x="384.0" y="86.0" text-anchor="middle" class="tw th" style="font-size:12.5px">Cloud PC</text><text x="384.0" y="105.0" text-anchor="middle" class="tw" style="font-size:12.5px">created in</text><text x="384.0" y="124.0" text-anchor="middle" class="tw" style="font-size:12.5px">about an hour</text><path class="ln" d="M452,100 L464,100" marker-end="url(#m61a)"/><rect class="bl" x="464" y="40" width="136" height="120" rx="8"/><text x="532.0" y="86.0" text-anchor="middle" class="th" style="font-size:12.5px">Intune</text><text x="532.0" y="105.0" text-anchor="middle" class="ts" style="font-size:12.5px">manages it like</text><text x="532.0" y="124.0" text-anchor="middle" class="ts" style="font-size:12.5px">any Windows PC</text><path class="ln" d="M600,100 L612,100" marker-end="url(#m61a)"/><rect class="bx" x="612" y="40" width="136" height="120" rx="8"/><text x="680.0" y="86.0" text-anchor="middle" class="th" style="font-size:12.5px">User</text><text x="680.0" y="105.0" text-anchor="middle" class="ts" style="font-size:12.5px">connects with</text><text x="680.0" y="124.0" text-anchor="middle" class="ts" style="font-size:12.5px">Windows App</text><text x="380" y="210" text-anchor="middle" class="ts">Once made, the Cloud PC gets your normal apps, policies and updates from Intune.</text></svg><figcaption>A user in a group with a licence and a provisioning policy gets a Cloud PC automatically.</figcaption></figure>
+<h2 id="provisioning-policies">Provisioning policies</h2>
+<p>Go to <b>Devices &gt; Windows 365 &gt; Provisioning policies &gt; Create policy</b>:</p>
+<div class="tbl"><table>
+<tr><th>Setting</th><th>Choices</th><th>When to pick</th></tr>
+<tr><td>Licence type</td><td>Enterprise, Frontline (dedicated or shared)</td><td>Matches the licences your users have.</td></tr>
+<tr><td>Join type</td><td>Microsoft Entra join or Microsoft Entra hybrid join</td><td>Entra join unless apps need the domain; hybrid needs an Azure network connection.</td></tr>
+<tr><td>Network</td><td>Microsoft hosted network, or an Azure network connection (ANC) to your own virtual network</td><td>Microsoft hosted is simplest; ANC when Cloud PCs must reach your own servers.</td></tr>
+<tr><td>Geography and region</td><td>Where the Cloud PCs run</td><td>Close to users, within data rules.</td></tr>
+<tr><td>Image</td><td>Gallery image (Windows 11 Enterprise, with or without Microsoft 365 Apps) or your custom image</td><td>Gallery image, with apps added by Intune, is easiest to keep current.</td></tr>
+<tr><td>Language and region</td><td>The Windows display language</td><td>The users' language.</td></tr>
+<tr><td>Cloud PC naming format</td><td>A template, such as <code>CPC-%USERNAME:5%-%RAND:5%</code></td><td>Something that shows it's a Cloud PC.</td></tr>
+<tr><td>Windows Autopatch</td><td>Enrol new Cloud PCs in Autopatch</td><td>Yes, if you use Autopatch (<a href="intune-32-windows-autopatch-and-hotpatch.html">Intune lesson 32</a>).</td></tr>
+<tr><td>Assignments</td><td>User groups</td><td>Licensed users in the group get a Cloud PC.</td></tr>
+</table></div>
+<h2 id="network-connections-and-images">Network connections and images</h2>
+<ul>
+<li>An <b>Azure network connection</b> (Devices &gt; Windows 365 &gt; Azure network connection) links Cloud PCs to your Azure virtual network. Intune runs health checks on it (DNS, domain join, endpoints); fix any failed check before provisioning.</li>
+<li><b>Custom images</b> are uploaded from an Azure managed image. Keep them minimal and install apps with Intune, or every app update means a new image.</li>
+</ul>
+<h2 id="user-settings">User settings</h2>
+<p>A user settings policy controls: whether users are <b>local admins</b> on their Cloud PC (usually No), <b>restore points</b> (how often, such as every 12 hours) and whether users can <b>restore</b> their own Cloud PC to an earlier point.</p>
+<h2 id="managing-cloud-pcs">Managing Cloud PCs</h2>
+<ul>
+<li><b>Resize:</b> move a Cloud PC to a bigger or smaller size (CPU, RAM, disk). Disk can only grow. The user is disconnected while it runs. Scripts with the Graph API can resize many at once (<a href="intune-38-automating-intune-with-graph.html">Intune lesson 38</a>).</li>
+<li><b>Reprovision:</b> rebuild the Cloud PC from the policy; user data on it is lost.</li>
+<li><b>Restore:</b> go back to a restore point.</li>
+<li><b>Roles:</b> Intune has Windows 365 roles such as Cloud PC Administrator and Cloud PC Reader, scoped like other roles (<a href="intune-04-roles-scope-tags-and-approval.html">Intune lesson 4</a>).</li>
+</ul>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>If you have a Windows 365 trial, create a provisioning policy with Entra join, Microsoft hosted network and a gallery image, assign it to a licensed test user, and wait for the Cloud PC to appear under Devices > Windows 365 > All Cloud PCs. Connect with the Windows App, check it shows in Intune with your policies, then resize it.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>When do you need an Azure network connection?</summary><p>When Cloud PCs must reach your own network, or use hybrid join.</p></details><details><summary>Why prefer a gallery image plus Intune apps over a custom image?</summary><p>Apps stay current through Intune, so you don’t rebuild the image for every app update.</p></details><details><summary>What happens to a disk when you resize a Cloud PC smaller?</summary><p>Disk size can only grow; a resize can lower CPU and RAM but not the disk.</p></details><details><summary>Which edition lets several shift workers share licences?</summary><p>Windows 365 Frontline.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-33-updates-for-ios-macos-and-android.html"><span>Previous</span><b>Intune lesson 33: Updates for iPhone, iPad, Mac and Android</b></a><a class="nx" href="intune-35-remote-help-cloud-pki-tunnel-analytics.html"><span>Next</span><b>Intune lesson 35: Remote Help, Cloud PKI, Microsoft Tunnel and Advanced Analytics</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Store, LOB and Enterprise App Catalog apps (Intune lesson 28)</title>
+<meta name="claude:search" content="Intune lesson 28 of 40 in a free Microsoft Intune course, Part 6: Other apps and app protection. Store apps, line-of-business apps and the Enterprise App Catalog. Every app type except Win32 and Microsoft 365 Apps: the Microsoft Store app type, MSI and MSIX line-of-business apps, the Enterprise App Catalog, App Store and Managed Google Play apps, web links and quiet time. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="Intune app types beyond Win32: Microsoft Store apps, MSI and MSIX LOB apps, Enterprise App Catalog, Apple VPP, Managed Google Play, web links and quiet time.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-28-store-lob-and-catalog-apps.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 28: Store apps, line-of-business apps and the Enterprise App Catalog">
+<meta property="og:description" content="Intune app types beyond Win32: Microsoft Store apps, MSI and MSIX LOB apps, Enterprise App Catalog, Apple VPP, Managed Google Play, web links and quiet time.">
+<meta property="og:url" content="https://softwarepackager.com/intune-28-store-lob-and-catalog-apps.html">
+<meta name="theme-color" content="#f2f3f3">
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 28: Store apps, line-of-business apps and the Enterprise App Catalog", "description": "Every app type except Win32 and Microsoft 365 Apps: the Microsoft Store app type, MSI and MSIX line-of-business apps, the Enterprise App Catalog, App Store and Managed Google Play apps, web links and quiet time.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<header class="w">
+<a href="index.html">Software Packager</a>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 6: Other apps and app protection · Lesson 28 of 40</p><h1>Store apps, line-of-business apps and the Enterprise App Catalog</h1><p>Every app type except Win32 and Microsoft 365 Apps: the Microsoft Store app type, MSI and MSIX line-of-business apps, the Enterprise App Catalog, App Store and Managed Google Play apps, web links and quiet time.</p><p class="meta">About 25 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w"><article class="prose">
+<figure class="fig"><svg viewBox="0 0 760 300" role="img" aria-label="Which app type to choose on Windows"><defs><marker id="m51a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m51b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="14" width="250" height="38" rx="8"/><text x="145.0" y="38.0" text-anchor="middle" class="th" style="font-size:12.5px">Microsoft Store app (new)</text><text x="290" y="38" text-anchor="start" class="t" style="font-size:13px">apps in the Store, kept up to date by the Store</text><rect class="bl" x="20" y="60" width="250" height="38" rx="8"/><text x="145.0" y="84.0" text-anchor="middle" class="th" style="font-size:12.5px">Enterprise App Catalog</text><text x="290" y="84" text-anchor="start" class="t" style="font-size:13px">ready-made Win32 packages from Microsoft</text><rect class="bb" x="20" y="106" width="250" height="38" rx="8"/><text x="145.0" y="130.0" text-anchor="middle" class="tw th" style="font-size:12.5px">Windows app (Win32)</text><text x="290" y="130" text-anchor="start" class="t" style="font-size:13px">your own packages: any installer, full control</text><rect class="bx" x="20" y="152" width="250" height="38" rx="8"/><text x="145.0" y="176.0" text-anchor="middle" class="th" style="font-size:12.5px">Line-of-business (MSI, MSIX)</text><text x="290" y="176" text-anchor="start" class="t" style="font-size:13px">a single MSI or MSIX file, simple cases</text><rect class="bw" x="20" y="198" width="250" height="38" rx="8"/><text x="145.0" y="222.0" text-anchor="middle" class="th" style="font-size:12.5px">Microsoft 365 Apps</text><text x="290" y="222" text-anchor="start" class="t" style="font-size:13px">Office, with its own app type</text><rect class="bg" x="20" y="244" width="250" height="38" rx="8"/><text x="145.0" y="268.0" text-anchor="middle" class="th" style="font-size:12.5px">Web link</text><text x="290" y="268" text-anchor="start" class="t" style="font-size:13px">a shortcut to a website</text></svg><figcaption>For Windows, most company software ends up as Win32 or Store apps. LOB is for the simplest cases.</figcaption></figure>
+<h2 id="microsoft-store-app-new">Microsoft Store app (new)</h2>
+<p>The Microsoft Store for Business is retired. Today you add Store apps in Intune directly: <b>Apps &gt; Windows &gt; Add &gt; Microsoft Store app (new)</b>, search, and pick. Behind the scenes Intune uses the Windows Package Manager (WinGet).</p>
+<div class="tbl"><table>
+<tr><th>Setting</th><th>Choices and default</th><th>When to pick</th></tr>
+<tr><td>Install behavior</td><td>System or User (set by the app where only one works)</td><td>System for apps all users need; User for per-user Store apps</td></tr>
+<tr><td>Assignment intent</td><td>Required, Available, Uninstall</td><td>Same meaning as for Win32 apps (<a href="intune-25-win32-assignments-and-delivery.html">Intune lesson 25</a>)</td></tr>
+</table></div>
+<p>Store apps update themselves from the Store, so you don't package new versions. Common mistake: blocking the Microsoft Store completely with a policy; use the setting that keeps Store updates working while hiding the Store app from users.</p>
+<h2 id="line-of-business-lob-apps">Line-of-business (LOB) apps</h2>
+<ul>
+<li><b>MSI:</b> one MSI file, installed by the MDM agent, not the IME. Extra files or transforms aren't possible. Add command-line arguments in the app's settings. For anything more, use Win32.</li>
+<li><b>MSIX or APPX:</b> signed modern packages (<a href="class-29-msix-packaging.html">Lesson 29 of the packaging course</a>). The signing certificate must be trusted on the device (push it with a trusted certificate profile first).</li>
+<li>Don't mix LOB MSI and Win32 apps in classic Autopilot's ESP: Microsoft warns the mix can make installs fail (<a href="intune-07-windows-autopilot.html">Intune lesson 7</a>).</li>
+</ul>
+<h2 id="the-enterprise-app-catalog">The Enterprise App Catalog</h2>
+<p>The <b>Enterprise App Catalog</b> is a list of popular apps (browsers, readers, tools) that Microsoft packages as Win32 apps for you, with install commands, detection rules and requirements filled in. It's one of the advanced Intune capabilities.</p>
+<ol>
+<li>Go to <b>Apps &gt; Windows &gt; Add &gt; Enterprise App Catalog app</b> and search.</li>
+<li>Pick the app and version. Intune shows the prepared command lines and rules; review them, they're editable.</li>
+<li>Assign it like any Win32 app. When a newer version appears, Intune can create it with supersedence to the old one.</li>
+</ol>
+<p>It saves packaging time for standard apps; your own company apps still need your own packages.</p>
+<h2 id="apple-apps-apps-and-books">Apple apps (Apps and Books)</h2>
+<ul>
+<li>In Apple Business Manager, buy licences for App Store apps (free apps too) under <b>Apps and Books</b>.</li>
+<li>Download the content token and upload it in Intune under <b>Tenant administration &gt; Connectors and tokens &gt; Apple VPP tokens</b>. It lasts one year.</li>
+<li>Apps sync into Intune. Assign them to devices (device licensing, no Apple Account needed) or users.</li>
+<li>On supervised devices, apps install silently.</li>
+</ul>
+<h2 id="android-apps-managed-google-play">Android apps (Managed Google Play)</h2>
+<ul>
+<li>With Managed Google Play linked (<a href="intune-10-enrolling-android-devices.html">Intune lesson 10</a>), open <b>Apps &gt; Android &gt; Add &gt; Managed Google Play app</b>, search and <b>approve</b> apps.</li>
+<li>Approved apps sync into Intune; assign them as required or available. Required apps install on work profiles and company devices without user action.</li>
+<li>Private apps and web apps can be published to your organisation only.</li>
+</ul>
+<h2 id="web-links">Web links</h2>
+<p>A web link puts a shortcut to a website in Company Portal and, on some platforms, on the device. Useful for internal sites. It isn't a real app and protects nothing.</p>
+<h2 id="quiet-time-for-ios-and-android">Quiet time for iOS and Android</h2>
+<p>A <b>quiet time policy</b> mutes notifications from Microsoft apps such as Outlook and Teams outside working hours, to respect staff time off. Create it under <b>Apps &gt; Quiet time</b>: choose days and times, or a date range, the time zone, and whether users may change it. It applies to users, not devices.</p>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>Add one Microsoft Store app (new) and one Enterprise App Catalog app to your lab. Compare the Program page and detection rules Intune fills in for the catalog app with a Win32 app you packaged yourself. Assign the Store app as Available and install it from Company Portal on the VM.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>What replaced the Microsoft Store for Business in Intune?</summary><p>The Microsoft Store app (new) type, which uses WinGet behind the scenes.</p></details><details><summary>An MSI needs a transform and two extra files. LOB or Win32?</summary><p>Win32. A LOB MSI app can only carry the single MSI file.</p></details><details><summary>What does the Enterprise App Catalog give you?</summary><p>Ready-made Win32 packages of popular apps, with commands and detection rules filled in.</p></details><details><summary>How do iOS App Store apps get into Intune?</summary><p>You buy or get licences in Apple Business Manager (Apps and Books) and sync them with a VPP token.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-27-troubleshooting-win32-installs.html"><span>Previous</span><b>Intune lesson 27: Troubleshooting failed Win32 installs</b></a><a class="nx" href="intune-29-microsoft-365-apps.html"><span>Next</span><b>Intune lesson 29: Deploying and managing Microsoft 365 Apps</b></a></nav>
+</main>
+<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
+<script src="assets/copy.js" defer></script>
+</body>
+</html>
