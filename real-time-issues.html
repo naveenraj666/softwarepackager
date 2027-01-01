@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Real-time packaging issues and fixes | Software Packager</title>
 <meta name="claude:search" content="A list of real application packaging problems, each with the symptom, the cause and the fix. Covers MSI 1603 and 1618, installs that fail only from Intune or as SYSTEM, NSIS and Squirrel installers, registry redirection, FTDI drivers blocked by Memory Integrity, exe4j Java launchers and Session 0. A troubleshooting knowledge base.">
-<meta name="description" content="Real packaging failures with cause and fix: Intune-only failures, 1603, 1618, 0xe0434352 as SYSTEM, WOW6432Node, HVCI drivers and Session 0.">
+<meta name="description" content="Real packaging failures with cause and fix: Intune-only failures, 1603, 1618, MSI repair UAC prompts, 0xe0434352 as SYSTEM, WOW6432Node and HVCI drivers.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/real-time-issues.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Real-time application packaging issues and fixes">
-<meta property="og:description" content="Real packaging failures with cause and fix: Intune-only failures, 1603, 1618, 0xe0434352 as SYSTEM, WOW6432Node, HVCI drivers and Session 0.">
+<meta property="og:description" content="Real packaging failures with cause and fix: Intune-only failures, 1603, 1618, MSI repair UAC prompts, 0xe0434352 as SYSTEM, WOW6432Node and HVCI drivers.">
 <meta property="og:url" content="https://softwarepackager.com/real-time-issues.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -24,7 +24,7 @@
 </header>
 <div class="title w"><h1>Real-time issues</h1><p>Problems packagers meet at work, with the cause and the fix. Open one to read it. Cases marked "Checks to try" have more than one possible cause, so they list the checks in order.</p></div>
 <main class="w">
-<nav class="toc" aria-label="On this page"><a href="#general">The common ones</a><a href="#system">Only fails as SYSTEM</a><a href="#registry">Registry</a><a href="#drivers">Drivers</a></nav>
+<nav class="toc" aria-label="On this page"><a href="#general">The common ones</a><a href="#system">Only fails as SYSTEM</a><a href="#registry">Registry</a><a href="#repair">MSI repair</a><a href="#drivers">Drivers</a></nav>
 
 <h2 class="sec" id="general">The common ones</h2>
 <details id="intune-only" open><summary><h3>It installs by hand but fails from Intune</h3></summary><div class="fix"><div><p><b>Cause</b>Intune normally runs the install as SYSTEM, not as you. SYSTEM has a different profile, no mapped drives and no visible desktop.</p></div><div><p><b>Fix</b>Open a SYSTEM prompt on your test machine with PsExec: <code>psexec -i -s cmd.exe</code>. Run your exact install command there. Look for user profile paths, network drives and hidden prompts. <a href="class-23-testing-as-system-and-as-a-user.html">Lesson 23</a> covers this in full.</p></div></div></details>
@@ -82,6 +82,56 @@
 <ul><li>Or take <code>WOW6432Node\</code> out of the paths in the .reg file and import with the 32-bit view, so Windows redirects them once:</li></ul>
 <div class="code"><pre><code>reg.exe import &quot;app_fixed.reg&quot; /reg:32</code></pre></div>
 <p>A third option is to put the values in an MSI component, without <code>WOW6432Node</code> in the path; a 32-bit component is redirected correctly by Windows Installer. Afterwards, check the key in <code>regedit</code> at the exact path the app reads.</p></div></div></details>
+
+<h2 class="sec" id="repair" style="margin-top:72px">MSI repair</h2>
+<details id="msi-repair-uac"><summary><h3>MSI repair asks standard users for an admin password (or fails with 1730)</h3></summary><div class="fix"><div>
+<p><b>Symptom</b>A standard user opens an app, or signs in for the first time, and gets a UAC prompt for an admin account. When the repair runs with no window, it fails instead, for example with <code>Error 1730</code>. It happens where Windows Installer repairs an app in the background: <code>msiexec /fu</code>, Active Setup, advertised shortcuts and first-run installs of per-user parts. Microsoft names AutoCAD and Office Professional Plus 2010 among the apps hit.</p>
+<p><b>Cause</b>Microsoft tightened MSI repair to close a Windows Installer security hole, <code>CVE-2025-50173</code>. It started with the September 2024 security update and was enforced in the August 2025 update, so a repair now needs admin rights. Later updates narrowed it. Since September 2025 the prompt only appears when the MSI has an elevated custom action, and since the updates of October 28, 2025 only when such an action actually runs during the repair.</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>Install the latest Windows updates and test again. For most apps that alone stops the prompt.</li>
+<li>If one app still prompts and you accept the risk, add its ProductCode to Windows Installer's repair allow list. This turns off a protection for that app only, so list only apps that need it.</li>
+<li>Find the ProductCode: open the MSI in Orca and read <b>ProductCode</b> in the Property table, or look at the key name under <code>HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall</code> (or the <code>WOW6432Node</code> one for 32-bit apps). In PSADT, <code>Get-ADTApplication -Name 'Contoso CAD'</code> shows it.</li>
+<li>Under <code>HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer</code>, set the DWORD <code>SecureRepairPolicy</code> to <code>2</code>.</li>
+<li>In the same key, create the list key and add one String value per app. The value name is the ProductCode with its braces, and the data stays empty. The key name depends on the build:
+<ul><li><b>Windows 11 24H2 or 25H2, build 26100.8116 / 26200.8116 or later</b> (updates from March 26, 2026): <code>SecureRepairAllowlist</code></li>
+<li><b>All other versions</b>: <code>SecureRepairWhitelist</code></li></ul></li>
+<li>Never use both names at once. If a machine upgrades to a build that uses the new name, move the values from <code>SecureRepairWhitelist</code> to <code>SecureRepairAllowlist</code> and delete the old key. The script below does that.</li></ol>
+<p>Example .reg for one app on an older build:</p>
+<div class="code"><pre><code>Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Installer]
+&quot;SecureRepairPolicy&quot;=dword:00000002
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Policies\Microsoft\Windows\Installer\SecureRepairWhitelist]
+&quot;{6C1F3A2E-4B7D-4E10-9A53-2F8C1D0B7E45}&quot;=&quot;&quot;</code></pre></div>
+<p>PSADT v4 example, in the Install section of <code>Invoke-AppDeployToolkit.ps1</code>, which picks the right key name for the build:</p>
+<div class="code"><pre><code>$productCode = &#x27;{6C1F3A2E-4B7D-4E10-9A53-2F8C1D0B7E45}&#x27;   # Contoso CAD 12.4
+$base = &#x27;HKLM\SOFTWARE\Policies\Microsoft\Windows\Installer&#x27;
+
+# Windows 11 24H2/25H2 from build x.8116 use the new key name
+$cv    = Get-ItemProperty &#x27;HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion&#x27;
+$build = [int]$cv.CurrentBuildNumber
+$ubr   = [int]$cv.UBR
+$newName = ($build -in 26100, 26200) -and ($ubr -ge 8116)
+$listKey = if ($newName) { &quot;$base\SecureRepairAllowlist&quot; } else { &quot;$base\SecureRepairWhitelist&quot; }
+
+Set-ADTRegistryKey -LiteralPath $base -Name &#x27;SecureRepairPolicy&#x27; -Type &#x27;DWord&#x27; -Value 2
+
+# On the new builds, move any entries from the old key, then remove it
+if ($newName -and (Test-Path &quot;Registry::$base\SecureRepairWhitelist&quot;)) {
+    (Get-Item &quot;Registry::$base\SecureRepairWhitelist&quot;).GetValueNames() | ForEach-Object {
+        Set-ADTRegistryKey -LiteralPath $listKey -Name $_ -Type &#x27;String&#x27; -Value &#x27;&#x27;
+    }
+    Remove-ADTRegistryKey -LiteralPath &quot;$base\SecureRepairWhitelist&quot; -Recurse
+}
+
+Set-ADTRegistryKey -LiteralPath $listKey -Name $productCode -Type &#x27;String&#x27; -Value &#x27;&#x27;
+Write-ADTLogEntry -Message &quot;Added $productCode to $listKey&quot;</code></pre></div>
+<p>In the Uninstall section, remove only this app's value with <code>Remove-ADTRegistryKey -LiteralPath $listKey -Name $productCode</code>, and leave <code>SecureRepairPolicy</code> alone if other apps are listed.</p>
+<p><b>Test it</b> Sign in as a standard user on a test machine and start the repair that used to prompt, or run it by hand with a log:</p>
+<div class="code"><pre><code>msiexec /fu &quot;{6C1F3A2E-4B7D-4E10-9A53-2F8C1D0B7E45}&quot; /l*v &quot;%TEMP%\repair.log&quot;</code></pre></div>
+<p>Before the change you get a UAC prompt. After it, the repair finishes with no prompt, the log ends with <code>MainEngineThread is returning 0</code>, and the Application event log shows MsiInstaller event 1035 with <code>Reconfiguration success or error status: 0</code>. Check it on each Windows build you support, since the key name differs.</p>
+<p><small>Source: Microsoft support article 5067315, "Unexpected UAC prompts when running MSI repair operations after installing the August 2025 Windows security update", checked January 2027. Microsoft lists no Group Policy setting for the allow list, so deploy it with a package, a platform script or a remediation.</small></p></div></div></details>
 
 <h2 class="sec" id="drivers" style="margin-top:72px">Drivers</h2>
 <details id="driver-prompt"><summary><h3>A driver prompt blocks the silent install</h3></summary><div class="fix"><div><p><b>Cause</b>Windows is asking whether to trust the driver's publisher, and nobody can click the prompt.</p></div><div><p><b>Fix</b>If you trust the vendor, export the certificate from the signed .cat file. Add it to the machine's Trusted Publishers store with <code>certutil -addstore TrustedPublisher vendor.cer</code>, then run <code>pnputil /add-driver driver.inf /install</code>. <a href="class-25-drivers-and-certificates.html">Lesson 25</a> walks through it.</p></div></div></details>
