@@ -12,25 +12,18 @@
 <meta property="og:title" content="Intune lesson 36: Dependencies, supersedence and keeping apps up to date">
 <meta property="og:description" content="Win32 dependencies and supersedence in Intune: automatic install, update or replace, the 100 and 10 limits, auto-update, and upgrade patterns that work.">
 <meta property="og:url" content="https://softwarepackager.com/intune-36-win32-dependencies-and-supersedence.html">
-<meta name="theme-color" content="#f2f3f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f3f3">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 36: Dependencies, supersedence and keeping apps up to date", "description": "How to make Intune install a runtime before your app, and how to replace version 12.3 with 12.4. Dependencies with automatic install, supersedence as update or replace, the limits, auto-update for Available apps, and the upgrade patterns that work.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
 </head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
 <header class="w">
 <a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a>
-<button class="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
-<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
-<nav aria-label="Main" id="mainnav"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+<nav aria-label="Main"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
-<div id="content"></div>
-<div class="progress" aria-hidden="true"><span></span></div>
 <div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 5: Win32 apps in depth · Lesson 36 of 57</p><h1>Dependencies, supersedence and keeping apps up to date</h1><p>How to make Intune install a runtime before your app, and how to replace version 12.3 with 12.4. Dependencies with automatic install, supersedence as update or replace, the limits, auto-update for Available apps, and the upgrade patterns that work.</p><p class="meta">About 40 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
-<main class="w lesson"><aside class="otp" aria-label="On this page"><details open><summary>On this page</summary><ol><li><a href="#dependencies">Dependencies</a></li><li><a href="#supersedence">Supersedence</a></li><li><a href="#upgrade-patterns">Upgrade patterns</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#lab">Lab</a></li><li><a href="#quiz">Check yourself</a></li></ol></details></aside><article class="prose">
+<main class="w lesson"><aside class="otp" aria-label="On this page"><details><summary>On this page</summary><ol><li><a href="#dependencies">Dependencies</a></li><li><a href="#supersedence">Supersedence</a></li><li><a href="#upgrade-patterns">Upgrade patterns</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#lab">Lab</a></li><li><a href="#quiz">Check yourself</a></li></ol></details></aside><article class="prose">
 <p>Real apps rarely stand alone. They need runtimes first, and they get new versions. <b>Dependencies</b> install what an app needs before it; <b>supersedence</b> says one app replaces another.</p>
 <div class="warn"><b>Words used in this lesson</b><b>Dependency</b>: an app that must be installed first. <b>Parent</b>: the app with dependencies. <b>Supersede</b>: replace an older app. <b>Update</b>: install the new version on top. <b>Replace</b>: uninstall the old app, then install the new one.</div>
 <h2 id="dependencies">Dependencies</h2>
@@ -91,6 +84,6 @@
 </div>
 <p class="legal">An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p>
 </footer>
-<script src="assets/ui.js" defer></script><script src="assets/copy.js" defer></script>
+<script src="assets/toc.js" defer></script><script src="assets/copy.js" defer></script>
 </body>
 </html>

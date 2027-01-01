@@ -12,25 +12,18 @@
 <meta property="og:title" content="Lesson 24: Self-healing, repair and rollback">
 <meta property="og:description" content="How MSI self-healing, repair and rollback work, msiexec /f options, Config.Msi, MsiInstaller events, and fixing endless repairs.">
 <meta property="og:url" content="https://softwarepackager.com/class-24-self-healing-repair-and-rollback.html">
-<meta name="theme-color" content="#f2f3f3" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f3f3">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lesson 24: Self-healing, repair and rollback", "description": "How Windows Installer keeps an app whole: advertised entry points, key path checks, the events it writes, repair with msiexec /f, install on demand, rollback, and how to troubleshoot a repair that never ends.", "inLanguage": "en", "isPartOf": {"@type": "Course", "name": "Application packaging course", "provider": {"@type": "Organization", "name": "Software Packager", "url": "https://softwarepackager.com/"}}}</script>
 </head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
 <header class="w">
 <a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a>
-<button class="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
-<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
-<nav aria-label="Main" id="mainnav"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
-<div id="content"></div>
-<div class="progress" aria-hidden="true"><span></span></div>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 5: Maintain, secure and fix · Lesson 24 of 33</p><h1>Self-healing, repair and rollback</h1><p>How Windows Installer keeps an app whole: advertised entry points, key path checks, the events it writes, repair with msiexec /f, install on demand, rollback, and how to troubleshoot a repair that never ends.</p><p class="meta">About 30 minutes to read</p></div>
-<main class="w lesson"><aside class="otp" aria-label="On this page"><details open><summary>On this page</summary><ol><li><a href="#advertising-and-entry-points">Advertising and entry points</a></li><li><a href="#how-self-healing-works">How self-healing works</a></li><li><a href="#repairing-a-product">Repairing a product</a></li><li><a href="#rollback">Rollback</a></li><li><a href="#config-msi">The Config.Msi folder</a></li><li><a href="#events">Windows Installer events in Event Viewer</a></li><li><a href="#troubleshooting-a-repair-that-never-ends">Troubleshooting a repair that never ends</a></li><li><a href="#features-against-components">Features against components</a></li><li><a href="#lab">Test-lab task</a></li><li><a href="#quiz">Check yourself</a></li></ol></details></aside><article class="prose">
+<main class="w lesson"><aside class="otp" aria-label="On this page"><details><summary>On this page</summary><ol><li><a href="#advertising-and-entry-points">Advertising and entry points</a></li><li><a href="#how-self-healing-works">How self-healing works</a></li><li><a href="#repairing-a-product">Repairing a product</a></li><li><a href="#rollback">Rollback</a></li><li><a href="#config-msi">The Config.Msi folder</a></li><li><a href="#events">Windows Installer events in Event Viewer</a></li><li><a href="#troubleshooting-a-repair-that-never-ends">Troubleshooting a repair that never ends</a></li><li><a href="#features-against-components">Features against components</a></li><li><a href="#lab">Test-lab task</a></li><li><a href="#quiz">Check yourself</a></li></ol></details></aside><article class="prose">
 <p>An MSI isn't only installed and forgotten. Windows Installer keeps a record of every component, and when something important goes missing it can put it back. This is <b>resiliency</b>: self-healing, repair, install on demand and rollback.</p>
 <h2 id="advertising-and-entry-points">Advertising and entry points</h2>
 <p>An <b>advertised</b> shortcut doesn't point straight at the EXE. It points to the product and feature, and Windows Installer resolves it each time it's used. Other advertised entry points are file types (the Extension and Verb tables), COM classes (the Class table) and MIME types. Each one is a door that Windows Installer guards.</p>
@@ -94,6 +87,6 @@ msiexec /fvomus &quot;C:\Pkg\app.msi&quot; /qn</code></pre></div>
 </div>
 <p class="legal">An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p>
 </footer>
-<script src="assets/ui.js" defer></script><script src="assets/copy.js" defer></script>
+<script src="assets/toc.js" defer></script><script src="assets/copy.js" defer></script>
 </body>
 </html>
