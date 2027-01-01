@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <title>Real-time packaging issues and fixes | Software Packager</title>
 <meta name="claude:search" content="A list of real application packaging problems, each with the symptom, the cause and the fix. Covers MSI 1603 and 1618, installs that fail only from Intune or as SYSTEM, NSIS and Squirrel installers, registry redirection, FTDI drivers blocked by Memory Integrity, exe4j Java launchers and Session 0. A troubleshooting knowledge base.">
-<meta name="description" content="Real packaging failures with cause and fix: Intune-only failures, 1603, 1618, MSI repair UAC prompts, 0xe0434352 as SYSTEM, WOW6432Node and HVCI drivers.">
+<meta name="description" content="Real packaging failures with cause and fix: Intune-only failures, 1603, 1618, pending reboots, MSI repair UAC prompts, 0xe0434352 as SYSTEM and WOW6432Node.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://softwarepackager.com/real-time-issues.html">
 <meta property="og:site_name" content="Software Packager">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Real-time application packaging issues and fixes">
-<meta property="og:description" content="Real packaging failures with cause and fix: Intune-only failures, 1603, 1618, MSI repair UAC prompts, 0xe0434352 as SYSTEM, WOW6432Node and HVCI drivers.">
+<meta property="og:description" content="Real packaging failures with cause and fix: Intune-only failures, 1603, 1618, pending reboots, MSI repair UAC prompts, 0xe0434352 as SYSTEM and WOW6432Node.">
 <meta property="og:url" content="https://softwarepackager.com/real-time-issues.html">
 <meta name="theme-color" content="#f2f3f3">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
@@ -31,6 +31,49 @@
 <details id="err-1603"><summary><h3>Install fails with 1603</h3></summary><div class="fix"><div><p><b>Cause</b>1603 is a general MSI failure. The real reason is earlier in the log.</p></div><div><p><b>Fix</b>Run it again with <code>/l*v "C:\Windows\Temp\app.log"</code>, then search the log for <code>Return value 3</code>. The lines just above it usually name the action that failed. <a href="class-10-reading-msi-logs.html">Lesson 10</a> shows how to read the log.</p></div></div></details>
 <details id="err-1618"><summary><h3>Install fails with 1618</h3></summary><div class="fix"><div><p><b>Cause</b>Another Windows Installer job is already running, so yours cannot start.</p></div><div><p><b>Fix</b>Wait and try again. In Intune, keep 1618 set to Retry in the return codes. In a script, wait for the other install to finish before you start.</p></div></div></details>
 <details id="exit-zero"><summary><h3>Exit code 0, but nothing is installed</h3></summary><div class="fix"><div><p><b>Cause</b>The EXE starts a second process and closes straight away, so your script thinks the install is done. Some setups also install only when started from their own folder.</p></div><div><p><b>Fix</b>Watch the child processes in Task Manager or Process Monitor. Make your script wait for the real installer, then check that the app exists before you return success. In PSADT 4.1, <code>Start-ADTProcess</code> has <code>-WaitForChildProcesses</code> for this, and <code>-WorkingDirectory</code> to start the setup from its own folder.</p></div></div></details>
+
+<details id="pending-reboot"><summary><h3>Setup stops with "a restart is pending" on a machine you can't reboot yet<span class="tag">Use with care</span></h3></summary><div class="fix"><div>
+<p><b>Symptom</b>The installer quits at once and asks for a restart first, for example "A previous installation requires a restart" or "Please restart your computer before installing". An MSI may fail its launch condition, and the verbose log shows <code>Property(S): MsiSystemRebootPending = 1</code>. It often happens on a test VM or a busy user's PC where a reboot isn't possible right now.</p>
+<p><b>Cause</b>When a program can't replace or delete a file that is in use, it asks Windows to do it at the next restart. Windows stores these jobs in the REG_MULTI_SZ value <code>PendingFileRenameOperations</code> under <code>HKLM\SYSTEM\CurrentControlSet\Control\Session Manager</code>. Each job is a source path followed by a destination path, and an empty destination means "delete this file". Windows runs them in order early in the next start, right after AUTOCHK. Windows Installer sets <code>MsiSystemRebootPending</code> to 1 when this value holds jobs, and many EXE setups read the value directly.</p></div><div>
+<p><b>Fix</b></p>
+<ol><li>Reboot if you can. That is always the safe fix, because the jobs then really run.</li>
+<li>See what is pending: <code>Get-ADTPendingReboot</code> in PSADT shows <code>IsFileRenameRebootPending</code> and the list itself, or use Sysinternals <code>pendmoves.exe</code>. If the list holds Windows Update, driver or security product files, don't touch it: reboot.</li>
+<li>Check that this is the check that blocks you. Other places setups look at are <code>HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending</code>, <code>HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired</code> and the ConfigMgr client. Those mean Windows itself needs the restart, so never delete them. To see which one the setup reads, run Process Monitor with a filter on <code>Path contains PendingFileRenameOperations</code> or <code>RebootPending</code>.</li>
+<li>For an MSI, the cleaner fix is a transform that drops the launch condition row that tests <code>MsiSystemRebootPending</code>. Nothing on the machine is touched.</li>
+<li>For an EXE that only checks <code>PendingFileRenameOperations</code>: save the value, remove it, run the install, then put it back exactly, with any new jobs the setup added kept after the old ones. The example below does this and always restores, even when the install fails.</li></ol>
+<p>PSADT v4 example, in the Install section of <code>Invoke-AppDeployToolkit.ps1</code>:</p>
+<div class="code"><pre><code>$smPath = &#x27;SYSTEM\CurrentControlSet\Control\Session Manager&#x27;
+$name   = &#x27;PendingFileRenameOperations&#x27;
+$hklm   = [Microsoft.Win32.Registry]::LocalMachine
+
+# 1. Save the pending jobs, in memory and in a file in case the script is killed
+$saved = $hklm.OpenSubKey($smPath).GetValue($name)
+if ($saved) {
+    Export-Clixml -InputObject $saved -LiteralPath &quot;$env:WinDir\Temp\PendingFileRenameOperations.backup.xml&quot;
+    Write-ADTLogEntry -Message &quot;Saved $($saved.Count) lines of $name.&quot;
+    Remove-ADTRegistryKey -LiteralPath &quot;HKLM\$smPath&quot; -Name $name
+}
+
+try {
+    # 2. Install
+    Start-ADTProcess -FilePath &#x27;setup.exe&#x27; -ArgumentList &#x27;/S&#x27;
+}
+finally {
+    # 3. Put the old jobs back first, then any the setup added
+    if ($saved) {
+        $key   = $hklm.OpenSubKey($smPath, $true)
+        $added = $key.GetValue($name)
+        [string[]]$merged = @($saved) + @($added | Where-Object { $null -ne $_ })
+        $key.SetValue($name, $merged, [Microsoft.Win32.RegistryValueKind]::MultiString)
+        $key.Close()
+        Write-ADTLogEntry -Message &quot;Restored $name with $($merged.Count) lines.&quot;
+        Remove-Item -LiteralPath &quot;$env:WinDir\Temp\PendingFileRenameOperations.backup.xml&quot; -Force
+    }
+}</code></pre></div>
+<p>The script reads and writes the value with .NET so the empty lines, which mean "delete", stay exactly where they were. If the script is ever killed halfway, the saved copy is in <code>C:\Windows\Temp</code>; load it with <code>Import-Clixml</code> and write it back the same way before anyone reboots.</p>
+<p><b>Test it</b> On a test VM, run <code>pendmoves.exe</code> and save its output. Run the package, then run <code>pendmoves.exe</code> again. The old jobs must all be there, in the same order, with the setup's new jobs after them. Then reboot once and check that the files were renamed or removed.</p>
+<p><b>The risk</b> These entries are real work Windows still has to do, such as finishing an update or removing a locked file. If they are lost, that work never happens and an app or update can break. Use this only for packaging and testing, or when a reboot truly has to wait, and let the machine restart soon after.</p>
+<p><small>Sources: Microsoft's MoveFileEx documentation (MOVEFILE_DELAY_UNTIL_REBOOT), the MsiSystemRebootPending property reference and PSADT's Get-ADTPendingReboot, checked January 2027.</small></p></div></div></details>
 
 <h2 class="sec" id="system" style="margin-top:72px">Only fails as SYSTEM</h2>
 <details id="squirrel-system"><summary><h3>App crashes with 0xe0434352 after a SYSTEM install</h3></summary><div class="fix"><div>
