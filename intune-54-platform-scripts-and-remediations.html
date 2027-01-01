@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Platform scripts and remediations (Intune lesson 54)</title>
+<meta name="claude:search" content="Intune lesson 54 of 57 in a free Microsoft Intune course, Part 8: Advanced tools, automation and monitoring. Platform scripts and remediations. Running PowerShell on Windows and shell scripts on Macs from Intune: platform scripts and every option, remediations with detection and fix scripts on a schedule, exit codes and output, running one now on a device, and examples a packager uses every week. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="Intune platform scripts and remediations: every option, detection and remediation scripts, schedules, exit codes, on-demand runs and tested examples.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-54-platform-scripts-and-remediations.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 54: Platform scripts and remediations">
+<meta property="og:description" content="Intune platform scripts and remediations: every option, detection and remediation scripts, schedules, exit codes, on-demand runs and tested examples.">
+<meta property="og:url" content="https://softwarepackager.com/intune-54-platform-scripts-and-remediations.html">
+<meta name="theme-color" content="#f2f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 54: Platform scripts and remediations", "description": "Running PowerShell on Windows and shell scripts on Macs from Intune: platform scripts and every option, remediations with detection and fix scripts on a schedule, exit codes and output, running one now on a device, and examples a packager uses every week.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="w">
+<a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a>
+<button class="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
+<nav aria-label="Main" id="mainnav"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div id="content"></div>
+<div class="progress" aria-hidden="true"><span></span></div>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 8: Advanced tools, automation and monitoring · Lesson 54 of 57</p><h1>Platform scripts and remediations</h1><p>Running PowerShell on Windows and shell scripts on Macs from Intune: platform scripts and every option, remediations with detection and fix scripts on a schedule, exit codes and output, running one now on a device, and examples a packager uses every week.</p><p class="meta">About 40 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w lesson"><aside class="otp" aria-label="On this page"><details open><summary>On this page</summary><ol><li><a href="#platform-scripts-windows-powershell">Platform scripts (Windows PowerShell)</a></li><li><a href="#remediations">Remediations</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#lab">Lab</a></li><li><a href="#quiz">Check yourself</a></li></ol></details></aside><article class="prose">
+<p>Intune runs scripts in two ways. <b>Platform scripts</b> run once, like a one-off job. <b>Remediations</b> (formerly proactive remediations) run a detection script on a schedule and, when it finds a problem, a fix script. Both run through the Intune Management Extension (<a href="intune-38-how-the-ime-runs-a-win32-app.html">Intune lesson 38</a>) and are under <b>Devices &gt; Scripts and remediations</b>.</p>
+<h2 id="platform-scripts-windows-powershell">Platform scripts (Windows PowerShell)</h2>
+<div class="tbl"><table>
+<tr><th>Option</th><th>Default</th><th>Meaning</th></tr>
+<tr><td>Run this script using the logged on credentials</td><td>No (SYSTEM)</td><td>Yes runs as the signed-in user, for HKCU or profile changes.</td></tr>
+<tr><td>Enforce script signature check</td><td>No</td><td>Yes runs only signed scripts from a trusted publisher.</td></tr>
+<tr><td>Run script in 64 bit PowerShell Host</td><td>No (32-bit)</td><td>Set Yes for most scripts, or registry and file paths go to the 32-bit views.</td></tr>
+</table></div>
+<ul>
+<li>A script runs once per device (or user); it runs again only if you change it or it failed. Failed scripts are retried up to three times.</li>
+<li>Maximum size 200 KB. Output isn't shown in Intune, so write a log file such as <code>C:\Windows\Logs\Contoso\script.log</code>.</li>
+<li>For anything that installs software, use a Win32 app instead: it has detection, retries and reporting.</li>
+</ul>
+<h3>macOS shell scripts</h3>
+<p>Under the same page for macOS: run as the signed-in user or root, hide notifications, a <b>script frequency</b> (not configured means once, or every 15 minutes up to weekly) and <b>max number of times to retry</b> if it fails. Script output goes to the IntuneMDMDaemon logs on the Mac.</p>
+<h2 id="remediations">Remediations</h2>
+<figure class="fig"><svg viewBox="0 0 760 260" role="img" aria-label="How a remediation runs"><defs><marker id="m152a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m152b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="20" y="80" width="170" height="80" rx="8"/><text x="105.0" y="115.5" text-anchor="middle" class="tw th">Detection script</text><text x="105.0" y="134.5" text-anchor="middle" class="tw">runs on schedule</text><rect class="bg" x="300" y="20" width="190" height="70" rx="8"/><text x="395.0" y="50.5" text-anchor="middle" class="th">exit 0:</text><text x="395.0" y="69.5" text-anchor="middle" class="ts">all fine, stop</text><rect class="bw" x="300" y="150" width="190" height="70" rx="8"/><text x="395.0" y="180.5" text-anchor="middle" class="th">exit 1:</text><text x="395.0" y="199.5" text-anchor="middle" class="ts">issue found</text><rect class="bb" x="570" y="150" width="170" height="70" rx="8"/><text x="655.0" y="180.5" text-anchor="middle" class="tw th">Remediation</text><text x="655.0" y="199.5" text-anchor="middle" class="tw">script runs</text><path class="ln" d="M190,110 L300,55" marker-end="url(#m152a)"/><path class="ln" d="M190,130 L300,185" marker-end="url(#m152a)"/><path class="ln" d="M490,185 L570,185" marker-end="url(#m152a)"/><text x="655" y="245" text-anchor="middle" class="ts">then detection runs again</text></svg><figcaption>The report shows detection and remediation results for every device.</figcaption></figure>
+<figure class="fig"><svg viewBox="0 0 760 328" role="img" aria-label="Remediation: settings"><defs><marker id="m153a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m153b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bx" x="10" y="10" width="740" height="308" rx="8"/><path class="bk" d="M10,18 a8,8 0 0 1 8,-8 h724 a8,8 0 0 1 8,8 v22 h-740 z"/><text x="24" y="30" text-anchor="start" class="tw th" style="font-size:12.5px">Microsoft Intune admin center</text><text x="26" y="60" text-anchor="start" class="ts" style="font-size:11.5px">Devices &gt; Scripts and remediations &gt; Remediations &gt; Create</text><circle cx="38" cy="84" r="10" class="bg"/><text x="38" y="88" text-anchor="middle" class="ts" style="font-size:11px">1</text><text x="54" y="88" text-anchor="start" class="ts" style="font-size:11.5px">Basics</text><circle cx="121.6" cy="84" r="10" class="bb"/><text x="121.6" y="88" text-anchor="middle" class="tw th" style="font-size:11px">2</text><text x="137.6" y="88" text-anchor="start" class="th" style="font-size:11.5px">Settings</text><circle cx="218.39999999999998" cy="84" r="10" class="bg"/><text x="218.39999999999998" y="88" text-anchor="middle" class="ts" style="font-size:11px">3</text><text x="234.39999999999998" y="88" text-anchor="start" class="ts" style="font-size:11.5px">Scope tags</text><circle cx="328.4" cy="84" r="10" class="bg"/><text x="328.4" y="88" text-anchor="middle" class="ts" style="font-size:11px">4</text><text x="344.4" y="88" text-anchor="start" class="ts" style="font-size:11.5px">Assignments</text><circle cx="445.0" cy="84" r="10" class="bg"/><text x="445.0" y="88" text-anchor="middle" class="ts" style="font-size:11px">5</text><text x="461.0" y="88" text-anchor="start" class="ts" style="font-size:11.5px">Review + create</text><path class="ln" d="M26,104 L734,104" style="stroke-width:1"/><text x="26" y="139.0" text-anchor="start" class="t" style="font-size:12.5px">Detection script file</text><rect class="bx" x="416" y="121" width="318" height="28" rx="4" style="stroke-width:1"/><text x="426" y="139.0" text-anchor="start" class="mono" style="font-size:11.5px">Detect-CADLicense.ps1</text><text x="26" y="177.0" text-anchor="start" class="t" style="font-size:12.5px">Remediation script file</text><rect class="bx" x="416" y="159" width="318" height="28" rx="4" style="stroke-width:1"/><text x="426" y="177.0" text-anchor="start" class="mono" style="font-size:11.5px">Fix-CADLicense.ps1</text><text x="26" y="215.0" text-anchor="start" class="t" style="font-size:12.5px">Run this script using the logged-on credentials</text><rect class="bx" x="416" y="198" width="54" height="26" rx="4" style="stroke-width:1"/><text x="443.0" y="215.0" text-anchor="middle" class="ts" style="font-size:11.5px">Yes</text><rect class="bb" x="470" y="198" width="54" height="26" rx="4" style="stroke-width:1"/><text x="497.0" y="215.0" text-anchor="middle" class="tw th" style="font-size:11.5px">No</text><text x="26" y="253.0" text-anchor="start" class="t" style="font-size:12.5px">Enforce script signature check</text><rect class="bx" x="416" y="236" width="54" height="26" rx="4" style="stroke-width:1"/><text x="443.0" y="253.0" text-anchor="middle" class="ts" style="font-size:11.5px">Yes</text><rect class="bb" x="470" y="236" width="54" height="26" rx="4" style="stroke-width:1"/><text x="497.0" y="253.0" text-anchor="middle" class="tw th" style="font-size:11.5px">No</text><text x="26" y="291.0" text-anchor="start" class="t" style="font-size:12.5px">Run script in 64-bit PowerShell</text><rect class="bb" x="416" y="274" width="54" height="26" rx="4" style="stroke-width:1"/><text x="443.0" y="291.0" text-anchor="middle" class="tw th" style="font-size:11.5px">Yes</text><rect class="bx" x="470" y="274" width="54" height="26" rx="4" style="stroke-width:1"/><text x="497.0" y="291.0" text-anchor="middle" class="ts" style="font-size:11.5px">No</text></svg><figcaption>A drawing of the remediation settings page.</figcaption></figure>
+<ul>
+<li><b>Detection script</b>: exit <b>1</b> means "issue found, run the remediation"; exit <b>0</b> means fine.</li>
+<li><b>Remediation script</b>: fixes it; exit 0 on success. Detection then runs again to confirm.</li>
+<li>Anything the scripts write to standard output appears in the report (the last part of it), so write one useful line.</li>
+<li><b>Schedule</b> in assignments: once, hourly, or daily at a time, per group.</li>
+<li>Licence: Windows Enterprise E3/E5 or Education A3/A5 (including Microsoft 365 plans), or Windows 365 Enterprise, with Windows diagnostic data turned on.</li>
+<li>Microsoft ships ready-made script packages (for example to restart stopped Office click-to-run services); use them as examples.</li>
+<li><b>Run remediation</b> on a device's page runs one now, without waiting for the schedule.</li>
+</ul>
+<h3>Example: a licence file that users keep deleting</h3>
+<div class="code"><pre><code># Detect-CADLicense.ps1
+$lic = &quot;$env:ProgramData\Contoso\CAD\license.lic&quot;
+if (Test-Path $lic) { Write-Output &#x27;License present&#x27;; exit 0 }
+Write-Output &#x27;License missing&#x27;; exit 1</code></pre></div>
+<div class="code"><pre><code># Fix-CADLicense.ps1
+$dir = &quot;$env:ProgramData\Contoso\CAD&quot;
+New-Item -Path $dir -ItemType Directory -Force | Out-Null
+Set-Content -Path &quot;$dir\license.lic&quot; -Value &#x27;SERVER lic01.contoso.example 27000&#x27; -Encoding ascii
+Write-Output &#x27;License restored&#x27;; exit 0</code></pre></div>
+<h3>Other remediations packagers use</h3>
+<ul>
+<li>Clear a stuck <code>C:\Windows\IMECache</code> folder older than a week.</li>
+<li>Reset a per-user setting that an app keeps breaking (run with logged-on credentials).</li>
+<li>Report-only detection, with no remediation script: an inventory of something Intune doesn't collect, such as a licence server setting.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p>Logs: <code>AgentExecutor.log</code> (platform scripts) and <code>HealthScripts.log</code> (remediations) in the IME logs folder. The scripts are cached under <code>C:\Windows\IMECache\HealthScripts</code> while they run.</p>
+<div class="tbl"><table>
+<tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>Script never runs</td><td>Assigned to users who never sign in to that device, or IME not installed</td><td>Assign to devices; check the IME.</td></tr>
+<tr><td>Registry change lands in WOW6432Node</td><td>32-bit PowerShell host</td><td>Run in 64-bit.</td></tr>
+<tr><td>Remediation runs every time</td><td>Detection still exits 1 after the fix</td><td>Test both scripts as SYSTEM.</td></tr>
+<tr><td>"Without issues" but nothing fixed</td><td>Detection exits 0 always</td><td>Check the logic and exit codes.</td></tr>
+</table></div>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>Create the licence remediation above, assign it to your VM hourly, delete the licence file and use Run remediation on the device page. Read the result and output in the report and in HealthScripts.log. Then write a platform script that logs the PowerShell bitness, run it once in 32-bit and once in 64-bit, and compare.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>What exit code from a detection script starts the remediation?</summary><p>1.</p></details><details><summary>Why set Run script in 64 bit PowerShell Host to Yes?</summary><p>So registry and file paths aren’t redirected to the 32-bit views.</p></details><details><summary>How often does a platform script run?</summary><p>Once, or again only if changed or if it failed.</p></details><details><summary>Which log shows remediations?</summary><p>HealthScripts.log.</p></details><details><summary>How do you run a remediation immediately on one device?</summary><p>Run remediation on the device’s page.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-53-remote-actions-and-diagnostics.html"><span>Previous</span><b>Intune lesson 53: Remote actions and device diagnostics</b></a><a class="nx" href="intune-55-automating-intune-with-graph.html"><span>Next</span><b>Intune lesson 55: Automating Intune with Microsoft Graph and PowerShell</b></a></nav>
+</main>
+<footer class="w">
+<div class="fcols">
+<div class="fbrand"><a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a><p>Silent switches, PSADT v4 and Intune, from a working application packager.</p></div>
+<div><h2>Learn</h2><ul><li><a href="classes.html">Packaging course</a></li><li><a href="intune-course.html">Intune course</a></li><li><a href="intune-md-102-map.html">MD-102 map</a></li><li><a href="interview-questions.html">Interview questions</a></li></ul></div>
+<div><h2>Tools</h2><ul><li><a href="silent-switches.html">Silent switches</a></li><li><a href="psadt-v4-snippets.html">PSADT v4 snippets</a></li><li><a href="search.html">Search the site</a></li><li><a href="suggest.html">Suggest a switch</a></li></ul></div>
+<div><h2>Guides</h2><ul><li><a href="real-time-issues.html">Real-time issues</a></li><li><a href="intune.html">Intune guide</a></li><li><a href="class-32-documentation-and-handover.html">Free templates</a></li><li><a href="about.html">About this site</a></li></ul></div>
+</div>
+<p class="legal">An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p>
+</footer>
+<script src="assets/ui.js" defer></script><script src="assets/copy.js" defer></script>
+</body>
+</html>

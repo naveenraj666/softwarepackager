@@ -2,7 +2,7 @@
 
 **Open the website: https://naveenraj666.github.io/softwarepackager/**
 
-Static website for softwarepackager.com: silent install switches for 9,700+ apps, with site-wide search and a form to suggest switches, PSADT v4 snippets, a 33-lesson application packaging course with diagrams and downloadable templates, a 40-lesson Intune course covering MD-102, a silent switch search on the home page, real packaging issues, Intune guides and 93 interview questions.
+Static website for softwarepackager.com: silent install switches for 9,700+ apps, with site-wide search and a form to suggest switches, PSADT v4 snippets, a 33-lesson application packaging course with diagrams and downloadable templates, a 57-lesson Intune course covering MD-102, a silent switch search on the home page, real packaging issues, Intune guides and 93 interview questions.
 
 Plain HTML, CSS and JavaScript with no build step, so GitHub Pages can serve it as it is.
 

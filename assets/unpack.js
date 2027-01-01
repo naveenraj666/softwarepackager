@@ -11,11 +11,12 @@ const PLATES=[{word:'MSI',plate:'#ffffff',text:INK},{word:'1603',plate:BLUE,text
 const still=()=>root.classList.add('still');
 const small=matchMedia('(max-width:700px)').matches;
 
-// Skip the 3D where it would make the first screen slow: reduced motion, data saver, slow networks, small low-memory phones
+// Skip the 3D where it would be slow or get in the way: phones, reduced motion, data saver and slow networks
 function worthIt(){
+ if(small)return false;
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return false;
  const c=navigator.connection;if(c&&(c.saveData||/(^|-)2g|3g/.test(c.effectiveType||'')))return false;
- if(small&&((navigator.deviceMemory||8)<4||(navigator.hardwareConcurrency||8)<4))return false;
+ if((navigator.deviceMemory||8)<4||(navigator.hardwareConcurrency||8)<4)return false;
  return true}
 const idle=()=>new Promise(r=>'requestIdleCallback'in window?requestIdleCallback(r,{timeout:1500}):setTimeout(r,300));
 
@@ -26,8 +27,8 @@ async function start(){
  T=await import('./three.module.min.js');
  let gl;try{gl=new T.WebGLRenderer({antialias:!small,alpha:true,powerPreference:'low-power'})}catch{return still()}
  try{await document.fonts.load('600 100px "Host Grotesk"')}catch{}
- // If the visitor has already scrolled into the plain page, leave it as it is rather than jump
- if(scrollY>40){gl.dispose();return still()}
+ // If the visitor has already scrolled down to the box, leave the plain layout rather than jump
+ if(unpack.getBoundingClientRect().top<innerHeight*.35){gl.dispose();return still()}
  gl.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));
  gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap;
  gl.domElement.setAttribute('aria-hidden','true');root.classList.remove('still');stage.prepend(gl.domElement);

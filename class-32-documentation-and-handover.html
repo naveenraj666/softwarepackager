@@ -12,17 +12,25 @@
 <meta property="og:title" content="Lesson 32: Documentation and handover">
 <meta property="og:description" content="Packaging documentation with free templates: request form, test record and release note, plus naming, storage and handover.">
 <meta property="og:url" content="https://softwarepackager.com/class-32-documentation-and-handover.html">
-<meta name="theme-color" content="#f2f3f3">
+<meta name="theme-color" content="#f2f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
 <link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Lesson 32: Documentation and handover", "description": "The paperwork that makes packaging work in a team: the request form, the source analysis, the test record and the release note, with free templates to download, plus how to hand a package over to deployment and support.", "inLanguage": "en", "isPartOf": {"@type": "Course", "name": "Application packaging course", "provider": {"@type": "Organization", "name": "Software Packager", "url": "https://softwarepackager.com/"}}}</script>
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <header class="w">
-<a href="index.html">Software Packager</a>
-<nav aria-label="Main"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+<a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a>
+<button class="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
+<nav aria-label="Main" id="mainnav"><a href="classes.html" aria-current="page">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
 </header>
+<div id="content"></div>
+<div class="progress" aria-hidden="true"><span></span></div>
 <div class="title w"><p class="crumb"><a href="classes.html">Course</a> · Part 6: Modern formats and the job · Lesson 32 of 33</p><h1>Documentation and handover</h1><p>The paperwork that makes packaging work in a team: the request form, the source analysis, the test record and the release note, with free templates to download, plus how to hand a package over to deployment and support.</p><p class="meta">About 20 minutes to read</p></div>
-<main class="w"><article class="prose">
+<main class="w lesson"><aside class="otp" aria-label="On this page"><details open><summary>On this page</summary><ol><li><a href="#free-templates">Free templates</a></li><li><a href="#the-request-form">The request form</a></li><li><a href="#analysis-notes">Analysis notes</a></li><li><a href="#the-test-record">The test record</a></li><li><a href="#the-release-note">The release note</a></li><li><a href="#naming-and-storing-packages">Naming and storing packages</a></li><li><a href="#handing-over">Handing over</a></li><li><a href="#lab">Test-lab task</a></li><li><a href="#quiz">Check yourself</a></li></ol></details></aside><article class="prose">
 <p>Packages outlive the people who built them. A year later someone has to update the app, fix a failure or answer an audit, and the only help they have is what you wrote down. Good documentation is also what makes a packaging team look professional to the business.</p>
 <figure class="fig"><svg viewBox="0 0 760 240" role="img" aria-label="One document at each step of the job"><defs><marker id="m67a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m67b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="170" height="110" rx="8"/><text x="105.0" y="81.0" text-anchor="middle" class="th" style="font-size:13.5px">Request form</text><text x="105.0" y="100.0" text-anchor="middle" class="ts" style="font-size:13.5px">what the business</text><text x="105.0" y="119.0" text-anchor="middle" class="ts" style="font-size:13.5px">needs</text><path class="ln" d="M190,95 L205,95" marker-end="url(#m67a)"/><rect class="bl" x="205" y="40" width="170" height="110" rx="8"/><text x="290.0" y="81.0" text-anchor="middle" class="th" style="font-size:13.5px">Analysis notes</text><text x="290.0" y="100.0" text-anchor="middle" class="ts" style="font-size:13.5px">installer type,</text><text x="290.0" y="119.0" text-anchor="middle" class="ts" style="font-size:13.5px">switches, issues</text><path class="ln" d="M375,95 L390,95" marker-end="url(#m67a)"/><rect class="bb" x="390" y="40" width="170" height="110" rx="8"/><text x="475.0" y="81.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Test record</text><text x="475.0" y="100.0" text-anchor="middle" class="tw" style="font-size:13.5px">every test,</text><text x="475.0" y="119.0" text-anchor="middle" class="tw" style="font-size:13.5px">pass or fail</text><path class="ln" d="M560,95 L575,95" marker-end="url(#m67a)"/><rect class="bk" x="575" y="40" width="170" height="110" rx="8"/><text x="660.0" y="81.0" text-anchor="middle" class="tw th" style="font-size:13.5px">Release note</text><text x="660.0" y="100.0" text-anchor="middle" class="tw" style="font-size:13.5px">commands, rules,</text><text x="660.0" y="119.0" text-anchor="middle" class="tw" style="font-size:13.5px">known issues</text><text x="380" y="195" text-anchor="middle" class="ts">Keep all four with the package source, named with the app and version.</text></svg><figcaption>Good documents mean anyone in the team can update, fix or redeploy a package a year later.</figcaption></figure>
 <h2 id="free-templates">Free templates</h2>
@@ -63,7 +71,15 @@
 </article>
 <nav class="pn" aria-label="Lessons"><a href="class-31-packaging-for-virtual-desktops.html"><span>Previous</span><b>Lesson 31: Packaging for virtual desktops</b></a><a class="next" href="class-33-automating-packaging.html"><span>Next</span><b>Lesson 33: Automating packaging</b></a></nav>
 </main>
-<footer class="w"><p>An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p><p><a href="about.html">About this site</a></p></footer>
-<script src="assets/copy.js" defer></script>
+<footer class="w">
+<div class="fcols">
+<div class="fbrand"><a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a><p>Silent switches, PSADT v4 and Intune, from a working application packager.</p></div>
+<div><h2>Learn</h2><ul><li><a href="classes.html">Packaging course</a></li><li><a href="intune-course.html">Intune course</a></li><li><a href="intune-md-102-map.html">MD-102 map</a></li><li><a href="interview-questions.html">Interview questions</a></li></ul></div>
+<div><h2>Tools</h2><ul><li><a href="silent-switches.html">Silent switches</a></li><li><a href="psadt-v4-snippets.html">PSADT v4 snippets</a></li><li><a href="search.html">Search the site</a></li><li><a href="suggest.html">Suggest a switch</a></li></ul></div>
+<div><h2>Guides</h2><ul><li><a href="real-time-issues.html">Real-time issues</a></li><li><a href="intune.html">Intune guide</a></li><li><a href="class-32-documentation-and-handover.html">Free templates</a></li><li><a href="about.html">About this site</a></li></ul></div>
+</div>
+<p class="legal">An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p>
+</footer>
+<script src="assets/ui.js" defer></script><script src="assets/copy.js" defer></script>
 </body>
 </html>

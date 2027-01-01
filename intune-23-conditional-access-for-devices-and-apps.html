@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Conditional Access for devices and apps (Intune lesson 23)</title>
+<meta name="claude:search" content="Intune lesson 23 of 57 in a free Microsoft Intune course, Part 4: Compliance, Conditional Access and security. Conditional Access for devices and apps, and troubleshooting. The Conditional Access policies that use Intune: requiring compliant devices, protecting mobile apps, blocking unmanaged platforms and legacy sign-in, a rollout plan that doesn’t lock people out, and how to read sign-in logs when someone is blocked. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="Conditional Access with Intune: require compliant devices, app protection on phones, block legacy sign-in, a safe rollout, and reading sign-in logs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-23-conditional-access-for-devices-and-apps.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 23: Conditional Access for devices and apps, and troubleshooting">
+<meta property="og:description" content="Conditional Access with Intune: require compliant devices, app protection on phones, block legacy sign-in, a safe rollout, and reading sign-in logs.">
+<meta property="og:url" content="https://softwarepackager.com/intune-23-conditional-access-for-devices-and-apps.html">
+<meta name="theme-color" content="#f2f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 23: Conditional Access for devices and apps, and troubleshooting", "description": "The Conditional Access policies that use Intune: requiring compliant devices, protecting mobile apps, blocking unmanaged platforms and legacy sign-in, a rollout plan that doesn\u2019t lock people out, and how to read sign-in logs when someone is blocked.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="w">
+<a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a>
+<button class="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
+<nav aria-label="Main" id="mainnav"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div id="content"></div>
+<div class="progress" aria-hidden="true"><span></span></div>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 4: Compliance, Conditional Access and security · Lesson 23 of 57</p><h1>Conditional Access for devices and apps, and troubleshooting</h1><p>The Conditional Access policies that use Intune: requiring compliant devices, protecting mobile apps, blocking unmanaged platforms and legacy sign-in, a rollout plan that doesn’t lock people out, and how to read sign-in logs when someone is blocked.</p><p class="meta">About 40 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w lesson"><aside class="otp" aria-label="On this page"><details open><summary>On this page</summary><ol><li><a href="#require-a-compliant-device-windows-and-macos">Require a compliant device (Windows and macOS)</a></li><li><a href="#require-app-protection-on-phones">Require app protection on phones</a></li><li><a href="#block-what-you-don-t-manage">Block what you don't manage</a></li><li><a href="#rollout-plan">Rollout plan</a></li><li><a href="#troubleshooting-a-blocked-user">Troubleshooting a blocked user</a></li><li><a href="#lab">Lab</a></li><li><a href="#quiz">Check yourself</a></li></ol></details></aside><article class="prose">
+<p>With the parts of a policy understood (<a href="intune-22-conditional-access-how-it-works.html">Intune lesson 22</a>), this lesson builds the policies that link Intune to Conditional Access, rolls them out safely, and shows how to find out why someone was blocked.</p>
+<div class="warn"><b>Words used in this lesson</b><b>Legacy authentication</b>: old sign-in methods (such as basic authentication for mail) that can't do MFA. <b>Unmanaged device</b>: a device Intune doesn't manage. <b>Error 53000</b>: the sign-in error for a device that doesn't meet a device requirement.</div>
+<figure class="fig"><svg viewBox="0 0 760 380" role="img" aria-label="A starter set of device and app policies"><defs><marker id="m82a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m82b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bw" x="20" y="20" width="230" height="150" rx="8"/><text x="135.0" y="62.0" text-anchor="middle" class="th" style="font-size:12px">CA001</text><text x="135.0" y="81.0" text-anchor="middle" class="ts" style="font-size:12px">Block legacy</text><text x="135.0" y="100.0" text-anchor="middle" class="ts" style="font-size:12px">authentication</text><text x="135.0" y="119.0" text-anchor="middle" class="ts" style="font-size:12px"></text><text x="135.0" y="138.0" text-anchor="middle" class="ts" style="font-size:12px">All users, other clients: block</text><rect class="bl" x="265" y="20" width="230" height="150" rx="8"/><text x="380.0" y="62.0" text-anchor="middle" class="th" style="font-size:12px">CA010</text><text x="380.0" y="81.0" text-anchor="middle" class="ts" style="font-size:12px">Require MFA</text><text x="380.0" y="100.0" text-anchor="middle" class="ts" style="font-size:12px">for everyone</text><text x="380.0" y="119.0" text-anchor="middle" class="ts" style="font-size:12px"></text><text x="380.0" y="138.0" text-anchor="middle" class="ts" style="font-size:12px">All users, all resources</text><rect class="bb" x="510" y="20" width="230" height="150" rx="8"/><text x="625.0" y="62.0" text-anchor="middle" class="tw th" style="font-size:12px">CA101</text><text x="625.0" y="81.0" text-anchor="middle" class="tw" style="font-size:12px">Compliant device</text><text x="625.0" y="100.0" text-anchor="middle" class="tw" style="font-size:12px">Windows and macOS</text><text x="625.0" y="119.0" text-anchor="middle" class="tw" style="font-size:12px"></text><text x="625.0" y="138.0" text-anchor="middle" class="tw" style="font-size:12px">All resources: compliant</text><rect class="bb" x="20" y="185" width="230" height="150" rx="8"/><text x="135.0" y="227.0" text-anchor="middle" class="tw th" style="font-size:12px">CA102</text><text x="135.0" y="246.0" text-anchor="middle" class="tw" style="font-size:12px">App protection</text><text x="135.0" y="265.0" text-anchor="middle" class="tw" style="font-size:12px">iOS and Android</text><text x="135.0" y="284.0" text-anchor="middle" class="tw" style="font-size:12px"></text><text x="135.0" y="303.0" text-anchor="middle" class="tw" style="font-size:12px">Office 365: app protection</text><rect class="bw" x="265" y="185" width="230" height="150" rx="8"/><text x="380.0" y="227.0" text-anchor="middle" class="th" style="font-size:12px">CA103</text><text x="380.0" y="246.0" text-anchor="middle" class="ts" style="font-size:12px">Block unknown</text><text x="380.0" y="265.0" text-anchor="middle" class="ts" style="font-size:12px">platforms</text><text x="380.0" y="284.0" text-anchor="middle" class="ts" style="font-size:12px"></text><text x="380.0" y="303.0" text-anchor="middle" class="ts" style="font-size:12px">Other platforms: block</text><rect class="bl" x="510" y="185" width="230" height="150" rx="8"/><text x="625.0" y="227.0" text-anchor="middle" class="th" style="font-size:12px">CA020</text><text x="625.0" y="246.0" text-anchor="middle" class="ts" style="font-size:12px">MFA to join</text><text x="625.0" y="265.0" text-anchor="middle" class="ts" style="font-size:12px">devices</text><text x="625.0" y="284.0" text-anchor="middle" class="ts" style="font-size:12px"></text><text x="625.0" y="303.0" text-anchor="middle" class="ts" style="font-size:12px">User action: register or join</text><text x="380" y="365" text-anchor="middle" class="ts">Each excludes the break-glass accounts and its own exclusion group.</text></svg><figcaption>Six policies cover most companies’ device and app needs.</figcaption></figure>
+<h2 id="require-a-compliant-device-windows-and-macos">Require a compliant device (Windows and macOS)</h2>
+<ol>
+<li>Users: All users (pilot group first). Exclude break-glass accounts and <code>CA101-Exclude</code>.</li>
+<li>Target resources: All resources (or Office 365 to start).</li>
+<li>Conditions: Device platforms include Windows and macOS.</li>
+<li>Grant: <b>Require device to be marked as compliant</b>. During a move from hybrid join, add <b>Require Microsoft Entra hybrid joined device</b> with <b>Require one</b>.</li>
+<li>Report-only first. Check that new devices can still enrol: Autopilot and enrolment need sign-ins before the device is compliant, and Microsoft documents how the enrolment apps are treated. Test it end to end in the pilot.</li>
+</ol>
+<p>Browsers: Edge sends the device state when signed in with the work profile; Chrome needs the Microsoft SSO extension on Windows; Safari on macOS needs Platform SSO or the Company Portal.</p>
+<h2 id="require-app-protection-on-phones">Require app protection on phones</h2>
+<ol>
+<li>Users: All users. Target resources: Office 365.</li>
+<li>Conditions: Device platforms include iOS and Android.</li>
+<li>Grant: <b>Require app protection policy</b>.</li>
+<li>Create app protection policies for those users first (<a href="intune-43-app-protection-policies.html">Intune lesson 43</a>); otherwise they're blocked.</li>
+</ol>
+<p>Users on personal phones then get mail and Teams only in Outlook and Teams with your protection applied, not in the built-in mail app.</p>
+<h2 id="block-what-you-don-t-manage">Block what you don't manage</h2>
+<ul>
+<li><b>Legacy authentication</b>: Client apps condition, Exchange ActiveSync clients and Other clients, Grant Block.</li>
+<li><b>Unknown platforms</b>: Device platforms include Any, exclude Windows, macOS, iOS, Android and Linux, Grant Block.</li>
+<li><b>Web on unmanaged devices</b>: session control <b>Use app enforced restrictions</b> on Exchange and SharePoint, so a browser on a home PC can read but not download.</li>
+</ul>
+<h2 id="rollout-plan">Rollout plan</h2>
+<ol>
+<li>Build every policy in report-only and read a week of results.</li>
+<li>Fix the gaps: devices not enrolled, users without app protection, service accounts that use legacy sign-in.</li>
+<li>Turn on for IT, then a pilot department, then everyone, in weekly steps.</li>
+<li>Tell users first, with what they'll see and the service desk number.</li>
+<li>Keep the break-glass accounts tested every quarter.</li>
+</ol>
+<h2 id="troubleshooting-a-blocked-user">Troubleshooting a blocked user</h2>
+<figure class="fig"><svg viewBox="0 0 760 330" role="img" aria-label="A blocked sign-in in the logs"><defs><marker id="m83a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m83b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect x="10" y="10" width="740" height="310" rx="8" class="bx"/><text x="26" y="40" text-anchor="start" class="th" style="font-size:12.5px">Entra admin center &gt; Monitoring &gt; Sign-in logs &gt; (sign-in) &gt; Conditional Access</text><text x="26" y="80" text-anchor="start" class="th" style="font-size:12px">Policy name</text><text x="380" y="80" text-anchor="start" class="th" style="font-size:12px">Grant controls</text><text x="600" y="80" text-anchor="start" class="th" style="font-size:12px">Result</text><text x="26" y="116" text-anchor="start" class="t" style="font-size:12.5px">CA001 - Block legacy authentication</text><text x="380" y="116" text-anchor="start" class="t" style="font-size:12.5px">Block</text><text x="600" y="116" text-anchor="start" class="t" style="font-size:12.5px">Not applied</text><text x="26" y="160" text-anchor="start" class="t" style="font-size:12.5px">CA010 - Require MFA</text><text x="380" y="160" text-anchor="start" class="t" style="font-size:12.5px">MFA</text><text x="600" y="160" text-anchor="start" class="t" style="font-size:12.5px">Success</text><rect x="18" y="182" width="724" height="32" rx="4" class="bw"/><text x="26" y="204" text-anchor="start" class="t" style="font-size:12.5px">CA101 - Compliant device</text><text x="380" y="204" text-anchor="start" class="t" style="font-size:12.5px">Compliant device</text><text x="600" y="204" text-anchor="start" class="t" style="font-size:12.5px">Failure</text><text x="26" y="248" text-anchor="start" class="t" style="font-size:12.5px">CA102 - App protection</text><text x="380" y="248" text-anchor="start" class="t" style="font-size:12.5px">App protection</text><text x="600" y="248" text-anchor="start" class="t" style="font-size:12.5px">Not applied</text><text x="26" y="300" text-anchor="start" class="ts" style="font-size:12px">Basic info tab: error 53000, &quot;Device is not in required device state: compliant&quot;.</text></svg><figcaption>The Conditional Access tab shows every policy and its result for one sign-in.</figcaption></figure>
+<ol>
+<li>Open <b>Entra admin center &gt; Monitoring &gt; Sign-in logs</b>, find the sign-in by user and time.</li>
+<li><b>Basic info</b> shows the error code and reason. <b>Conditional Access</b> shows each policy with Success, Failure, or Not applied. <b>Device info</b> shows whether the device was recognised, compliant and managed.</li>
+<li>Use <b>What If</b> in Conditional Access to test a user, app, platform and device state before and after a change.</li>
+</ol>
+<div class="tbl"><table>
+<tr><th>Error or symptom</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>53000, device not compliant</td><td>The device is noncompliant, not yet evaluated, or not recognised</td><td>Check compliance in Intune; Check status in Company Portal.</td></tr>
+<tr><td>53000 on a compliant device in a browser</td><td>The browser didn't send the device identity</td><td>Sign in to Edge with the work profile, or add the SSO extension to Chrome.</td></tr>
+<tr><td>53003, access blocked</td><td>A policy with Block applied</td><td>Read which policy; check the conditions.</td></tr>
+<tr><td>Device info empty</td><td>Device not Entra joined or registered, or the PRT is missing</td><td>Check dsregcmd /status (<a href="intune-06-entra-join-types.html">Intune lesson 6</a>).</td></tr>
+<tr><td>Phone user blocked from mail</td><td>Using the built-in mail app, or no app protection policy targets them</td><td>Use Outlook; assign an app protection policy.</td></tr>
+<tr><td>Newly compliant device still blocked</td><td>Token not refreshed yet</td><td>Sign out and in, or wait a short while.</td></tr>
+</table></div>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>Create CA101 (require compliant device, Windows, all resources) in report-only for your test user. Sign in from your compliant VM and from a browser on an unmanaged device, then compare the Report-only results in the sign-in logs. Make the VM noncompliant (from the compliance lab) and sign in again. Use What If to predict each result before you look.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>Which grant control uses Intune compliance?</summary><p>Require device to be marked as compliant.</p></details><details><summary>How do you let hybrid joined PCs in while moving to Entra join?</summary><p>Grant compliant device or hybrid joined device with Require one.</p></details><details><summary>What must exist before requiring app protection?</summary><p>App protection policies assigned to the users.</p></details><details><summary>What does error 53000 mean?</summary><p>The device isn’t in the required state, such as compliant.</p></details><details><summary>Where do you see which policies applied to one sign-in?</summary><p>The Conditional Access tab of the sign-in in the Entra sign-in logs.</p></details><details><summary>How do you block legacy authentication?</summary><p>Client apps condition with Exchange ActiveSync and other clients, grant Block.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-22-conditional-access-how-it-works.html"><span>Previous</span><b>Intune lesson 22: Conditional Access: how it works, part by part</b></a><a class="nx" href="intune-24-bitlocker-and-filevault.html"><span>Next</span><b>Intune lesson 24: Disk encryption: BitLocker and FileVault</b></a></nav>
+</main>
+<footer class="w">
+<div class="fcols">
+<div class="fbrand"><a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a><p>Silent switches, PSADT v4 and Intune, from a working application packager.</p></div>
+<div><h2>Learn</h2><ul><li><a href="classes.html">Packaging course</a></li><li><a href="intune-course.html">Intune course</a></li><li><a href="intune-md-102-map.html">MD-102 map</a></li><li><a href="interview-questions.html">Interview questions</a></li></ul></div>
+<div><h2>Tools</h2><ul><li><a href="silent-switches.html">Silent switches</a></li><li><a href="psadt-v4-snippets.html">PSADT v4 snippets</a></li><li><a href="search.html">Search the site</a></li><li><a href="suggest.html">Suggest a switch</a></li></ul></div>
+<div><h2>Guides</h2><ul><li><a href="real-time-issues.html">Real-time issues</a></li><li><a href="intune.html">Intune guide</a></li><li><a href="class-32-documentation-and-handover.html">Free templates</a></li><li><a href="about.html">About this site</a></li></ul></div>
+</div>
+<p class="legal">An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p>
+</footer>
+<script src="assets/ui.js" defer></script><script src="assets/copy.js" defer></script>
+</body>
+</html>

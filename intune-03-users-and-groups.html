@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Intune users, licences and groups (Intune lesson 3)</title>
+<meta name="claude:search" content="Intune lesson 3 of 57 in a free Microsoft Intune course, Part 1: Intune basics. Users, licences and groups. Every policy and app in Intune goes to a group. How users get licensed, the kinds of groups, how to build dynamic rules step by step, how include, exclude and All users work, and a group plan that stays tidy as the tenant grows. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="Intune users and groups explained: licences, user and device groups, assigned and dynamic membership with rule examples, include and exclude, and a group plan.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-03-users-and-groups.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 3: Users, licences and groups">
+<meta property="og:description" content="Intune users and groups explained: licences, user and device groups, assigned and dynamic membership with rule examples, include and exclude, and a group plan.">
+<meta property="og:url" content="https://softwarepackager.com/intune-03-users-and-groups.html">
+<meta name="theme-color" content="#f2f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 3: Users, licences and groups", "description": "Every policy and app in Intune goes to a group. How users get licensed, the kinds of groups, how to build dynamic rules step by step, how include, exclude and All users work, and a group plan that stays tidy as the tenant grows.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="w">
+<a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a>
+<button class="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
+<nav aria-label="Main" id="mainnav"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div id="content"></div>
+<div class="progress" aria-hidden="true"><span></span></div>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 1: Intune basics · Lesson 3 of 57</p><h1>Users, licences and groups</h1><p>Every policy and app in Intune goes to a group. How users get licensed, the kinds of groups, how to build dynamic rules step by step, how include, exclude and All users work, and a group plan that stays tidy as the tenant grows.</p><p class="meta">About 35 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w lesson"><aside class="otp" aria-label="On this page"><details open><summary>On this page</summary><ol><li><a href="#users-and-licences">Users and licences</a></li><li><a href="#user-groups-and-device-groups">User groups and device groups</a></li><li><a href="#assigned-and-dynamic-membership">Assigned and dynamic membership</a></li><li><a href="#building-a-dynamic-group-step-by-step">Building a dynamic group, step by step</a></li><li><a href="#include-exclude-and-the-built-in-groups">Include, exclude and the built-in groups</a></li><li><a href="#a-group-plan-that-works">A group plan that works</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#lab">Lab</a></li><li><a href="#quiz">Check yourself</a></li></ol></details></aside><article class="prose">
+<p>Nothing in Intune applies until it's assigned, and everything is assigned to <b>groups</b>. Getting groups right matters more than any single setting, because a wrong group sends a policy to the wrong thousand devices.</p>
+<div class="warn"><b>Words used in this lesson</b><b>Security group</b>: an Entra group used to give access and assign policies. <b>Assigned membership</b>: you add members yourself. <b>Dynamic membership</b>: Entra adds members that match a rule. <b>Virtual group</b>: Intune's built-in All users and All devices, which aren't real Entra groups.</div>
+<h2 id="users-and-licences">Users and licences</h2>
+<ul>
+<li>Users come from Entra ID, created in the cloud or synced from Active Directory by Entra Connect.</li>
+<li>Each user who enrols devices needs an <b>Intune licence</b>, usually through Microsoft 365 E3, E5 or Business Premium (<a href="intune-01-what-intune-is.html">Intune lesson 1</a>). Without it, enrolment fails.</li>
+<li>Assign licences to a group (<b>group-based licensing</b> in Entra ID) rather than person by person, so new staff get them automatically.</li>
+<li>Check a user's licences and devices in <b>Users &gt; All users &gt; the user &gt; Licenses</b> and <b>Devices</b>.</li>
+</ul>
+<h2 id="user-groups-and-device-groups">User groups and device groups</h2>
+<figure class="fig"><svg viewBox="0 0 760 260" role="img" aria-label="User groups and device groups"><defs><marker id="m6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="20" width="340" height="200" rx="8"/><text x="190.0" y="77.5" text-anchor="middle" class="th" style="font-size:12.5px">User group</text><text x="190.0" y="96.5" text-anchor="middle" class="ts" style="font-size:12.5px"></text><text x="190.0" y="115.5" text-anchor="middle" class="ts" style="font-size:12.5px">Policy follows the person</text><text x="190.0" y="134.5" text-anchor="middle" class="ts" style="font-size:12.5px">to every device they enrol.</text><text x="190.0" y="153.5" text-anchor="middle" class="ts" style="font-size:12.5px">Good for: apps, app protection,</text><text x="190.0" y="172.5" text-anchor="middle" class="ts" style="font-size:12.5px">user settings</text><rect class="bb" x="400" y="20" width="340" height="200" rx="8"/><text x="570.0" y="77.5" text-anchor="middle" class="tw th" style="font-size:12.5px">Device group</text><text x="570.0" y="96.5" text-anchor="middle" class="tw" style="font-size:12.5px"></text><text x="570.0" y="115.5" text-anchor="middle" class="tw" style="font-size:12.5px">Policy stays with the device,</text><text x="570.0" y="134.5" text-anchor="middle" class="tw" style="font-size:12.5px">whoever signs in.</text><text x="570.0" y="153.5" text-anchor="middle" class="tw" style="font-size:12.5px">Good for: security settings,</text><text x="570.0" y="172.5" text-anchor="middle" class="tw" style="font-size:12.5px">updates, kiosks, BitLocker</text></svg><figcaption>Pick the kind of group by where the setting should follow: the person, or the device.</figcaption></figure>
+<p>An Entra group can hold users and devices together, but don't mix them: results get hard to predict. Start group names with the kind, such as <code>USR-</code> and <code>DEV-</code>.</p>
+<h2 id="assigned-and-dynamic-membership">Assigned and dynamic membership</h2>
+<div class="tbl"><table>
+<tr><th></th><th>Assigned</th><th>Dynamic</th></tr>
+<tr><td>Members</td><td>Added by hand or by script</td><td>Added and removed by a rule</td></tr>
+<tr><td>Licence</td><td>Any</td><td>Entra ID P1</td></tr>
+<tr><td>Speed</td><td>Immediate</td><td>Minutes to hours in large tenants</td></tr>
+<tr><td>Good for</td><td>Pilot and test groups, exceptions, enrolment time grouping</td><td>"All Windows devices", "all users in Finance"</td></tr>
+</table></div>
+<h2 id="building-a-dynamic-group-step-by-step">Building a dynamic group, step by step</h2>
+<figure class="fig"><svg viewBox="0 0 760 512" role="img" aria-label="New group, with a dynamic rule"><defs><marker id="m7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bx" x="10" y="10" width="740" height="492" rx="8"/><path class="bk" d="M10,18 a8,8 0 0 1 8,-8 h724 a8,8 0 0 1 8,8 v22 h-740 z"/><text x="24" y="30" text-anchor="start" class="tw th" style="font-size:12.5px">Microsoft Intune admin center</text><text x="26" y="60" text-anchor="start" class="ts" style="font-size:11.5px">Groups &gt; All groups &gt; New group</text><circle cx="38" cy="84" r="10" class="bb"/><text x="38" y="88" text-anchor="middle" class="tw th" style="font-size:11px">1</text><text x="54" y="88" text-anchor="start" class="th" style="font-size:11.5px">New group</text><path class="ln" d="M26,104 L734,104" style="stroke-width:1"/><text x="26" y="139.0" text-anchor="start" class="t" style="font-size:12.5px">Group type</text><rect class="bx" x="276" y="121" width="300" height="28" rx="4" style="stroke-width:1"/><text x="286" y="139.0" text-anchor="start" class="t" style="font-size:12px">Security</text><text x="560" y="139.0" text-anchor="middle" class="ts" style="font-size:11px">v</text><text x="26" y="177.0" text-anchor="start" class="t" style="font-size:12.5px">Group name</text><rect class="bx" x="276" y="159" width="458" height="28" rx="4" style="stroke-width:1"/><text x="286" y="177.0" text-anchor="start" class="mono" style="font-size:11.5px">DEV-WIN-Corporate-All</text><text x="26" y="215.0" text-anchor="start" class="t" style="font-size:12.5px">Group description</text><rect class="bx" x="276" y="197" width="458" height="28" rx="4" style="stroke-width:1"/><text x="286" y="215.0" text-anchor="start" class="mono" style="font-size:11.5px">All corporate Windows devices managed by Intune</text><text x="26" y="253.0" text-anchor="start" class="t" style="font-size:12.5px">Membership type</text><rect class="bx" x="276" y="235" width="300" height="28" rx="4" style="stroke-width:1"/><text x="286" y="253.0" text-anchor="start" class="t" style="font-size:12px">Dynamic Device</text><text x="560" y="253.0" text-anchor="middle" class="ts" style="font-size:11px">v</text><text x="26" y="291.0" text-anchor="start" class="t" style="font-size:12.5px">Owners</text><text x="276" y="291.0" text-anchor="start" class="ts" style="font-size:12px">Workplace team</text><text x="26" y="328" text-anchor="start" class="th" style="font-size:13px">Dynamic query</text><text x="26" y="361.0" text-anchor="start" class="t" style="font-size:12.5px">Property</text><rect class="bx" x="276" y="343" width="300" height="28" rx="4" style="stroke-width:1"/><text x="286" y="361.0" text-anchor="start" class="t" style="font-size:12px">deviceOSType</text><text x="560" y="361.0" text-anchor="middle" class="ts" style="font-size:11px">v</text><text x="26" y="399.0" text-anchor="start" class="t" style="font-size:12.5px">Operator</text><rect class="bx" x="276" y="381" width="300" height="28" rx="4" style="stroke-width:1"/><text x="286" y="399.0" text-anchor="start" class="t" style="font-size:12px">Equals</text><text x="560" y="399.0" text-anchor="middle" class="ts" style="font-size:11px">v</text><text x="26" y="437.0" text-anchor="start" class="t" style="font-size:12.5px">Value</text><rect class="bx" x="276" y="419" width="458" height="28" rx="4" style="stroke-width:1"/><text x="286" y="437.0" text-anchor="start" class="mono" style="font-size:11.5px">Windows</text><text x="26" y="475.0" text-anchor="start" class="t" style="font-size:12.5px">And: deviceOwnership</text><rect class="bx" x="276" y="457" width="458" height="28" rx="4" style="stroke-width:1"/><text x="286" y="475.0" text-anchor="start" class="mono" style="font-size:11.5px">Company</text></svg><figcaption>A drawing of the New group page with a dynamic device rule built in the rule builder.</figcaption></figure>
+<ol>
+<li>Go to <b>Groups &gt; All groups &gt; New group</b>.</li>
+<li>Group type <b>Security</b>; a clear name and description.</li>
+<li>Membership type <b>Dynamic Device</b> (or Dynamic User).</li>
+<li>Choose <b>Add dynamic query</b>. In the rule builder, pick a property, an operator and a value; add more lines with And or Or. Or edit the rule text directly.</li>
+<li>Use <b>Validate rules</b> to test a few devices or users before you save.</li>
+<li>Create the group. Watch the membership processing status on the group's page.</li>
+</ol>
+<p>Rules that packagers and admins use most:</p>
+<div class="code"><pre><code>All Intune-managed Windows devices:
+(device.deviceOSType -eq &quot;Windows&quot;) and (device.managementType -eq &quot;MDM&quot;)
+
+All corporate Windows devices:
+(device.deviceOSType -eq &quot;Windows&quot;) and (device.deviceOwnership -eq &quot;Company&quot;)
+
+All Autopilot devices:
+(device.devicePhysicalIDs -any (_ -startsWith &quot;[ZTDId]&quot;))
+
+Autopilot devices with group tag DE-Office:
+(device.devicePhysicalIds -any (_ -eq &quot;[OrderID]:DE-Office&quot;))
+
+Devices whose name starts with DE-:
+(device.displayName -startsWith &quot;DE-&quot;)
+
+All users in Finance, enabled accounts only:
+(user.department -eq &quot;Finance&quot;) and (user.accountEnabled -eq true)</code></pre></div>
+<p>Watch for properties that are empty for some objects: a user with no department matches neither <code>-eq "Finance"</code> nor <code>-ne "Finance"</code> in the way you might expect.</p>
+<h2 id="include-exclude-and-the-built-in-groups">Include, exclude and the built-in groups</h2>
+<figure class="fig"><svg viewBox="0 0 760 260" role="img" aria-label="Include and exclude"><defs><marker id="m8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m8b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="20" y="40" width="220" height="140" rx="8"/><text x="130.0" y="96.0" text-anchor="middle" class="th">Included</text><text x="130.0" y="115.0" text-anchor="middle" class="ts">USR-All-Staff</text><text x="130.0" y="134.0" text-anchor="middle" class="ts">(4,000 users)</text><rect class="bw" x="270" y="40" width="220" height="140" rx="8"/><text x="380.0" y="96.0" text-anchor="middle" class="th">Excluded</text><text x="380.0" y="115.0" text-anchor="middle" class="ts">USR-Pilot-Exempt</text><text x="380.0" y="134.0" text-anchor="middle" class="ts">(12 users)</text><rect class="bb" x="520" y="40" width="220" height="140" rx="8"/><text x="630.0" y="105.5" text-anchor="middle" class="tw th">Gets the policy</text><text x="630.0" y="124.5" text-anchor="middle" class="tw">3,988 users</text><path class="ln" d="M240,110 L270,110" marker-end="url(#m8a)"/><path class="ln" d="M490,110 L520,110" marker-end="url(#m8a)"/><text x="380" y="220" text-anchor="middle" class="ts">Exclude wins over include. Keep both the same kind: users with users, devices with devices.</text></svg><figcaption>An excluded group is subtracted from the included one.</figcaption></figure>
+<ul>
+<li><b>All users</b> and <b>All devices</b> are Intune's built-in targets. They aren't real Entra groups, so they apply without waiting for group updates. Combine them with filters (<a href="intune-04-assignment-filters-and-enrollment-time-grouping.html">Intune lesson 4</a>) instead of building huge dynamic groups.</li>
+<li>Assignment intents: policies are simply assigned; apps have <b>Required</b>, <b>Available</b> (user groups only) and <b>Uninstall</b> (<a href="intune-37-win32-assignments-and-delivery.html">Intune lesson 37</a>).</li>
+<li>Nested groups (a group inside a group) work for most policy and app assignments, but not everywhere; some features, such as multi admin approval approvers, need direct members.</li>
+</ul>
+<h2 id="a-group-plan-that-works">A group plan that works</h2>
+<div class="tbl"><table>
+<tr><th>Group</th><th>Type</th><th>Used for</th></tr>
+<tr><td><code>USR-Intune-Pilot</code></td><td>Assigned users</td><td>First ring for every change</td></tr>
+<tr><td><code>DEV-WIN-Pilot</code></td><td>Assigned devices</td><td>Device-side pilot</td></tr>
+<tr><td><code>DEV-WIN-Corporate-All</code></td><td>Dynamic devices</td><td>Production Windows policies</td></tr>
+<tr><td><code>DEV-AP-All</code></td><td>Dynamic devices</td><td>Autopilot profiles</td></tr>
+<tr><td><code>DEV-DP-Laptops</code></td><td>Assigned, owner Intune Provisioning Client</td><td>Enrolment time grouping</td></tr>
+<tr><td><code>USR-APP-&lt;AppName&gt;</code></td><td>Assigned users</td><td>Licensed apps some users need</td></tr>
+</table></div>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="tbl"><table>
+<tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>A new device doesn't get a policy for hours</td><td>Dynamic group membership not updated yet</td><td>Wait, or use All devices with a filter, or enrolment time grouping.</td></tr>
+<tr><td>Dynamic group is empty</td><td>Rule syntax error, or a property that isn't filled in</td><td>Use Validate rules on a known device.</td></tr>
+<tr><td>A user gets a device policy you didn't expect</td><td>A mixed group of users and devices</td><td>Split it into separate user and device groups.</td></tr>
+<tr><td>Policy shows "Not applicable"</td><td>Assigned to the wrong kind of group, or wrong platform</td><td>Check the group's members and the policy's platform.</td></tr>
+</table></div>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>Create an assigned user group <code>USR-Intune-Pilot</code> with your test user, and a dynamic device group for all Intune-managed Windows devices. Use Validate rules on your test VM before saving. Then create a second dynamic group for devices whose name starts with your lab prefix, and check both groups' members after a few minutes.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>When should a policy go to a device group rather than a user group?</summary><p>When it should stay with the device whoever signs in, such as security settings, updates or kiosks.</p></details><details><summary>Which licence do dynamic groups need?</summary><p>Entra ID P1.</p></details><details><summary>Write a rule for all Autopilot devices.</summary><p>(device.devicePhysicalIDs -any (_ -startsWith &quot;[ZTDId]&quot;))</p></details><details><summary>A user is in an included and an excluded group. Do they get the policy?</summary><p>No, exclude wins.</p></details><details><summary>Why use All devices with a filter instead of a large dynamic group?</summary><p>It applies at once, without waiting for group membership updates.</p></details><details><summary>Why shouldn’t you mix users and devices in one group?</summary><p>Results become hard to predict.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-02-intune-admin-center-tour.html"><span>Previous</span><b>Intune lesson 2: A tour of the Intune admin center</b></a><a class="nx" href="intune-04-assignment-filters-and-enrollment-time-grouping.html"><span>Next</span><b>Intune lesson 4: Assignment filters and enrollment time grouping</b></a></nav>
+</main>
+<footer class="w">
+<div class="fcols">
+<div class="fbrand"><a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a><p>Silent switches, PSADT v4 and Intune, from a working application packager.</p></div>
+<div><h2>Learn</h2><ul><li><a href="classes.html">Packaging course</a></li><li><a href="intune-course.html">Intune course</a></li><li><a href="intune-md-102-map.html">MD-102 map</a></li><li><a href="interview-questions.html">Interview questions</a></li></ul></div>
+<div><h2>Tools</h2><ul><li><a href="silent-switches.html">Silent switches</a></li><li><a href="psadt-v4-snippets.html">PSADT v4 snippets</a></li><li><a href="search.html">Search the site</a></li><li><a href="suggest.html">Suggest a switch</a></li></ul></div>
+<div><h2>Guides</h2><ul><li><a href="real-time-issues.html">Real-time issues</a></li><li><a href="intune.html">Intune guide</a></li><li><a href="class-32-documentation-and-handover.html">Free templates</a></li><li><a href="about.html">About this site</a></li></ul></div>
+</div>
+<p class="legal">An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p>
+</footer>
+<script src="assets/ui.js" defer></script><script src="assets/copy.js" defer></script>
+</body>
+</html>

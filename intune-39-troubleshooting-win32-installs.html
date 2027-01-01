@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Troubleshooting failed Win32 installs (Intune lesson 39)</title>
+<meta name="claude:search" content="Intune lesson 39 of 57 in a free Microsoft Intune course, Part 5: Win32 apps in depth. Troubleshooting failed Win32 installs. A method for every failed Win32 app: read the status, decode the error, follow the app through the IME logs, reproduce it as SYSTEM, and read the installer’s own log. With the usual causes of each symptom and the fixes that work. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="Troubleshoot failed Win32 apps in Intune: status and error codes, IME logs, reproducing as SYSTEM, installer logs, common causes and fixes, and diagnostics.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-39-troubleshooting-win32-installs.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 39: Troubleshooting failed Win32 installs">
+<meta property="og:description" content="Troubleshoot failed Win32 apps in Intune: status and error codes, IME logs, reproducing as SYSTEM, installer logs, common causes and fixes, and diagnostics.">
+<meta property="og:url" content="https://softwarepackager.com/intune-39-troubleshooting-win32-installs.html">
+<meta name="theme-color" content="#f2f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 39: Troubleshooting failed Win32 installs", "description": "A method for every failed Win32 app: read the status, decode the error, follow the app through the IME logs, reproduce it as SYSTEM, and read the installer\u2019s own log. With the usual causes of each symptom and the fixes that work.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="w">
+<a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a>
+<button class="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
+<nav aria-label="Main" id="mainnav"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div id="content"></div>
+<div class="progress" aria-hidden="true"><span></span></div>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 5: Win32 apps in depth · Lesson 39 of 57</p><h1>Troubleshooting failed Win32 installs</h1><p>A method for every failed Win32 app: read the status, decode the error, follow the app through the IME logs, reproduce it as SYSTEM, and read the installer’s own log. With the usual causes of each symptom and the fixes that work.</p><p class="meta">About 45 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w lesson"><aside class="otp" aria-label="On this page"><details open><summary>On this page</summary><ol><li><a href="#step-1-read-the-status">Step 1: read the status</a></li><li><a href="#step-2-decode-the-error">Step 2: decode the error</a></li><li><a href="#step-3-follow-the-app-in-the-ime-logs">Step 3: follow the app in the IME logs</a></li><li><a href="#step-4-reproduce-as-system">Step 4: reproduce as SYSTEM</a></li><li><a href="#step-5-the-installer-s-own-log">Step 5: the installer's own log</a></li><li><a href="#symptoms-and-causes">Symptoms and causes</a></li><li><a href="#collect-diagnostics">Collect diagnostics</a></li><li><a href="#lab">Lab</a></li><li><a href="#quiz">Check yourself</a></li></ol></details></aside><article class="prose">
+<p>Every failed install has a reason, and it is almost always in a log. This lesson gives you a method so you never guess.</p>
+<figure class="fig"><svg viewBox="0 0 760 300" role="img" aria-label="A method that always works"><defs><marker id="m121a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m121b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="14" y="60" width="136" height="110" rx="8"/><text x="82.0" y="101.0" text-anchor="middle" class="th" style="font-size:12.5px">1 Status</text><text x="82.0" y="120.0" text-anchor="middle" class="ts" style="font-size:12.5px">which devices,</text><text x="82.0" y="139.0" text-anchor="middle" class="ts" style="font-size:12.5px">which error</text><path class="ln" d="M150,115 L164,115" marker-end="url(#m121a)"/><rect class="bl" x="164" y="60" width="136" height="110" rx="8"/><text x="232.0" y="101.0" text-anchor="middle" class="th" style="font-size:12.5px">2 Decode</text><text x="232.0" y="120.0" text-anchor="middle" class="ts" style="font-size:12.5px">what the code</text><text x="232.0" y="139.0" text-anchor="middle" class="ts" style="font-size:12.5px">means</text><path class="ln" d="M300,115 L314,115" marker-end="url(#m121a)"/><rect class="bb" x="314" y="60" width="136" height="110" rx="8"/><text x="382.0" y="101.0" text-anchor="middle" class="tw th" style="font-size:12.5px">3 IME logs</text><text x="382.0" y="120.0" text-anchor="middle" class="tw" style="font-size:12.5px">which step</text><text x="382.0" y="139.0" text-anchor="middle" class="tw" style="font-size:12.5px">failed</text><path class="ln" d="M450,115 L464,115" marker-end="url(#m121a)"/><rect class="bl" x="464" y="60" width="136" height="110" rx="8"/><text x="532.0" y="101.0" text-anchor="middle" class="th" style="font-size:12.5px">4 Reproduce</text><text x="532.0" y="120.0" text-anchor="middle" class="ts" style="font-size:12.5px">same command</text><text x="532.0" y="139.0" text-anchor="middle" class="ts" style="font-size:12.5px">as SYSTEM</text><path class="ln" d="M600,115 L614,115" marker-end="url(#m121a)"/><rect class="bb" x="614" y="60" width="136" height="110" rx="8"/><text x="682.0" y="101.0" text-anchor="middle" class="tw th" style="font-size:12.5px">5 Installer log</text><text x="682.0" y="120.0" text-anchor="middle" class="tw" style="font-size:12.5px">the real</text><text x="682.0" y="139.0" text-anchor="middle" class="tw" style="font-size:12.5px">reason</text><text x="380" y="230" text-anchor="middle" class="ts">Most problems are clear by step 3; the hard ones need step 5.</text></svg><figcaption>Work from the outside in: admin center, agent, installer.</figcaption></figure>
+<h2 id="step-1-read-the-status">Step 1: read the status</h2>
+<p>Open the app, then <b>Device install status</b>. Note how many devices fail and whether they share something (a model, a user group, a region). Click a device to see its error code and message.</p>
+<figure class="fig"><svg viewBox="0 0 760 300" role="img" aria-label="Which status, which step"><defs><marker id="m122a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m122b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bl" x="14" y="14" width="220" height="44" rx="8"/><text x="124.0" y="41.0" text-anchor="middle" class="th" style="font-size:12.5px">Not applicable</text><text x="250" y="41" text-anchor="start" class="t" style="font-size:13px">a requirement is false</text><rect class="bl" x="14" y="70" width="220" height="44" rx="8"/><text x="124.0" y="97.0" text-anchor="middle" class="th" style="font-size:12.5px">Install pending</text><text x="250" y="97" text-anchor="start" class="t" style="font-size:13px">waiting: check-in, download, or a restart</text><rect class="bw" x="14" y="126" width="220" height="44" rx="8"/><text x="124.0" y="153.0" text-anchor="middle" class="th" style="font-size:12.5px">Failed, not detected</text><text x="250" y="153" text-anchor="start" class="t" style="font-size:13px">installer succeeded but detection didn’t find it</text><rect class="bw" x="14" y="182" width="220" height="44" rx="8"/><text x="124.0" y="209.0" text-anchor="middle" class="th" style="font-size:12.5px">Failed with an exit code</text><text x="250" y="209" text-anchor="start" class="t" style="font-size:13px">the installer itself failed</text><rect class="bl" x="14" y="238" width="220" height="44" rx="8"/><text x="124.0" y="265.0" text-anchor="middle" class="th" style="font-size:12.5px">Dependency failed</text><text x="250" y="265" text-anchor="start" class="t" style="font-size:13px">a dependency must be fixed first</text></svg><figcaption>The status already tells you which part to look at.</figcaption></figure>
+<h2 id="step-2-decode-the-error">Step 2: decode the error</h2>
+<div class="tbl"><table>
+<tr><th>Code</th><th>Meaning</th><th>Usual cause</th></tr>
+<tr><td>0x87D1041C</td><td>Not detected after the install completed successfully</td><td>Wrong detection rule: wrong path, version, or the 32-bit setting (<a href="intune-35-win32-detection-rules.html">Intune lesson 35</a>).</td></tr>
+<tr><td>1603 (0x80070643)</td><td>MSI fatal error</td><td>Look in the MSI log for "return value 3"; often a custom action, a missing prerequisite or a file in use.</td></tr>
+<tr><td>1618</td><td>Another install is in progress</td><td>Retried automatically; if it keeps happening, something else is installing (Windows Update, another agent).</td></tr>
+<tr><td>0x80070002 (2)</td><td>File not found</td><td>The install command names a file that isn't in the package, or a path is wrong.</td></tr>
+<tr><td>0x80070005 (5)</td><td>Access denied</td><td>User-context install without rights, or a locked file.</td></tr>
+<tr><td>Any unknown number</td><td>The installer's own exit code</td><td>Check the vendor's list; add it to the return codes once understood.</td></tr>
+</table></div>
+<p>Codes starting <code>0x8007</code> are Windows errors: the last four hex digits are the Windows error number (0x80070643 is 0x643, which is 1603). On any PC, <code>certutil -error 0x80070643</code> prints the message.</p>
+<h2 id="step-3-follow-the-app-in-the-ime-logs">Step 3: follow the app in the IME logs</h2>
+<p>On an affected device (or from <b>Collect diagnostics</b>, below), open <code>AppWorkload.log</code> in CMTrace and search for the app's ID. Find the step where it stops (<a href="intune-38-how-the-ime-runs-a-win32-app.html">Intune lesson 38</a>):</p>
+<ul>
+<li>No entry at all: the app isn't assigned to this device or user, or the IME hasn't checked in.</li>
+<li>Stops at download: network, proxy, or Delivery Optimization.</li>
+<li>Shows the command line and an exit code: the installer ran; go to step 4.</li>
+<li>Exit code 0 then "not detected": detection.</li>
+</ul>
+<h2 id="step-4-reproduce-as-system">Step 4: reproduce as SYSTEM</h2>
+<p>Most "works for me, fails in Intune" cases are context: your test ran as you, Intune runs as SYSTEM, with no user profile, no mapped drives, no desktop. Reproduce it on a test PC with PsExec:</p>
+<div class="code"><pre><code>psexec.exe -s -i cmd.exe
+whoami                      REM should say nt authority\system
+cd /d C:\Test\Contoso_CAD_12.4_x64
+Invoke-AppDeployToolkit.exe -DeploymentType Install -DeployMode Silent
+echo %ERRORLEVEL%</code></pre></div>
+<p>See <a href="class-23-testing-as-system-and-as-a-user.html">Lesson 23 of the packaging course</a> for the full test routine.</p>
+<h2 id="step-5-the-installer-s-own-log">Step 5: the installer's own log</h2>
+<ul>
+<li><b>MSI</b>: add <code>/l*v "%WINDIR%\Logs\App.log"</code>; search for "return value 3" and read the lines above it (<a href="class-10-reading-msi-logs.html">Lesson 10 of the packaging course</a>).</li>
+<li><b>PSADT v4</b>: logs go to <code>C:\Windows\Logs\Software</code> by default, one for the script and one per MSI.</li>
+<li><b>EXE</b>: check the vendor's log switch, often in <code>%TEMP%</code>, which for SYSTEM is <code>C:\Windows\Temp</code>.</li>
+</ul>
+<h2 id="symptoms-and-causes">Symptoms and causes</h2>
+<div class="tbl"><table>
+<tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr>
+<tr><td>Install runs until the time limit, then fails</td><td>A hidden prompt (licence, reboot question, "file in use") waiting for a click nobody can see</td><td>Find the missing silent switch; use PSADT to close apps first.</td></tr>
+<tr><td>Works for admins, fails in Intune</td><td>Installer writes to the user profile or HKCU; runs as SYSTEM</td><td>Use User install behaviour, or Active Setup for per-user parts (<a href="class-14-registry-shortcuts-files-and-active-setup.html">Lesson 14 of the packaging course</a>).</td></tr>
+<tr><td>Fails only on some devices</td><td>Missing prerequisite, older OS, low disk, pending restart, antivirus</td><td>Add a dependency or requirement; check Defender protection history.</td></tr>
+<tr><td>Installs, then reinstalls every day</td><td>Detection never matches</td><td>Fix detection; check 32-bit setting and version format.</td></tr>
+<tr><td>Stuck at "Install pending"</td><td>Waiting for restart after a hard reboot code, or for check-in</td><td>Restart the device; restart the IME service.</td></tr>
+<tr><td>Blocked by App Control or ASR</td><td>Security policies block files or child processes</td><td>Check CodeIntegrity and Defender events (<a href="intune-29-app-control-for-business.html">Intune lesson 29</a>, <a href="intune-27-attack-surface-reduction-and-baselines.html">Intune lesson 27</a>).</td></tr>
+<tr><td>Driver install fails silently</td><td>Memory Integrity (HVCI) blocks an incompatible driver</td><td>Check Windows Security &gt; Device security; get a compatible driver from the vendor.</td></tr>
+</table></div>
+<h2 id="collect-diagnostics">Collect diagnostics</h2>
+<p>For a device you can't reach, open it in the admin center and choose <b>Collect diagnostics</b>. It gathers the IME logs, event logs and other files into a zip you download from the device's <b>Device diagnostics</b> page (<a href="intune-53-remote-actions-and-diagnostics.html">Intune lesson 53</a>). Under <b>Troubleshooting + support</b>, enter a user to see their devices, assignments and app failures in one place.</p>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>Break your app three ways: a detection rule with the wrong version, an install command with a misspelled file name, and a silent switch removed so the installer waits for a click. For each, find the status and code in Intune, the step in AppWorkload.log, and the cause. Then reproduce the last one as SYSTEM with PsExec.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>What does 0x87D1041C mean?</summary><p>The install completed successfully but detection didn’t find the app.</p></details><details><summary>What is 0x80070643 in plain numbers?</summary><p>1603, an MSI fatal error.</p></details><details><summary>An install runs until the time limit and fails. Likely cause?</summary><p>A hidden prompt waiting for input.</p></details><details><summary>How do you reproduce an install as SYSTEM?</summary><p>Open a SYSTEM prompt with psexec -s -i and run the same command.</p></details><details><summary>Where do PSADT v4 logs go by default?</summary><p>C:\Windows\Logs\Software.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-38-how-the-ime-runs-a-win32-app.html"><span>Previous</span><b>Intune lesson 38: How the Intune Management Extension runs a Win32 app</b></a><a class="nx" href="intune-40-psadt-v4-win32-worked-example.html"><span>Next</span><b>Intune lesson 40: Worked example: a PSADT v4 package from start to Installed</b></a></nav>
+</main>
+<footer class="w">
+<div class="fcols">
+<div class="fbrand"><a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a><p>Silent switches, PSADT v4 and Intune, from a working application packager.</p></div>
+<div><h2>Learn</h2><ul><li><a href="classes.html">Packaging course</a></li><li><a href="intune-course.html">Intune course</a></li><li><a href="intune-md-102-map.html">MD-102 map</a></li><li><a href="interview-questions.html">Interview questions</a></li></ul></div>
+<div><h2>Tools</h2><ul><li><a href="silent-switches.html">Silent switches</a></li><li><a href="psadt-v4-snippets.html">PSADT v4 snippets</a></li><li><a href="search.html">Search the site</a></li><li><a href="suggest.html">Suggest a switch</a></li></ul></div>
+<div><h2>Guides</h2><ul><li><a href="real-time-issues.html">Real-time issues</a></li><li><a href="intune.html">Intune guide</a></li><li><a href="class-32-documentation-and-handover.html">Free templates</a></li><li><a href="about.html">About this site</a></li></ul></div>
+</div>
+<p class="legal">An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p>
+</footer>
+<script src="assets/ui.js" defer></script><script src="assets/copy.js" defer></script>
+</body>
+</html>

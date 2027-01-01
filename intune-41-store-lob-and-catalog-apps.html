@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Store, LOB and Enterprise App Catalog apps (Intune lesson 41)</title>
+<meta name="claude:search" content="Intune lesson 41 of 57 in a free Microsoft Intune course, Part 6: Other apps and app protection. Store apps, line-of-business apps and the Enterprise App Catalog. Every Windows app type in Intune other than Win32: Microsoft Store apps through WinGet, MSI and MSIX line-of-business apps and when not to use them, web links, and the Enterprise App Catalog of ready-made packages, with how to choose between them. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="Windows app types in Intune besides Win32: Microsoft Store apps, MSI and MSIX line-of-business apps, web links and the Enterprise App Catalog.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-41-store-lob-and-catalog-apps.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 41: Store apps, line-of-business apps and the Enterprise App Catalog">
+<meta property="og:description" content="Windows app types in Intune besides Win32: Microsoft Store apps, MSI and MSIX line-of-business apps, web links and the Enterprise App Catalog.">
+<meta property="og:url" content="https://softwarepackager.com/intune-41-store-lob-and-catalog-apps.html">
+<meta name="theme-color" content="#f2f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 41: Store apps, line-of-business apps and the Enterprise App Catalog", "description": "Every Windows app type in Intune other than Win32: Microsoft Store apps through WinGet, MSI and MSIX line-of-business apps and when not to use them, web links, and the Enterprise App Catalog of ready-made packages, with how to choose between them.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="w">
+<a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a>
+<button class="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
+<nav aria-label="Main" id="mainnav"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div id="content"></div>
+<div class="progress" aria-hidden="true"><span></span></div>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 6: Other apps and app protection · Lesson 41 of 57</p><h1>Store apps, line-of-business apps and the Enterprise App Catalog</h1><p>Every Windows app type in Intune other than Win32: Microsoft Store apps through WinGet, MSI and MSIX line-of-business apps and when not to use them, web links, and the Enterprise App Catalog of ready-made packages, with how to choose between them.</p><p class="meta">About 35 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w lesson"><aside class="otp" aria-label="On this page"><details open><summary>On this page</summary><ol><li><a href="#microsoft-store-app-new">Microsoft Store app (new)</a></li><li><a href="#enterprise-app-catalog">Enterprise App Catalog</a></li><li><a href="#line-of-business-apps">Line-of-business apps</a></li><li><a href="#web-links-and-edge">Web links and Edge</a></li><li><a href="#company-portal-itself">Company Portal itself</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#lab">Lab</a></li><li><a href="#quiz">Check yourself</a></li></ol></details></aside><article class="prose">
+<p>Win32 apps cover almost everything, but Intune has other Windows app types that are faster when they fit. This lesson shows each one and when to use it.</p>
+<figure class="fig"><svg viewBox="0 0 760 360" role="img" aria-label="Which app type?"><defs><marker id="m125a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m125b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bg" x="14" y="14" width="300" height="44" rx="8"/><text x="164.0" y="41.0" text-anchor="middle" class="th" style="font-size:12.5px">Microsoft Store app (new)</text><text x="330" y="41" text-anchor="start" class="t" style="font-size:13px">in the Store, no changes needed</text><rect class="bg" x="14" y="70" width="300" height="44" rx="8"/><text x="164.0" y="97.0" text-anchor="middle" class="th" style="font-size:12.5px">Enterprise App Catalog</text><text x="330" y="97" text-anchor="start" class="t" style="font-size:13px">a ready package exists (needs licence)</text><rect class="bb" x="14" y="126" width="300" height="44" rx="8"/><text x="164.0" y="153.0" text-anchor="middle" class="tw th" style="font-size:12.5px">Win32 (.intunewin)</text><text x="330" y="153" text-anchor="start" class="t" style="font-size:13px">anything else: MSI, EXE, PSADT, scripts</text><rect class="bl" x="14" y="182" width="300" height="44" rx="8"/><text x="164.0" y="209.0" text-anchor="middle" class="th" style="font-size:12.5px">Line-of-business MSIX/APPX</text><text x="330" y="209" text-anchor="start" class="t" style="font-size:13px">a signed MSIX you built or received</text><rect class="bx" x="14" y="238" width="300" height="44" rx="8"/><text x="164.0" y="265.0" text-anchor="middle" class="th" style="font-size:12.5px">Line-of-business MSI</text><text x="330" y="265" text-anchor="start" class="t" style="font-size:13px">single MSI, no extras: prefer Win32</text><rect class="bl" x="14" y="294" width="300" height="44" rx="8"/><text x="164.0" y="321.0" text-anchor="middle" class="th" style="font-size:12.5px">Web link</text><text x="330" y="321" text-anchor="start" class="t" style="font-size:13px">just a shortcut to a web app</text></svg><figcaption>When in doubt, a Win32 app gives you the most control.</figcaption></figure>
+<h2 id="microsoft-store-app-new">Microsoft Store app (new)</h2>
+<figure class="fig"><svg viewBox="0 0 760 328" role="img" aria-label="Microsoft Store app (new)"><defs><marker id="m126a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m126b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bx" x="10" y="10" width="740" height="308" rx="8"/><path class="bk" d="M10,18 a8,8 0 0 1 8,-8 h724 a8,8 0 0 1 8,8 v22 h-740 z"/><text x="24" y="30" text-anchor="start" class="tw th" style="font-size:12.5px">Microsoft Intune admin center</text><text x="26" y="60" text-anchor="start" class="ts" style="font-size:11.5px">Apps &gt; Windows &gt; Add &gt; Microsoft Store app (new)</text><circle cx="38" cy="84" r="10" class="bb"/><text x="38" y="88" text-anchor="middle" class="tw th" style="font-size:11px">1</text><text x="54" y="88" text-anchor="start" class="th" style="font-size:11.5px">App information</text><circle cx="181.0" cy="84" r="10" class="bg"/><text x="181.0" y="88" text-anchor="middle" class="ts" style="font-size:11px">2</text><text x="197.0" y="88" text-anchor="start" class="ts" style="font-size:11.5px">Scope tags</text><circle cx="291.0" cy="84" r="10" class="bg"/><text x="291.0" y="88" text-anchor="middle" class="ts" style="font-size:11px">3</text><text x="307.0" y="88" text-anchor="start" class="ts" style="font-size:11.5px">Assignments</text><circle cx="407.6" cy="84" r="10" class="bg"/><text x="407.6" y="88" text-anchor="middle" class="ts" style="font-size:11px">4</text><text x="423.6" y="88" text-anchor="start" class="ts" style="font-size:11.5px">Review + create</text><path class="ln" d="M26,104 L734,104" style="stroke-width:1"/><text x="26" y="139.0" text-anchor="start" class="t" style="font-size:12.5px">Search the Microsoft Store app (new)</text><rect class="bx" x="326" y="121" width="408" height="28" rx="4" style="stroke-width:1"/><text x="336" y="139.0" text-anchor="start" class="mono" style="font-size:11.5px">Company Portal</text><text x="26" y="177.0" text-anchor="start" class="t" style="font-size:12.5px">Name</text><rect class="bx" x="326" y="159" width="408" height="28" rx="4" style="stroke-width:1"/><text x="336" y="177.0" text-anchor="start" class="mono" style="font-size:11.5px">Company Portal</text><text x="26" y="215.0" text-anchor="start" class="t" style="font-size:12.5px">Publisher</text><rect class="bx" x="326" y="197" width="408" height="28" rx="4" style="stroke-width:1"/><text x="336" y="215.0" text-anchor="start" class="mono" style="font-size:11.5px">Microsoft Corporation</text><text x="26" y="253.0" text-anchor="start" class="t" style="font-size:12.5px">Package identifier</text><text x="326" y="253.0" text-anchor="start" class="ts" style="font-size:12px">9WZDNCRFJ3PZ</text><text x="26" y="291.0" text-anchor="start" class="t" style="font-size:12.5px">Install behavior</text><rect class="bb" x="326" y="274" width="63.2" height="26" rx="4" style="stroke-width:1"/><text x="357.6" y="291.0" text-anchor="middle" class="tw th" style="font-size:11.5px">System</text><rect class="bx" x="389.2" y="274" width="54" height="26" rx="4" style="stroke-width:1"/><text x="416.2" y="291.0" text-anchor="middle" class="ts" style="font-size:11.5px">User</text></svg><figcaption>A drawing of adding a Store app: Intune fills in most fields.</figcaption></figure>
+<ul>
+<li>Go to <b>Apps &gt; Windows &gt; Create</b>, choose <b>Microsoft Store app (new)</b>, search, and select the app. Intune fills in the name, publisher and identifier.</li>
+<li>Intune installs it through the <b>WinGet</b> (Windows Package Manager) engine, from the Store's catalogue, including many Win32 apps published there by their vendors.</li>
+<li><b>Install behavior</b>: System installs for every user on the device; User installs for the signed-in user.</li>
+<li>Store apps update themselves from the Store, so you don't repackage new versions.</li>
+<li>They can be Required, Available or Uninstall, and work during Autopilot.</li>
+<li>The old Microsoft Store for Business is retired; don't use "Microsoft Store app (legacy)".</li>
+</ul>
+<h2 id="enterprise-app-catalog">Enterprise App Catalog</h2>
+<p>With an Enterprise App Management licence (part of the Intune Suite or some Microsoft 365 plans; check yours), <b>Enterprise App Catalog app</b> gives you hundreds of common apps prepared by Microsoft as Win32 apps: install and uninstall commands, detection and requirements are filled in. You choose the app and version, review each page, and assign it. When a new version arrives, Intune shows it in the app update reports and you create it with supersedence of the old one (<a href="intune-36-win32-dependencies-and-supersedence.html">Intune lesson 36</a>). Check the pre-filled commands against your company's standards (desktop shortcuts, auto-update settings) before you deploy.</p>
+<h2 id="line-of-business-apps">Line-of-business apps</h2>
+<h3>MSI (single file)</h3>
+<p>Upload one MSI and Intune installs it through the MDM channel, not the IME. It takes no transforms as files, no extra files, no scripts and no detection choice, and mixing it with Win32 apps during Autopilot can make installs collide. Microsoft and most admins recommend wrapping MSIs as <b>Win32 apps</b> instead.</p>
+<h3>MSIX and APPX</h3>
+<ul>
+<li>Upload a <code>.msix</code>, <code>.msixbundle</code>, <code>.appx</code> or <code>.appxbundle</code>.</li>
+<li>The package must be signed by a certificate the device trusts: deploy your code-signing certificate's root with a Trusted certificate profile first (<a href="class-29-msix-packaging.html">Lesson 29 of the packaging course</a>).</li>
+<li>MSIX installs per user by default; set the install context to device where the app supports it.</li>
+<li>Dependencies (frameworks such as VCLibs) can be uploaded with it.</li>
+</ul>
+<h2 id="web-links-and-edge">Web links and Edge</h2>
+<ul>
+<li><b>Web link</b>: a shortcut to a web address, shown in Company Portal and optionally on the Start menu.</li>
+<li><b>Windows web app</b> or <b>Microsoft Edge</b>: Edge can be deployed and configured as its own app type with a channel (Stable, Beta, Dev) and settings.</li>
+</ul>
+<h2 id="company-portal-itself">Company Portal itself</h2>
+<p>Deploy <b>Company Portal</b> as a Microsoft Store app (new) with System install behaviour and Required to all Windows devices, so users always have it for Available apps.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="tbl"><table>
+<tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>Store app fails with a WinGet error</td><td>Store blocked by policy, or network to the Store blocked</td><td>Allow the Store endpoints; don't disable the Store app itself if you use Store apps.</td></tr>
+<tr><td>MSIX fails "untrusted"</td><td>Signing certificate not trusted</td><td>Deploy the certificate first.</td></tr>
+<tr><td>LOB MSI and Win32 apps fail during Autopilot</td><td>Two install channels colliding</td><td>Convert the MSI to a Win32 app.</td></tr>
+</table></div>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>Add Company Portal as a Microsoft Store app (new), System, Required to your test devices. Add a second Store app as Available. If you have an Enterprise App Catalog licence, add 7-Zip from it and compare its pages with the Win32 app you built yourself.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>What engine installs Microsoft Store app (new) apps?</summary><p>WinGet, the Windows Package Manager.</p></details><details><summary>Why prefer Win32 over a single-MSI LOB app?</summary><p>Win32 gives transforms, extra files, scripts, detection and avoids Autopilot install collisions.</p></details><details><summary>What must be true for an MSIX LOB app to install?</summary><p>Its signing certificate must be trusted by the device.</p></details><details><summary>What does the Enterprise App Catalog provide?</summary><p>Ready-made Win32 packages with commands, detection and requirements filled in.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-40-psadt-v4-win32-worked-example.html"><span>Previous</span><b>Intune lesson 40: Worked example: a PSADT v4 package from start to Installed</b></a><a class="nx" href="intune-42-microsoft-365-apps.html"><span>Next</span><b>Intune lesson 42: Deploying Microsoft 365 Apps</b></a></nav>
+</main>
+<footer class="w">
+<div class="fcols">
+<div class="fbrand"><a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a><p>Silent switches, PSADT v4 and Intune, from a working application packager.</p></div>
+<div><h2>Learn</h2><ul><li><a href="classes.html">Packaging course</a></li><li><a href="intune-course.html">Intune course</a></li><li><a href="intune-md-102-map.html">MD-102 map</a></li><li><a href="interview-questions.html">Interview questions</a></li></ul></div>
+<div><h2>Tools</h2><ul><li><a href="silent-switches.html">Silent switches</a></li><li><a href="psadt-v4-snippets.html">PSADT v4 snippets</a></li><li><a href="search.html">Search the site</a></li><li><a href="suggest.html">Suggest a switch</a></li></ul></div>
+<div><h2>Guides</h2><ul><li><a href="real-time-issues.html">Real-time issues</a></li><li><a href="intune.html">Intune guide</a></li><li><a href="class-32-documentation-and-handover.html">Free templates</a></li><li><a href="about.html">About this site</a></li></ul></div>
+</div>
+<p class="legal">An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p>
+</footer>
+<script src="assets/ui.js" defer></script><script src="assets/copy.js" defer></script>
+</body>
+</html>

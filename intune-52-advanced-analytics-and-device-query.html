@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Endpoint analytics and device query (Intune lesson 52)</title>
+<meta name="claude:search" content="Intune lesson 52 of 57 in a free Microsoft Intune course, Part 8: Advanced tools, automation and monitoring. Endpoint analytics, Advanced Analytics and device query. Seeing how devices really run: Endpoint analytics for startup, app reliability and health scores, Advanced Analytics with the device timeline, anomalies and battery health, and device query with KQL examples to look at a live device or the whole fleet. With drawn screens, diagrams, a lab and a quiz. Checked against Microsoft documentation in January 2027.">
+<meta name="description" content="Endpoint analytics, Advanced Analytics and device query in Intune: scores, timelines, anomalies, battery health and KQL queries for one device or many.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="canonical" href="https://softwarepackager.com/intune-52-advanced-analytics-and-device-query.html">
+<meta property="og:site_name" content="Software Packager">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Intune lesson 52: Endpoint analytics, Advanced Analytics and device query">
+<meta property="og:description" content="Endpoint analytics, Advanced Analytics and device query in Intune: scores, timelines, anomalies, battery health and KQL queries for one device or many.">
+<meta property="og:url" content="https://softwarepackager.com/intune-52-advanced-analytics-and-device-query.html">
+<meta name="theme-color" content="#f2f3f3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121317" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<script>(function(d){d.classList.add('js');try{var t=localStorage.getItem('theme');if(t)d.dataset.theme=t}catch(e){}})(document.documentElement)</script>
+<link rel="preload" href="assets/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Intune lesson 52: Endpoint analytics, Advanced Analytics and device query", "description": "Seeing how devices really run: Endpoint analytics for startup, app reliability and health scores, Advanced Analytics with the device timeline, anomalies and battery health, and device query with KQL examples to look at a live device or the whole fleet.", "inLanguage": "en", "dateModified": "2027-01-01", "isPartOf": {"@type": "Course", "name": "Microsoft Intune course", "description": "A free Microsoft Intune course from basics to advanced, with Win32 app deployment in depth."}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="w">
+<a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a>
+<button class="theme" type="button" aria-pressed="false" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg></button>
+<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav">Menu</button>
+<nav aria-label="Main" id="mainnav"><a href="classes.html">Classes</a><a href="real-time-issues.html">Real-time issues</a><a href="intune-course.html" aria-current="page">Intune</a><a href="psadt-v4-snippets.html">PSADT v4</a><a href="silent-switches.html">Silent switches</a><a href="interview-questions.html">Interview questions</a><a href="search.html">Search</a></nav>
+</header>
+<div id="content"></div>
+<div class="progress" aria-hidden="true"><span></span></div>
+<div class="title w"><p class="crumb"><a href="intune-course.html">Intune course</a> · Part 8: Advanced tools, automation and monitoring · Lesson 52 of 57</p><h1>Endpoint analytics, Advanced Analytics and device query</h1><p>Seeing how devices really run: Endpoint analytics for startup, app reliability and health scores, Advanced Analytics with the device timeline, anomalies and battery health, and device query with KQL examples to look at a live device or the whole fleet.</p><p class="meta">About 35 minutes to read · Checked against Microsoft's documentation in January 2027 · The screens are drawings, not screenshots, and Microsoft moves menus from time to time</p></div>
+<main class="w lesson"><aside class="otp" aria-label="On this page"><details open><summary>On this page</summary><ol><li><a href="#endpoint-analytics">Endpoint analytics</a></li><li><a href="#advanced-analytics">Advanced Analytics</a></li><li><a href="#device-query">Device query</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#lab">Lab</a></li><li><a href="#quiz">Check yourself</a></li></ol></details></aside><article class="prose">
+<p>Policies say how devices should be; analytics show how they actually run. Intune has two levels: <b>Endpoint analytics</b>, included with Intune, and <b>Advanced Analytics</b>, part of the Intune Suite or its add-on.</p>
+<figure class="fig"><svg viewBox="0 0 760 260" role="img" aria-label="Endpoint analytics scores"><defs><marker id="m150a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f1014"/></marker><marker id="m150b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d2bd8"/></marker></defs><rect class="bb" x="14" y="60" width="136" height="110" rx="8"/><text x="82.0" y="110.5" text-anchor="middle" class="tw th" style="font-size:11.5px">Startup performance</text><text x="82.0" y="129.5" text-anchor="middle" class="tw" style="font-size:11.5px">boot and sign-in times</text><rect class="bb" x="164" y="60" width="136" height="110" rx="8"/><text x="232.0" y="110.5" text-anchor="middle" class="tw th" style="font-size:11.5px">Application reliability</text><text x="232.0" y="129.5" text-anchor="middle" class="tw" style="font-size:11.5px">app crashes and hangs</text><rect class="bb" x="314" y="60" width="136" height="110" rx="8"/><text x="382.0" y="110.5" text-anchor="middle" class="tw th" style="font-size:11.5px">Work from anywhere</text><text x="382.0" y="129.5" text-anchor="middle" class="tw" style="font-size:11.5px">cloud readiness</text><rect class="bl" x="464" y="60" width="136" height="110" rx="8"/><text x="532.0" y="110.5" text-anchor="middle" class="th" style="font-size:11.5px">Resource performance</text><text x="532.0" y="129.5" text-anchor="middle" class="ts" style="font-size:11.5px">CPU and RAM pressure</text><rect class="bl" x="614" y="60" width="136" height="110" rx="8"/><text x="682.0" y="110.5" text-anchor="middle" class="th" style="font-size:11.5px">Battery health</text><text x="682.0" y="129.5" text-anchor="middle" class="ts" style="font-size:11.5px">capacity and runtime</text><text x="380" y="220" text-anchor="middle" class="ts">Dark: included with Intune. Light: Advanced Analytics licence.</text></svg><figcaption>Each score compares your devices with a baseline, so you see what got worse.</figcaption></figure>
+<h2 id="endpoint-analytics">Endpoint analytics</h2>
+<ol>
+<li>Turn it on under <b>Reports &gt; Endpoint analytics</b>, then assign the data collection policy to your devices (Intune-managed devices report through their Intune connection).</li>
+<li>Give it a few days to collect data.</li>
+<li>Read the scores: <b>Startup performance</b> (boot time, sign-in time, the startup apps and group policy that slow it), <b>Application reliability</b> (crash counts and the mean time to failure per app), and <b>Work from anywhere</b> (cloud management, cloud identity, Autopilot and Windows readiness).</li>
+</ol>
+<p>For packagers, the Application reliability report is gold: a new version with more crashes than the old one shows up here first.</p>
+<h2 id="advanced-analytics">Advanced Analytics</h2>
+<ul>
+<li><b>Enhanced device timeline</b>: a device's events in order (crashes, restarts, sign-ins, app installs), so you see what happened just before a problem.</li>
+<li><b>Anomaly detection</b>: alerts when crashes or stop errors rise on a group of devices with the same model, driver or app version.</li>
+<li><b>Resource performance</b> and <b>battery health</b>: devices that are too small for their users, and batteries worth replacing.</li>
+<li><b>Device query</b>, below.</li>
+</ul>
+<h2 id="device-query">Device query</h2>
+<p>Device query runs a <b>KQL</b> (Kusto Query Language) query against a device and answers in seconds. On a device's page, open <b>Device query</b>; for many devices, use <b>Devices &gt; Device query</b> (multi-device query against collected inventory).</p>
+<div class="code"><span class="lbl">kql</span><pre><code>// Which version of our CAD app&#x27;s main file is on this PC?
+FileInfo(&#x27;C:\Program Files\Contoso\CAD\cad.exe&#x27;)
+| project FileName, FileVersion, ProductVersion, LastModifiedDateTime</code></pre></div>
+<div class="code"><span class="lbl">kql</span><pre><code>// Our package marker key (written by the PSADT script in lesson 40)
+WindowsRegistry(&#x27;HKEY_LOCAL_MACHINE\SOFTWARE\Contoso\Packages\ContosoCAD&#x27;)
+| project ValueName, ValueData</code></pre></div>
+<div class="code"><span class="lbl">kql</span><pre><code>// Services set to start automatically that aren&#x27;t running
+WindowsService
+| where StartMode == &quot;Auto&quot; and State != &quot;Running&quot;
+| project ServiceName, DisplayName, State</code></pre></div>
+<div class="code"><span class="lbl">kql</span><pre><code>// App crashes in the last days, newest first
+WindowsAppCrashEvent
+| project AppName, AppVersion, LoggedDateTime
+| order by LoggedDateTime desc</code></pre></div>
+<ul>
+<li>Single-device query needs the device online; results come from the live device.</li>
+<li>Multi-device query reads inventory Intune already collected, so it works on offline devices but only for inventory properties.</li>
+<li>Permissions: the Managed devices "Query" permission (single device) and the Organization read permission; use roles and scope tags.</li>
+<li>Copilot in Intune can write KQL from a plain question (<a href="intune-56-copilot-and-security-copilot-agents.html">Intune lesson 56</a>).</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="tbl"><table>
+<tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+<tr><td>No Endpoint analytics data</td><td>Not turned on, or the collection policy isn't assigned</td><td>Turn it on and wait a few days.</td></tr>
+<tr><td>Device query times out</td><td>Device offline</td><td>Use multi-device query, or try when the device is online.</td></tr>
+<tr><td>Query error</td><td>Wrong table or property name</td><td>Check the table list in the query page.</td></tr>
+</table></div>
+<section class="box" aria-labelledby="lab"><h2 id="lab">Lab</h2>
+<p>Turn on Endpoint analytics and let it collect for a few days on your VMs. Then read the Startup performance report and find the slowest startup app. If you have Advanced Analytics, run the device queries above against a VM and adapt the first two to your own app.</p>
+</section>
+<section class="quiz" aria-labelledby="quiz"><h2 id="quiz">Check yourself</h2>
+<details><summary>Which Endpoint analytics report shows new crashes from an app update?</summary><p>Application reliability.</p></details><details><summary>What language does device query use?</summary><p>KQL, Kusto Query Language.</p></details><details><summary>What is the difference between single and multi-device query?</summary><p>Single queries the live device; multi reads collected inventory from many devices.</p></details><details><summary>What does anomaly detection do?</summary><p>Alerts when crashes or stop errors rise on devices sharing a model, driver or app version.</p></details>
+</section>
+</article>
+<nav class="pn" aria-label="Lessons"><a href="intune-51-cloud-pki-certificates-and-tunnel.html"><span>Previous</span><b>Intune lesson 51: Certificates with Cloud PKI, and Microsoft Tunnel</b></a><a class="nx" href="intune-53-remote-actions-and-diagnostics.html"><span>Next</span><b>Intune lesson 53: Remote actions and device diagnostics</b></a></nav>
+</main>
+<footer class="w">
+<div class="fcols">
+<div class="fbrand"><a href="index.html" class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13z" fill="#1d2bd8"/><path d="M16 3 28 9.5 16 16 4 9.5z" fill="#c3c9ff"/><path d="M16 16v13L4 22.5v-13z" fill="#1522a8"/><path d="M10 6.3 22 12.8v4" stroke="#fff" stroke-width="1.6" fill="none"/></svg><span>Software Packager</span></a><p>Silent switches, PSADT v4 and Intune, from a working application packager.</p></div>
+<div><h2>Learn</h2><ul><li><a href="classes.html">Packaging course</a></li><li><a href="intune-course.html">Intune course</a></li><li><a href="intune-md-102-map.html">MD-102 map</a></li><li><a href="interview-questions.html">Interview questions</a></li></ul></div>
+<div><h2>Tools</h2><ul><li><a href="silent-switches.html">Silent switches</a></li><li><a href="psadt-v4-snippets.html">PSADT v4 snippets</a></li><li><a href="search.html">Search the site</a></li><li><a href="suggest.html">Suggest a switch</a></li></ul></div>
+<div><h2>Guides</h2><ul><li><a href="real-time-issues.html">Real-time issues</a></li><li><a href="intune.html">Intune guide</a></li><li><a href="class-32-documentation-and-handover.html">Free templates</a></li><li><a href="about.html">About this site</a></li></ul></div>
+</div>
+<p class="legal">An independent site, not affiliated with Microsoft or the PSAppDeployToolkit project. Intune and Windows are trademarks of Microsoft. Test every command on a test machine first.</p>
+</footer>
+<script src="assets/ui.js" defer></script><script src="assets/copy.js" defer></script>
+</body>
+</html>
